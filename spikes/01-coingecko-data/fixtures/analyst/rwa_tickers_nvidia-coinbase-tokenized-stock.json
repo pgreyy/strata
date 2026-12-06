@@ -1,0 +1,635 @@
+{
+ "name": "NVIDIA (Coinbase Tokenized Stock)",
+ "tickers": [
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Aero Slipstream (Base)",
+    "identifier": "aero-slipstream-base",
+    "has_trading_incentive": false
+   },
+   "last": 133.8543820336,
+   "volume": 189989.44636848,
+   "cost_to_move_up_usd": 41490.58486746504,
+   "cost_to_move_down_usd": 41365.91971721335,
+   "converted_last": {
+    "btc": 0.00306462,
+    "eth": 0.098743,
+    "usd": 133.74
+   },
+   "converted_volume": {
+    "btc": 582.245,
+    "eth": 18760,
+    "usd": 25409099
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.602829,
+   "timestamp": "2026-12-06T02:28:30+00:00",
+   "last_traded_at": "2026-12-06T02:28:30+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X4200000000000000000000000000000000000006",
+   "market": {
+    "name": "Aero Slipstream (Base)",
+    "identifier": "aero-slipstream-base",
+    "has_trading_incentive": false
+   },
+   "last": 0.098471859,
+   "volume": 43122.77005016,
+   "cost_to_move_up_usd": 4615.071550598899,
+   "cost_to_move_down_usd": 4601.204824205054,
+   "converted_last": {
+    "btc": 0.00308076,
+    "eth": 0.09879203,
+    "usd": 133.81
+   },
+   "converted_volume": {
+    "btc": 132.851,
+    "eth": 4260,
+    "usd": 5770083
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.605847,
+   "timestamp": "2026-12-06T02:28:30+00:00",
+   "last_traded_at": "2026-12-06T02:28:30+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "l2-standard-bridged-weth-base",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X4200000000000000000000000000000000000006",
+   "market": {
+    "name": "Uniswap V3 (Base)",
+    "identifier": "uniswap-v3-base",
+    "has_trading_incentive": false
+   },
+   "last": 0.09837038356,
+   "volume": 1763.94674519,
+   "cost_to_move_up_usd": 2592.4189593414653,
+   "cost_to_move_down_usd": 2584.6296186967384,
+   "converted_last": {
+    "btc": 0.00308076,
+    "eth": 0.09879203,
+    "usd": 133.81
+   },
+   "converted_volume": {
+    "btc": 5.434301,
+    "eth": 174.264,
+    "usd": 236027
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.608829,
+   "timestamp": "2026-12-06T02:29:01+00:00",
+   "last_traded_at": "2026-12-06T02:29:01+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/explore/tokens/base/0xb20000000000000000000078ee7ce2fe4908108c",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "l2-standard-bridged-weth-base",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X4200000000000000000000000000000000000006",
+   "market": {
+    "name": "Aerodrome Slipstream 3",
+    "identifier": "aerodrome-slipstream-3",
+    "has_trading_incentive": false
+   },
+   "last": 0.09836348658,
+   "volume": 681.2161894,
+   "cost_to_move_up_usd": 134.997586851661,
+   "cost_to_move_down_usd": 134.59196484121603,
+   "converted_last": {
+    "btc": 0.00308076,
+    "eth": 0.09879203,
+    "usd": 133.81
+   },
+   "converted_volume": {
+    "btc": 2.098665,
+    "eth": 67.299,
+    "usd": 91151
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.769979,
+   "timestamp": "2026-12-06T02:29:00+00:00",
+   "last_traded_at": "2026-12-06T02:29:00+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://aerodrome.finance/swap?from=0xb20000000000000000000078ee7ce2fe4908108c&to=0x4200000000000000000000000000000000000006",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "l2-standard-bridged-weth-base",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Uniswap V3 (Base)",
+    "identifier": "uniswap-v3-base",
+    "has_trading_incentive": false
+   },
+   "last": 133.5523504101,
+   "volume": 351.4635134,
+   "cost_to_move_up_usd": 2206.1497102713874,
+   "cost_to_move_down_usd": 2199.5209778496287,
+   "converted_last": {
+    "btc": 0.0030577,
+    "eth": 0.0985202,
+    "usd": 133.44
+   },
+   "converted_volume": {
+    "btc": 1.074671,
+    "eth": 34.626254,
+    "usd": 46899
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.60487,
+   "timestamp": "2026-12-06T02:29:01+00:00",
+   "last_traded_at": "2026-12-06T02:29:01+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/explore/tokens/base/0xb20000000000000000000078ee7ce2fe4908108c",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 133.7838417643,
+   "volume": 305.42579078,
+   "cost_to_move_up_usd": 1294.6395109474145,
+   "cost_to_move_down_usd": 1290.7495578491491,
+   "converted_last": {
+    "btc": 0.003063,
+    "eth": 0.09869096,
+    "usd": 133.67
+   },
+   "converted_volume": {
+    "btc": 0.93552023,
+    "eth": 30.142766,
+    "usd": 40826
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.606934,
+   "timestamp": "2026-12-06T02:21:24+00:00",
+   "last_traded_at": "2026-12-06T02:21:24+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB200000000000000000000CFBDF64A8706A94A01",
+   "target": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "market": {
+    "name": "o1 Launchpad",
+    "identifier": "o1-launchpad",
+    "has_trading_incentive": false
+   },
+   "last": 0.000009668229566,
+   "volume": 23220274.303833,
+   "cost_to_move_up_usd": 2240.853556002,
+   "cost_to_move_down_usd": 2234.120550281705,
+   "converted_last": {
+    "btc": 0.00308076,
+    "eth": 0.09879203,
+    "usd": 133.81
+   },
+   "converted_volume": {
+    "btc": 0.6916279,
+    "eth": 22.178707,
+    "usd": 30039
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.606169,
+   "timestamp": "2026-12-06T02:22:34+00:00",
+   "last_traded_at": "2026-12-06T02:22:34+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "blue-chip-4",
+   "target_coin_id": "nvidia-coinbase-tokenized-stock",
+   "coin_mcap_usd": 1287841.2201005425
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X0000000000000000000000000000000000000000",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 0.09877087062,
+   "volume": 72.07729148,
+   "cost_to_move_up_usd": 267.05700189182403,
+   "cost_to_move_down_usd": 266.25458608175626,
+   "converted_last": {
+    "btc": 0.00308066,
+    "eth": 0.09909464,
+    "usd": 134.22
+   },
+   "converted_volume": {
+    "btc": 0.22204588,
+    "eth": 7.142473,
+    "usd": 9673.91
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.87828,
+   "timestamp": "2026-12-06T02:29:00+00:00",
+   "last_traded_at": "2026-12-06T02:29:00+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": true,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0x0000000000000000000000000000000000000000",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "ethereum",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0X0555E30DA8F98308EDB960AA94C0DB47230D2B9C",
+   "target": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 359.3303703704,
+   "volume": 0.06289626,
+   "cost_to_move_up_usd": 151.15135058686863,
+   "cost_to_move_down_usd": 150.69719198939765,
+   "converted_last": {
+    "btc": 0.00310287,
+    "eth": 0.09823617,
+    "usd": 133.05
+   },
+   "converted_volume": {
+    "btc": 0.07012649,
+    "eth": 2.22019,
+    "usd": 3007.07
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.62501,
+   "timestamp": "2026-12-05T06:52:58+00:00",
+   "last_traded_at": "2026-12-05T06:52:58+00:00",
+   "last_fetch_at": "2026-12-05T14:52:50+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0x0555e30da8f98308edb960aa94c0db47230d2b9c&outputCurrency=0xb20000000000000000000078ee7ce2fe4908108c",
+   "token_info_url": null,
+   "coin_id": "wrapped-bitcoin",
+   "target_coin_id": "nvidia-coinbase-tokenized-stock",
+   "coin_mcap_usd": 5117343244.771948
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Aerodrome Slipstream 3",
+    "identifier": "aerodrome-slipstream-3",
+    "has_trading_incentive": false
+   },
+   "last": 133.7983003999,
+   "volume": 19.58567015,
+   "cost_to_move_up_usd": 5071.1467520057895,
+   "cost_to_move_down_usd": 5055.909674152907,
+   "converted_last": {
+    "btc": 0.00306333,
+    "eth": 0.09870163,
+    "usd": 133.68
+   },
+   "converted_volume": {
+    "btc": 0.05999746,
+    "eth": 1.933138,
+    "usd": 2618.28
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.603566,
+   "timestamp": "2026-12-06T02:29:00+00:00",
+   "last_traded_at": "2026-12-06T02:29:00+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://aerodrome.finance/swap?from=0xb20000000000000000000078ee7ce2fe4908108c&to=0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X0000000000000000000000000000000000000000",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 0.09738311314,
+   "volume": 7.16401695,
+   "cost_to_move_up_usd": 28.129306220058584,
+   "cost_to_move_down_usd": 28.04478718525584,
+   "converted_last": {
+    "btc": 0.00304809,
+    "eth": 0.10129425,
+    "usd": 137.19
+   },
+   "converted_volume": {
+    "btc": 0.02183658,
+    "eth": 0.72567375,
+    "usd": 982.87
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 6.909511,
+   "timestamp": "2026-12-04T23:20:20+00:00",
+   "last_traded_at": "2026-12-04T23:20:20+00:00",
+   "last_fetch_at": "2026-12-05T07:20:10+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0x0000000000000000000000000000000000000000",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "ethereum",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000016E38FD364D271BA28",
+   "target": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "market": {
+    "name": "Aero Slipstream (Base)",
+    "identifier": "aero-slipstream-base",
+    "has_trading_incentive": false
+   },
+   "last": 0.8520740287,
+   "volume": 7.80674161,
+   "cost_to_move_up_usd": 20.114584715551885,
+   "cost_to_move_down_usd": 20.05414720343137,
+   "converted_last": {
+    "btc": 0.0030881,
+    "eth": 0.09818995,
+    "usd": 132.99
+   },
+   "converted_volume": {
+    "btc": 0.02054182,
+    "eth": 0.65315184,
+    "usd": 884.64
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 51.581672,
+   "timestamp": "2026-12-05T11:38:43+00:00",
+   "last_traded_at": "2026-12-05T11:38:43+00:00",
+   "last_fetch_at": "2026-12-05T19:38:40+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "anthropic-pbc-coinbase-tokenized-stock",
+   "target_coin_id": "nvidia-coinbase-tokenized-stock",
+   "coin_mcap_usd": 1506650.8583946691
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Nami",
+    "identifier": "nami",
+    "has_trading_incentive": false
+   },
+   "last": 133.8668969004,
+   "volume": 5.28213128,
+   "cost_to_move_up_usd": 189.7913144543502,
+   "cost_to_move_down_usd": 189.2210558569239,
+   "converted_last": {
+    "btc": 0.0030649,
+    "eth": 0.09875223,
+    "usd": 133.75
+   },
+   "converted_volume": {
+    "btc": 0.01618923,
+    "eth": 0.52162226,
+    "usd": 706.5
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.624303,
+   "timestamp": "2026-12-06T02:28:57+00:00",
+   "last_traded_at": "2026-12-06T02:28:57+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0XCA18A528EA897040F715EDC92E6E4572780C5CA1",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 468978.05705339,
+   "volume": 1.85620096,
+   "cost_to_move_up_usd": 344.3940894345882,
+   "cost_to_move_down_usd": 343.3593018787534,
+   "converted_last": {
+    "btc": 0.00296093,
+    "eth": 0.09494934,
+    "usd": 128.6
+   },
+   "converted_volume": {
+    "btc": 0.00549608,
+    "eth": 0.17624505,
+    "usd": 238.71
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.641234,
+   "timestamp": "2026-12-05T23:30:14+00:00",
+   "last_traded_at": "2026-12-05T23:30:14+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": true,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0xca18a528ea897040f715edc92e6e4572780c5ca1",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "kairence",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0XFB5B41ACDBA20A3230F84BE995173CFB98B8D6E7",
+   "market": {
+    "name": "Hydrex Integral",
+    "identifier": "hydrex-integral",
+    "has_trading_incentive": false
+   },
+   "last": 0.9958095118,
+   "volume": 0.47973562,
+   "cost_to_move_up_usd": 27.513033171001883,
+   "cost_to_move_down_usd": 27.430365827914308,
+   "converted_last": {
+    "btc": 0.00308076,
+    "eth": 0.09879203,
+    "usd": 133.81
+   },
+   "converted_volume": {
+    "btc": 0.00147795,
+    "eth": 0.04739406,
+    "usd": 64.19
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.769745,
+   "timestamp": "2026-12-06T02:23:41+00:00",
+   "last_traded_at": "2026-12-06T02:23:41+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://www.hydrex.fi/swap?inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0xfb5b41acdba20a3230f84be995173cfb98b8d6e7",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "nvidia-st0x-tokenized-stock",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 134.1717734295,
+   "volume": 0.12860408,
+   "cost_to_move_up_usd": 1051.3408303928074,
+   "cost_to_move_down_usd": 1048.1819073984623,
+   "converted_last": {
+    "btc": 0.00307189,
+    "eth": 0.09897714,
+    "usd": 134.06
+   },
+   "converted_volume": {
+    "btc": 0.00039506,
+    "eth": 0.01272886,
+    "usd": 17.24
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.606615,
+   "timestamp": "2026-12-06T02:26:36+00:00",
+   "last_traded_at": "2026-12-06T02:26:36+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Matcha (Base)",
+    "identifier": "matcha_base",
+    "has_trading_incentive": false
+   },
+   "last": 0.007446327616594724,
+   "volume": 1740.301529,
+   "cost_to_move_up_usd": null,
+   "cost_to_move_down_usd": null,
+   "converted_last": {
+    "btc": 1.70485e-7,
+    "eth": 0.00000549,
+    "usd": 0.00743994
+   },
+   "converted_volume": {
+    "btc": 0.0002967,
+    "eth": 0.00955961,
+    "usd": 12.95
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": null,
+   "timestamp": "2026-12-05T20:16:06+00:00",
+   "last_traded_at": "2026-12-05T20:16:06+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://matcha.xyz",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  },
+  {
+   "base": "0XB20000000000000000000078EE7CE2FE4908108C",
+   "target": "0X833589FCD6EDB6E08F4C7C32D4F71B54BDA02913",
+   "market": {
+    "name": "Uniswap V4 (Base)",
+    "identifier": "uniswap-v4-base",
+    "has_trading_incentive": false
+   },
+   "last": 136.7853926752,
+   "volume": 0.04448923,
+   "cost_to_move_up_usd": 2703.1863309289756,
+   "cost_to_move_down_usd": 2695.0641718613206,
+   "converted_last": {
+    "btc": 0.00313172,
+    "eth": 0.10090518,
+    "usd": 136.67
+   },
+   "converted_volume": {
+    "btc": 0.00013933,
+    "eth": 0.00448919,
+    "usd": 6.08
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.604036,
+   "timestamp": "2026-12-05T21:56:26+00:00",
+   "last_traded_at": "2026-12-05T21:56:26+00:00",
+   "last_fetch_at": "2026-12-06T02:28:50+00:00",
+   "is_anomaly": true,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?chain=base&inputCurrency=0xb20000000000000000000078ee7ce2fe4908108c&outputCurrency=0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "token_info_url": null,
+   "coin_id": "nvidia-coinbase-tokenized-stock",
+   "target_coin_id": "usd-coin",
+   "coin_mcap_usd": 10687324.46086898
+  }
+ ]
+}

@@ -1,0 +1,950 @@
+{
+ "name": "NVIDIA (bStocks Tokenized Stock)",
+ "tickers": [
+  {
+   "base": "NVDAB",
+   "target": "USDT",
+   "market": {
+    "name": "Binance",
+    "identifier": "binance",
+    "has_trading_incentive": false
+   },
+   "last": 133.72,
+   "volume": 166978.509,
+   "cost_to_move_up_usd": 10778657.006763369,
+   "cost_to_move_down_usd": 182206.2022856893,
+   "converted_last": {
+    "btc": 0.00306162,
+    "eth": 0.0985204,
+    "usd": 133.6
+   },
+   "converted_volume": {
+    "btc": 511.224,
+    "eth": 16451,
+    "usd": 22308596
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.017471,
+   "timestamp": "2026-12-06T02:19:57+00:00",
+   "last_traded_at": "2026-12-06T02:19:57+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://www.binance.com/en/trade/NVDAB_USDT",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "tether",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0XA9EE28C80F960B889DFBD1902055218CBA016F75",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 0.9997570094,
+   "volume": 103189.805787119,
+   "cost_to_move_up_usd": 438.06591968634484,
+   "cost_to_move_down_usd": 436.7496800172177,
+   "converted_last": {
+    "btc": 0.00255668,
+    "eth": 0.11359744,
+    "usd": 154.05
+   },
+   "converted_volume": {
+    "btc": 263.823,
+    "eth": 11722,
+    "usd": 15896108
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": null,
+   "timestamp": "2026-11-30T19:32:43+00:00",
+   "last_traded_at": "2026-11-30T19:32:43+00:00",
+   "last_fetch_at": "2026-12-01T03:32:40+00:00",
+   "is_anomaly": false,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0xa9ee28c80f960b889dfbd1902055218cba016f75",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "nvidia-ondo-tokenized-stock",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "NVDAB",
+   "target": "USDT",
+   "market": {
+    "name": "LBank",
+    "identifier": "lbank",
+    "has_trading_incentive": false
+   },
+   "last": 133.96,
+   "volume": 36493.133,
+   "cost_to_move_up_usd": 191741.16585956785,
+   "cost_to_move_down_usd": 148875.04476962087,
+   "converted_last": {
+    "btc": 0.00306711,
+    "eth": 0.09869723,
+    "usd": 133.84
+   },
+   "converted_volume": {
+    "btc": 111.929,
+    "eth": 3602,
+    "usd": 4884292
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.029813,
+   "timestamp": "2026-12-06T02:19:56+00:00",
+   "last_traded_at": "2026-12-06T02:19:56+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://www.lbank.com/trade/nvdab_usdt",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "tether",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Metric (BSC)",
+    "identifier": "metric-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 133.9676816351,
+   "volume": 20704.6913228925,
+   "cost_to_move_up_usd": 21561.82086095058,
+   "cost_to_move_down_usd": 21497.034894545985,
+   "converted_last": {
+    "btc": 0.00307555,
+    "eth": 0.09866543,
+    "usd": 133.8
+   },
+   "converted_volume": {
+    "btc": 63.678,
+    "eth": 2043,
+    "usd": 2770252
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.602957,
+   "timestamp": "2026-12-06T02:19:58+00:00",
+   "last_traded_at": "2026-12-06T02:19:58+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Metric (BSC)",
+    "identifier": "metric-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 158.4532688084,
+   "volume": 3628.4320821528,
+   "cost_to_move_up_usd": 50.09328788014277,
+   "cost_to_move_down_usd": 49.942774521988675,
+   "converted_last": {
+    "btc": 0.00265326,
+    "eth": 0.11672007,
+    "usd": 158.28
+   },
+   "converted_volume": {
+    "btc": 9.627161,
+    "eth": 423.511,
+    "usd": 574315
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.80743,
+   "timestamp": "2026-12-01T16:19:37+00:00",
+   "last_traded_at": "2026-12-01T16:19:37+00:00",
+   "last_fetch_at": "2026-12-02T00:19:30+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "NVDA",
+   "target": "USDT",
+   "market": {
+    "name": "Poloniex",
+    "identifier": "poloniex",
+    "has_trading_incentive": false
+   },
+   "last": 133.68,
+   "volume": 2262.118696,
+   "cost_to_move_up_usd": 3907.3827457882676,
+   "cost_to_move_down_usd": 3203.7419880847133,
+   "converted_last": {
+    "btc": 0.0030607,
+    "eth": 0.09849093,
+    "usd": 133.56
+   },
+   "converted_volume": {
+    "btc": 6.923672,
+    "eth": 222.798,
+    "usd": 302132
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.33552,
+   "timestamp": "2026-12-06T02:19:58+00:00",
+   "last_traded_at": "2026-12-06T02:19:58+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://poloniex.com/trade/NVDA_USDT/?type=spot",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "tether",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "PancakeSwap V3 (BSC)",
+    "identifier": "pancakeswap-v3-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 133.6864926534,
+   "volume": 2241.3299952724,
+   "cost_to_move_up_usd": 55524.730140345375,
+   "cost_to_move_down_usd": 55357.89713840669,
+   "converted_last": {
+    "btc": 0.00306909,
+    "eth": 0.09845834,
+    "usd": 133.52
+   },
+   "converted_volume": {
+    "btc": 6.878845,
+    "eth": 220.678,
+    "usd": 299257
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.602786,
+   "timestamp": "2026-12-06T02:19:15+00:00",
+   "last_traded_at": "2026-12-06T02:19:15+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x55d398326f99059ff775485246999027b3197955",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0XBB4CDB9CBD36B01BD1CBAEBF2DE08D9173BC095C",
+   "market": {
+    "name": "PancakeSwap V3 (BSC)",
+    "identifier": "pancakeswap-v3-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 0.3094643497,
+   "volume": 2075.9730239864,
+   "cost_to_move_up_usd": 3482.2986784328355,
+   "cost_to_move_down_usd": 3471.8355507291685,
+   "converted_last": {
+    "btc": 0.00307515,
+    "eth": 0.09865263,
+    "usd": 133.78
+   },
+   "converted_volume": {
+    "btc": 6.383923,
+    "eth": 204.8,
+    "usd": 277726
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.60792,
+   "timestamp": "2026-12-06T02:19:15+00:00",
+   "last_traded_at": "2026-12-06T02:19:15+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "wbnb",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "PancakeSwap V3 (BSC)",
+    "identifier": "pancakeswap-v3-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 134.0078879579,
+   "volume": 885.5770192175,
+   "cost_to_move_up_usd": 1700.3587152609966,
+   "cost_to_move_down_usd": 1695.2497134140256,
+   "converted_last": {
+    "btc": 0.00307647,
+    "eth": 0.09869504,
+    "usd": 133.84
+   },
+   "converted_volume": {
+    "btc": 2.72445,
+    "eth": 87.402,
+    "usd": 118524
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.605503,
+   "timestamp": "2026-12-06T02:19:15+00:00",
+   "last_traded_at": "2026-12-06T02:19:15+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x55d398326f99059ff775485246999027b3197955",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0XB82535E74B03FFE4910EFEA1C759B6BBBF0A7777",
+   "market": {
+    "name": "PancakeSwap (v2)",
+    "identifier": "pancakeswap_new",
+    "has_trading_incentive": false
+   },
+   "last": 237268.895171532,
+   "volume": 708.2391370734,
+   "cost_to_move_up_usd": 1951.3057115365962,
+   "cost_to_move_down_usd": 1945.4426989882613,
+   "converted_last": {
+    "btc": 0.00308214,
+    "eth": 0.09946789,
+    "usd": 134.89
+   },
+   "converted_volume": {
+    "btc": 2.18289,
+    "eth": 70.447,
+    "usd": 95532
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.606836,
+   "timestamp": "2026-12-06T02:17:12+00:00",
+   "last_traded_at": "2026-12-06T02:17:12+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": true,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0xb82535e74b03ffe4910efea1c759b6bbbf0a7777",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "just-a-jacket",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Uniswap V3 (BSC)",
+    "identifier": "uniswap-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 133.9112029642,
+   "volume": 709.3239554322,
+   "cost_to_move_up_usd": 1869.3359611056171,
+   "cost_to_move_down_usd": 1863.7192398854525,
+   "converted_last": {
+    "btc": 0.00307425,
+    "eth": 0.09862383,
+    "usd": 133.74
+   },
+   "converted_volume": {
+    "btc": 2.180639,
+    "eth": 69.956,
+    "usd": 94866
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.604997,
+   "timestamp": "2026-12-06T02:19:58+00:00",
+   "last_traded_at": "2026-12-06T02:19:58+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/explore/tokens/bnb/0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X2170ED0880AC9A755FD29B2688956BD959F933F8",
+   "market": {
+    "name": "PancakeSwap V3 (BSC)",
+    "identifier": "pancakeswap-v3-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 0.09831975198,
+   "volume": 484.2166722756,
+   "cost_to_move_up_usd": 463.29126852620783,
+   "cost_to_move_down_usd": 461.8992352303261,
+   "converted_last": {
+    "btc": 0.00305278,
+    "eth": 0.0985204,
+    "usd": 133.6
+   },
+   "converted_volume": {
+    "btc": 1.478206,
+    "eth": 47.705222,
+    "usd": 64692
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.621269,
+   "timestamp": "2026-12-06T02:15:09+00:00",
+   "last_traded_at": "2026-12-06T02:15:09+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-peg-weth",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0XD7CCD29B6FD1464EDB425F24B01115556E737777",
+   "target": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "market": {
+    "name": "PancakeSwap (v2)",
+    "identifier": "pancakeswap_new",
+    "has_trading_incentive": false
+   },
+   "last": 0.00001890169538,
+   "volume": 23064344.3270666,
+   "cost_to_move_up_usd": 3253.321205054523,
+   "cost_to_move_down_usd": 3243.5460770793284,
+   "converted_last": {
+    "btc": 0.00305278,
+    "eth": 0.0985204,
+    "usd": 133.6
+   },
+   "converted_volume": {
+    "btc": 1.330874,
+    "eth": 42.950484,
+    "usd": 58244
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.605186,
+   "timestamp": "2026-12-06T02:04:22+00:00",
+   "last_traded_at": "2026-12-06T02:04:22+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0xd7ccd29b6fd1464edb425f24b01115556e737777&outputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+   "token_info_url": null,
+   "coin_id": "saucecoin",
+   "target_coin_id": "nvidia-bstocks",
+   "coin_mcap_usd": 2525294.273708147
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0XBAB528425EDB1E0E36D3719BC3307D9C8CCE8888",
+   "market": {
+    "name": "PancakeSwap V3 (BSC)",
+    "identifier": "pancakeswap-v3-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 2959.6888404871,
+   "volume": 186.8088482879,
+   "cost_to_move_up_usd": 2557.355478890177,
+   "cost_to_move_down_usd": 2549.6714921244748,
+   "converted_last": {
+    "btc": 0.00309886,
+    "eth": 0.09924893,
+    "usd": 134.59
+   },
+   "converted_volume": {
+    "btc": 0.57889411,
+    "eth": 18.540578,
+    "usd": 25143
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.605875,
+   "timestamp": "2026-12-06T02:19:15+00:00",
+   "last_traded_at": "2026-12-06T02:19:15+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0xbab528425edb1e0e36d3719bc3307d9c8cce8888",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "moolah",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Uniswap V3 (BSC)",
+    "identifier": "uniswap-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 133.9600731643,
+   "volume": 140.7341640087,
+   "cost_to_move_up_usd": 68.77346456288237,
+   "cost_to_move_down_usd": 68.56682360275977,
+   "converted_last": {
+    "btc": 0.00307537,
+    "eth": 0.09865983,
+    "usd": 133.79
+   },
+   "converted_volume": {
+    "btc": 0.43280985,
+    "eth": 13.884808,
+    "usd": 18828.92
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.690785,
+   "timestamp": "2026-12-06T02:19:58+00:00",
+   "last_traded_at": "2026-12-06T02:19:58+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/explore/tokens/bnb/0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "PancakeSwap V3 (BSC)",
+    "identifier": "pancakeswap-v3-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 134.5444651991,
+   "volume": 77.6934726431,
+   "cost_to_move_up_usd": 5290.92344840049,
+   "cost_to_move_down_usd": 5275.02601603669,
+   "converted_last": {
+    "btc": 0.00308879,
+    "eth": 0.09909022,
+    "usd": 134.37
+   },
+   "converted_volume": {
+    "btc": 0.23997864,
+    "eth": 7.698664,
+    "usd": 10440.01
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.603509,
+   "timestamp": "2026-12-06T02:15:09+00:00",
+   "last_traded_at": "2026-12-06T02:15:09+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x55d398326f99059ff775485246999027b3197955",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X57AEDAC0CCAAFDEC0EC62FC4FBFD8252735AFFFF",
+   "target": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "market": {
+    "name": "PancakeSwap (v2)",
+    "identifier": "pancakeswap_new",
+    "has_trading_incentive": false
+   },
+   "last": 5.789871621e-8,
+   "volume": 1244075608.93189,
+   "cost_to_move_up_usd": 190.86490408439033,
+   "cost_to_move_down_usd": 190.29141971386477,
+   "converted_last": {
+    "btc": 0.00305278,
+    "eth": 0.0985204,
+    "usd": 133.6
+   },
+   "converted_volume": {
+    "btc": 0.21989274,
+    "eth": 7.096462,
+    "usd": 9623.37
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.645255,
+   "timestamp": "2026-12-06T01:24:53+00:00",
+   "last_traded_at": "2026-12-06T01:24:53+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x57aedac0ccaafdec0ec62fc4fbfd8252735affff&outputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+   "token_info_url": null,
+   "coin_id": "real-world-apparel",
+   "target_coin_id": "nvidia-bstocks",
+   "coin_mcap_usd": 7735.353552193691
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Metric (BSC)",
+    "identifier": "metric-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 150.9624299992,
+   "volume": 55.971419616,
+   "cost_to_move_up_usd": 21.010052258764667,
+   "cost_to_move_down_usd": 20.946924170066918,
+   "converted_last": {
+    "btc": 0.0024819,
+    "eth": 0.11119843,
+    "usd": 150.79
+   },
+   "converted_volume": {
+    "btc": 0.13891528,
+    "eth": 6.223934,
+    "usd": 8440.16
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 3.089511,
+   "timestamp": "2026-12-01T05:24:13+00:00",
+   "last_traded_at": "2026-12-01T05:24:13+00:00",
+   "last_fetch_at": "2026-12-01T13:24:10+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 132.3507385626,
+   "volume": 37.2247007644,
+   "cost_to_move_up_usd": 37.66856010843697,
+   "cost_to_move_down_usd": 37.55537884765977,
+   "converted_last": {
+    "btc": 0.00307351,
+    "eth": 0.09747564,
+    "usd": 132.18
+   },
+   "converted_volume": {
+    "btc": 0.11441054,
+    "eth": 3.628502,
+    "usd": 4920.54
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": -354.873329,
+   "timestamp": "2026-12-05T16:59:27+00:00",
+   "last_traded_at": "2026-12-05T16:59:27+00:00",
+   "last_fetch_at": "2026-12-06T00:59:20+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x55d398326f99059ff775485246999027b3197955",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0XBB4CDB9CBD36B01BD1CBAEBF2DE08D9173BC095C",
+   "market": {
+    "name": "PancakeSwap (v2)",
+    "identifier": "pancakeswap_new",
+    "has_trading_incentive": false
+   },
+   "last": 0.3094225412,
+   "volume": 15.1596298561,
+   "cost_to_move_up_usd": 286.71780301651347,
+   "cost_to_move_down_usd": 285.856313160271,
+   "converted_last": {
+    "btc": 0.00307473,
+    "eth": 0.0986393,
+    "usd": 133.76
+   },
+   "converted_volume": {
+    "btc": 0.0466118,
+    "eth": 1.495335,
+    "usd": 2027.8
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.630788,
+   "timestamp": "2026-12-06T02:18:49+00:00",
+   "last_traded_at": "2026-12-06T02:18:49+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "wbnb",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X55D398326F99059FF775485246999027B3197955",
+   "market": {
+    "name": "Metric (BSC)",
+    "identifier": "metric-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 158.2689231963,
+   "volume": 8.6685279399,
+   "cost_to_move_up_usd": 21.726637349871368,
+   "cost_to_move_down_usd": 21.661356165758445,
+   "converted_last": {
+    "btc": 0.0026677,
+    "eth": 0.11656353,
+    "usd": 158.07
+   },
+   "converted_volume": {
+    "btc": 0.023125,
+    "eth": 1.010434,
+    "usd": 1370.23
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.799137,
+   "timestamp": "2026-12-02T14:23:39+00:00",
+   "last_traded_at": "2026-12-02T14:23:39+00:00",
+   "last_fetch_at": "2026-12-02T22:23:30+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": null,
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdt-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X431A3BEE82E2CA41E49895CBECE5BB0F76A89B7A",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 0.4350939076,
+   "volume": 6.332647984,
+   "cost_to_move_up_usd": 22.80325239109972,
+   "cost_to_move_down_usd": 22.734736343551955,
+   "converted_last": {
+    "btc": 0.00286741,
+    "eth": 0.11089548,
+    "usd": 150.38
+   },
+   "converted_volume": {
+    "btc": 0.01815827,
+    "eth": 0.70226201,
+    "usd": 952.32
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": null,
+   "timestamp": "2026-12-03T22:47:58+00:00",
+   "last_traded_at": "2026-12-03T22:47:58+00:00",
+   "last_fetch_at": "2026-12-04T06:47:50+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "apple-bstocks-tokenized-stock",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X431A3BEE82E2CA41E49895CBECE5BB0F76A89B7A",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 0.3850437345,
+   "volume": 3.0635489921,
+   "cost_to_move_up_usd": 42.01322511768554,
+   "cost_to_move_down_usd": 41.88698961055579,
+   "converted_last": {
+    "btc": 0.00303392,
+    "eth": 0.09791183,
+    "usd": 132.78
+   },
+   "converted_volume": {
+    "btc": 0.00929456,
+    "eth": 0.29995769,
+    "usd": 406.77
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.725517,
+   "timestamp": "2026-12-06T02:14:06+00:00",
+   "last_traded_at": "2026-12-06T02:14:06+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "apple-bstocks-tokenized-stock",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X8AC76A51CC950D9822D68B83FE1AD97B32CD580D",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 158.4253992977,
+   "volume": 2.2019406865,
+   "cost_to_move_up_usd": 324.10448628678995,
+   "cost_to_move_down_usd": 323.13066211416725,
+   "converted_last": {
+    "btc": 0.00259721,
+    "eth": 0.11623062,
+    "usd": 157.62
+   },
+   "converted_volume": {
+    "btc": 0.00571891,
+    "eth": 0.25593292,
+    "usd": 347.07
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": null,
+   "timestamp": "2026-12-01T12:36:46+00:00",
+   "last_traded_at": "2026-12-01T12:36:46+00:00",
+   "last_fetch_at": "2026-12-01T20:36:40+00:00",
+   "is_anomaly": false,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "binance-bridged-usdc-bnb-smart-chain",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X4154B19017A63D054AD1888BBDE1E188253A7777",
+   "target": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "market": {
+    "name": "PancakeSwap (v2)",
+    "identifier": "pancakeswap_new",
+    "has_trading_incentive": false
+   },
+   "last": 5.346405062e-8,
+   "volume": 11910767.8567969,
+   "cost_to_move_up_usd": 162.9815248728624,
+   "cost_to_move_down_usd": 162.49182060980058,
+   "converted_last": {
+    "btc": 0.00305278,
+    "eth": 0.0985204,
+    "usd": 133.6
+   },
+   "converted_volume": {
+    "btc": 0.001944,
+    "eth": 0.06273759,
+    "usd": 85.08
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.653197,
+   "timestamp": "2026-12-06T01:05:41+00:00",
+   "last_traded_at": "2026-12-06T01:05:41+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": false,
+   "is_stale": false,
+   "trade_url": "https://pancakeswap.finance/swap?inputCurrency=0x4154b19017a63d054ad1888bbde1e188253a7777&outputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436",
+   "token_info_url": null,
+   "coin_id": "randy-2",
+   "target_coin_id": "nvidia-bstocks",
+   "coin_mcap_usd": 7142.8757138254405
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0X205812CDBED920AFF76C6580ABD681A46D11EFC7",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 0.2035035442,
+   "volume": 0.2973934216,
+   "cost_to_move_up_usd": 33.7936102485692,
+   "cost_to_move_down_usd": 33.692071899263155,
+   "converted_last": {
+    "btc": 0.0030821,
+    "eth": 0.09762455,
+    "usd": 132.39
+   },
+   "converted_volume": {
+    "btc": 0.00091659,
+    "eth": 0.0290329,
+    "usd": 39.37
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.732839,
+   "timestamp": "2026-12-05T15:55:10+00:00",
+   "last_traded_at": "2026-12-05T15:55:10+00:00",
+   "last_fetch_at": "2026-12-05T23:55:00+00:00",
+   "is_anomaly": true,
+   "is_stale": true,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0x205812cdbed920aff76c6580abd681a46d11efc7",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "invesco-qqq-trust-bstocks-tokenized-stock",
+   "coin_mcap_usd": 150841671.16932172
+  },
+  {
+   "base": "0X02FCA66C1D1AFB4E2A7884261EB00F63598A7436",
+   "target": "0XCA750EF65F295BBECD685ABF54E82CAF297BDB61",
+   "market": {
+    "name": "Uniswap V4 (BSC)",
+    "identifier": "uniswap-v4-bsc",
+    "has_trading_incentive": false
+   },
+   "last": 1.0049417022,
+   "volume": 0.04034449906,
+   "cost_to_move_up_usd": 44.0769006214817,
+   "cost_to_move_down_usd": 43.94446446864947,
+   "converted_last": {
+    "btc": 0.00301739,
+    "eth": 0.09737837,
+    "usd": 132.05
+   },
+   "converted_volume": {
+    "btc": 0.00012174,
+    "eth": 0.00392868,
+    "usd": 5.33
+   },
+   "trust_score": null,
+   "bid_ask_spread_percentage": 0.708905,
+   "timestamp": "2026-12-05T23:12:07+00:00",
+   "last_traded_at": "2026-12-05T23:12:07+00:00",
+   "last_fetch_at": "2026-12-06T02:19:50+00:00",
+   "is_anomaly": true,
+   "is_stale": false,
+   "trade_url": "https://app.uniswap.org/#/swap?inputCurrency=0x02fca66c1d1afb4e2a7884261eb00f63598a7436&outputCurrency=0xca750ef65f295bbecd685abf54e82caf297bdb61",
+   "token_info_url": null,
+   "coin_id": "nvidia-bstocks",
+   "target_coin_id": "sk-hynix-bstocks-tokenized-stock",
+   "coin_mcap_usd": 150841671.16932172
+  }
+ ]
+}

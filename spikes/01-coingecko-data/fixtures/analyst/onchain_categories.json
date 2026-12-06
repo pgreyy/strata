@@ -1,0 +1,904 @@
+{
+ "data": [
+  {
+   "id": "inu",
+   "type": "category",
+   "attributes": {
+    "name": "Inu",
+    "description": "Tokens related to Inu or has the name \"Inu\"",
+    "volume_change_percentage": {
+     "h1": "-76.87",
+     "h6": "-92.51",
+     "h12": "8.38",
+     "h24": "444.88"
+    },
+    "reserve_in_usd": "11316201.47",
+    "fdv_usd": "12416096301552.65",
+    "h24_volume_usd": "224249558.14",
+    "h24_tx_count": 233591
+   }
+  },
+  {
+   "id": "animal",
+   "type": "category",
+   "attributes": {
+    "name": "Animal",
+    "description": "Tokens that are related to any types of animals",
+    "volume_change_percentage": {
+     "h1": "-97.71",
+     "h6": "250.31",
+     "h12": "133.71",
+     "h24": "55.14"
+    },
+    "reserve_in_usd": "128966560.67",
+    "fdv_usd": "274933091959540200000000000000000000006740555280717.82",
+    "h24_volume_usd": "168306197.72",
+    "h24_tx_count": 866359
+   }
+  },
+  {
+   "id": "perpetuals-platforms",
+   "type": "category",
+   "attributes": {
+    "name": "Perpetuals Platforms",
+    "description": "Tokens that are related to perpetual platforms that allows traders to speculate and take leveraged positions on the underlying asset prices indefinitely.",
+    "volume_change_percentage": {
+     "h1": "-48.82",
+     "h6": "-63.93",
+     "h12": "-43.73",
+     "h24": "-20.99"
+    },
+    "reserve_in_usd": "9416646.38",
+    "fdv_usd": "64728634178.80",
+    "h24_volume_usd": "164337412.69",
+    "h24_tx_count": 382723
+   }
+  },
+  {
+   "id": "pump-fun",
+   "type": "category",
+   "attributes": {
+    "name": "Pump Fun",
+    "description": "Crypto tokens that were minted from Pump.fun. Pump.fun is a platform for token fair-launches with no presale and no team allocation. This list is automatically updated for all latest graduated Pump.fun tokens.",
+    "volume_change_percentage": {
+     "h1": "-16.95",
+     "h6": "0.46",
+     "h12": "9.52",
+     "h24": "3.86"
+    },
+    "reserve_in_usd": "4108900283.45",
+    "fdv_usd": "171244012279161.70",
+    "h24_volume_usd": "157900216.28",
+    "h24_tx_count": 8036804
+   }
+  },
+  {
+   "id": "urban-dictionary",
+   "type": "category",
+   "attributes": {
+    "name": "Urban Dictionary",
+    "description": "Tokens that use abbreviations and slangs we use in real life.",
+    "volume_change_percentage": {
+     "h1": "4.83",
+     "h6": "175.43",
+     "h12": "35.51",
+     "h24": "68.13"
+    },
+    "reserve_in_usd": "104129754.33",
+    "fdv_usd": "329875368460652977054.17",
+    "h24_volume_usd": "116473330.93",
+    "h24_tx_count": 970420
+   }
+  },
+  {
+   "id": "defi",
+   "type": "category",
+   "attributes": {
+    "name": "Defi",
+    "description": "Crypto tokens that are related to DeFi projects, financial liquidity protocols or markets.",
+    "volume_change_percentage": {
+     "h1": "222.32",
+     "h6": "-21.06",
+     "h12": "-19.84",
+     "h24": "-29.04"
+    },
+    "reserve_in_usd": "183380602.22",
+    "fdv_usd": "971481914500000000000000000000132600364202823877213.21",
+    "h24_volume_usd": "107003403.49",
+    "h24_tx_count": 1399821
+   }
+  },
+  {
+   "id": "meme",
+   "type": "category",
+   "attributes": {
+    "name": "Meme",
+    "description": "Tokens that are memes or related to meme images.",
+    "volume_change_percentage": {
+     "h1": "24.75",
+     "h6": "-49.24",
+     "h12": "-52.17",
+     "h24": "-13.23"
+    },
+    "reserve_in_usd": "38018957.16",
+    "fdv_usd": "115176753878.97",
+    "h24_volume_usd": "94337671.28",
+    "h24_tx_count": 280421
+   }
+  },
+  {
+   "id": "emoji",
+   "type": "category",
+   "attributes": {
+    "name": "Emoji",
+    "description": "Tokens that derive their branding, ticker, and identity directly from known emoji characters.",
+    "volume_change_percentage": {
+     "h1": "39.12",
+     "h6": "-53.18",
+     "h12": "-64.74",
+     "h24": "-5.56"
+    },
+    "reserve_in_usd": "1275123.27",
+    "fdv_usd": "1368755.36",
+    "h24_volume_usd": "73105378.00",
+    "h24_tx_count": 18763
+   }
+  },
+  {
+   "id": "robinhood-tokenized-securities",
+   "type": "category",
+   "attributes": {
+    "name": "Robinhood Tokenized Securities",
+    "description": "Tokenized securities and RWAs natively issued or managed within the Robinhood Chain infrastructure.",
+    "volume_change_percentage": {
+     "h1": "23.34",
+     "h6": "-46.11",
+     "h12": "-27.48",
+     "h24": "-57.28"
+    },
+    "reserve_in_usd": "36020231.25",
+    "fdv_usd": "130343821.66",
+    "h24_volume_usd": "62342931.55",
+    "h24_tx_count": 404860
+   }
+  },
+  {
+   "id": "ai",
+   "type": "category",
+   "attributes": {
+    "name": "Ai",
+    "description": "Tokens related to Artificial Intelligience, Machine Learning and LLMs.",
+    "volume_change_percentage": {
+     "h1": "-14.68",
+     "h6": "-72.75",
+     "h12": "84.65",
+     "h24": "42.18"
+    },
+    "reserve_in_usd": "46747426.72",
+    "fdv_usd": "5585986046592765.14",
+    "h24_volume_usd": "60669250.63",
+    "h24_tx_count": 474612
+   }
+  },
+  {
+   "id": "ai-agents",
+   "type": "category",
+   "attributes": {
+    "name": "Ai Agents",
+    "description": "Crypto tokens that are related to AI agents on other platforms.",
+    "volume_change_percentage": {
+     "h1": "1.79",
+     "h6": "-45.76",
+     "h12": "-36.82",
+     "h24": "-36.11"
+    },
+    "reserve_in_usd": "369362845.19",
+    "fdv_usd": "1053787784540.22",
+    "h24_volume_usd": "49935873.14",
+    "h24_tx_count": 475607
+   }
+  },
+  {
+   "id": "space-themed",
+   "type": "category",
+   "attributes": {
+    "name": "Space Themed",
+    "description": "Tokens that draw their central branding, narrative, or community identity from space exploration, celestial bodies, or prominent aerospace organizations. This includes tokens inspired by SpaceX, NASA, Mars missions, astronauts, galaxies, or specific space-related events and milestones.",
+    "volume_change_percentage": {
+     "h1": "205.91",
+     "h6": "38.44",
+     "h12": "5.43",
+     "h24": "-31.23"
+    },
+    "reserve_in_usd": "27264069.24",
+    "fdv_usd": "75247067837619.12",
+    "h24_volume_usd": "45966193.22",
+    "h24_tx_count": 464021
+   }
+  },
+  {
+   "id": "cat",
+   "type": "category",
+   "attributes": {
+    "name": "Cat",
+    "description": "Tokens with a cat",
+    "volume_change_percentage": {
+     "h1": "38.15",
+     "h6": "-95.34",
+     "h12": "-60.8",
+     "h24": "371.28"
+    },
+    "reserve_in_usd": "25265016.16",
+    "fdv_usd": "769667844.54",
+    "h24_volume_usd": "45409467.34",
+    "h24_tx_count": 215784
+   }
+  },
+  {
+   "id": "tokenized-stocks",
+   "type": "category",
+   "attributes": {
+    "name": "Tokenized Stocks",
+    "description": "Tokenized stock refers to digital representation of stock on a blockchain platform.",
+    "volume_change_percentage": {
+     "h1": "-52.52",
+     "h6": "-45.35",
+     "h12": "1.72",
+     "h24": "-38.1"
+    },
+    "reserve_in_usd": "20475769.11",
+    "fdv_usd": "1190542246.60",
+    "h24_volume_usd": "30418872.49",
+    "h24_tx_count": 497826
+   }
+  },
+  {
+   "id": "color",
+   "type": "category",
+   "attributes": {
+    "name": "Color",
+    "description": "Crypto Tokens that has a colour in the name or ticker.",
+    "volume_change_percentage": {
+     "h1": "-15.2",
+     "h6": "-55.9",
+     "h12": "-81.55",
+     "h24": "267.94"
+    },
+    "reserve_in_usd": "13841674.50",
+    "fdv_usd": "87116075783.86",
+    "h24_volume_usd": "25548390.11",
+    "h24_tx_count": 82316
+   }
+  },
+  {
+   "id": "elon",
+   "type": "category",
+   "attributes": {
+    "name": "Elon",
+    "description": "Things and Brands related to Elon Musk",
+    "volume_change_percentage": {
+     "h1": "-84.02",
+     "h6": "45.36",
+     "h12": "-91.02",
+     "h24": "268.63"
+    },
+    "reserve_in_usd": "4303112.90",
+    "fdv_usd": "36330823211.93",
+    "h24_volume_usd": "21764045.97",
+    "h24_tx_count": 180021
+   }
+  },
+  {
+   "id": "doge",
+   "type": "category",
+   "attributes": {
+    "name": "Doge",
+    "description": "Tokens that are related to Doge the original meme.",
+    "volume_change_percentage": {
+     "h1": "72.81",
+     "h6": "-94.77",
+     "h12": "294.93",
+     "h24": "86.05"
+    },
+    "reserve_in_usd": "42722558.17",
+    "fdv_usd": "29728558257.51",
+    "h24_volume_usd": "18126399.73",
+    "h24_tx_count": 139449
+   }
+  },
+  {
+   "id": "fruits",
+   "type": "category",
+   "attributes": {
+    "name": "Fruits",
+    "description": "An apple a day keeps the doctor away, what about other fruits?",
+    "volume_change_percentage": {
+     "h1": "-17.47",
+     "h6": "-46.44",
+     "h12": "30.42",
+     "h24": "-30.76"
+    },
+    "reserve_in_usd": "355948359.99",
+    "fdv_usd": "71405653170.13",
+    "h24_volume_usd": "18085327.81",
+    "h24_tx_count": 138144
+   }
+  },
+  {
+   "id": "charms-character",
+   "type": "category",
+   "attributes": {
+    "name": "Charms Character",
+    "description": "Charms Character Markets are tokenized social assets representing autonomous AI personas, allowing users to trade on the growth and influence of specific AI agents through a bonding curve.",
+    "volume_change_percentage": {
+     "h1": "8.22",
+     "h6": "-47.58",
+     "h12": "-21.47",
+     "h24": "-35.32"
+    },
+    "reserve_in_usd": "37828345.46",
+    "fdv_usd": "1911487715.46",
+    "h24_volume_usd": "14078431.34",
+    "h24_tx_count": 259220
+   }
+  },
+  {
+   "id": "someones-thing",
+   "type": "category",
+   "attributes": {
+    "name": "Someones Thing",
+    "description": "Things that are owned by popular figures.",
+    "volume_change_percentage": {
+     "h1": "-43.41",
+     "h6": "39.09",
+     "h12": "-18.46",
+     "h24": "9.13"
+    },
+    "reserve_in_usd": "476033359.29",
+    "fdv_usd": "971481914500000000000000000000000000005439077539250.17",
+    "h24_volume_usd": "13504871.94",
+    "h24_tx_count": 113821
+   }
+  },
+  {
+   "id": "dao",
+   "type": "category",
+   "attributes": {
+    "name": "Dao",
+    "description": "Crypto tokens that are related to DAOs (Decentralised Autonomous Organisations).",
+    "volume_change_percentage": {
+     "h1": "102.53",
+     "h6": "-0.86",
+     "h12": "24.5",
+     "h24": "-19.78"
+    },
+    "reserve_in_usd": "78898262.09",
+    "fdv_usd": "277264858456.24",
+    "h24_volume_usd": "9992618.71",
+    "h24_tx_count": 252464
+   }
+  },
+  {
+   "id": "religion",
+   "type": "category",
+   "attributes": {
+    "name": "Religion",
+    "description": "Tokens that are related to religious vocabularies.",
+    "volume_change_percentage": {
+     "h1": "-53.97",
+     "h6": "-34.52",
+     "h12": "-67.68",
+     "h24": "-66.91"
+    },
+    "reserve_in_usd": "1566021.53",
+    "fdv_usd": "438207701011.25",
+    "h24_volume_usd": "9810176.64",
+    "h24_tx_count": 212124
+   }
+  },
+  {
+   "id": "dog",
+   "type": "category",
+   "attributes": {
+    "name": "Dog",
+    "description": "All types of dog tokens. This category is automatically updated with the latest dog tokens.",
+    "volume_change_percentage": {
+     "h1": "29.95",
+     "h6": "1.05",
+     "h12": "220.9",
+     "h24": "0.6"
+    },
+    "reserve_in_usd": "16733997.12",
+    "fdv_usd": "3900039860.25",
+    "h24_volume_usd": "9736946.59",
+    "h24_tx_count": 200158
+   }
+  },
+  {
+   "id": "pons-launchpad",
+   "type": "category",
+   "attributes": {
+    "name": "Pons Launchpad",
+    "description": "Tokens launched on pons (https://ponsfamily.com/launchpad).",
+    "volume_change_percentage": {
+     "h1": "28.66",
+     "h6": "-20.69",
+     "h12": "-25.94",
+     "h24": "-13.44"
+    },
+    "reserve_in_usd": "2543918.94",
+    "fdv_usd": "61499290.16",
+    "h24_volume_usd": "8211087.61",
+    "h24_tx_count": 71305
+   }
+  },
+  {
+   "id": "gaming",
+   "type": "category",
+   "attributes": {
+    "name": "Gaming",
+    "description": "tokens related to gaming projects.",
+    "volume_change_percentage": {
+     "h1": "-39.3",
+     "h6": "-21.8",
+     "h12": "-20.09",
+     "h24": "-27.68"
+    },
+    "reserve_in_usd": "5009703.27",
+    "fdv_usd": "94939858200000000000000000000022129470672.86",
+    "h24_volume_usd": "7929843.47",
+    "h24_tx_count": 71883
+   }
+  },
+  {
+   "id": "pepe",
+   "type": "category",
+   "attributes": {
+    "name": "Pepe",
+    "description": "All tokens that has the ticker PEPE, or related to PEPE. This category is automatically updated with new PEPE tokens.",
+    "volume_change_percentage": {
+     "h1": "-29.53",
+     "h6": "-24.61",
+     "h12": "-37.84",
+     "h24": "-34.44"
+    },
+    "reserve_in_usd": "51621725.12",
+    "fdv_usd": "7700319739090.91",
+    "h24_volume_usd": "7266685.37",
+    "h24_tx_count": 62600
+   }
+  },
+  {
+   "id": "bonk-flippers",
+   "type": "category",
+   "attributes": {
+    "name": "Bonk Flippers",
+    "description": "Crypto Tokens that are Bonk alternatives, or competing with Bonk.",
+    "volume_change_percentage": {
+     "h1": "69.88",
+     "h6": "-80.84",
+     "h12": "1357.74",
+     "h24": "360.23"
+    },
+    "reserve_in_usd": "2969393.61",
+    "fdv_usd": "328119782.30",
+    "h24_volume_usd": "6601681.05",
+    "h24_tx_count": 57109
+   }
+  },
+  {
+   "id": "digital-fiat-currencies",
+   "type": "category",
+   "attributes": {
+    "name": "Digital Fiat Currencies",
+    "description": "Tokens that are relevant to crypto-inspired digital currencies of different nations.",
+    "volume_change_percentage": {
+     "h1": "75.98",
+     "h6": "-78.06",
+     "h12": "-10.56",
+     "h24": "-16.53"
+    },
+    "reserve_in_usd": "282551013.51",
+    "fdv_usd": "503048375500000847852855994907.67",
+    "h24_volume_usd": "6461017.59",
+    "h24_tx_count": 52506
+   }
+  },
+  {
+   "id": "donald-trump",
+   "type": "category",
+   "attributes": {
+    "name": "Donald Trump",
+    "description": "Tokens related to Donald Trump",
+    "volume_change_percentage": {
+     "h1": "101.81",
+     "h6": "-17.85",
+     "h12": "52.35",
+     "h24": "-20.87"
+    },
+    "reserve_in_usd": "9562715.86",
+    "fdv_usd": "1144222037863.97",
+    "h24_volume_usd": "5813504.49",
+    "h24_tx_count": 106430
+   }
+  },
+  {
+   "id": "us-presidential-election-2024",
+   "type": "category",
+   "attributes": {
+    "name": "Us Presidential Election 2024",
+    "description": "Tokens related to US presidential candidates, primarily Trump vs Biden.",
+    "volume_change_percentage": {
+     "h1": "102.5",
+     "h6": "-17.76",
+     "h12": "52.82",
+     "h24": "-20.57"
+    },
+    "reserve_in_usd": "9485754.20",
+    "fdv_usd": "1143642901879.74",
+    "h24_volume_usd": "5780732.67",
+    "h24_tx_count": 103010
+   }
+  },
+  {
+   "id": "livestream",
+   "type": "category",
+   "attributes": {
+    "name": "Livestream",
+    "description": "Devs that livestreamed the token creation.",
+    "volume_change_percentage": {
+     "h1": "175.01",
+     "h6": "-49.58",
+     "h12": "-54.56",
+     "h24": "760.3"
+    },
+    "reserve_in_usd": "4619321.06",
+    "fdv_usd": "157954366.72",
+    "h24_volume_usd": "5521480.14",
+    "h24_tx_count": 117284
+   }
+  },
+  {
+   "id": "stock-paired-tokens",
+   "type": "category",
+   "attributes": {
+    "name": "Stock Paired Tokens",
+    "description": "Tokens whose liquidity is quoted against tokenized equities or ETFs rather than a gas coin or stablecoin.",
+    "volume_change_percentage": {
+     "h1": "92.95",
+     "h6": "-63.5",
+     "h12": "-12.66",
+     "h24": "-41.27"
+    },
+    "reserve_in_usd": "7505240.35",
+    "fdv_usd": "124705565.46",
+    "h24_volume_usd": "5397663.83",
+    "h24_tx_count": 69005
+   }
+  },
+  {
+   "id": "the-boys-club",
+   "type": "category",
+   "attributes": {
+    "name": "The Boys Club",
+    "description": "Tokens that are related to the members of The Boys Club by Matt Furie. Including Pepe, Brett, Andy and Landwolf.",
+    "volume_change_percentage": {
+     "h1": "-35.05",
+     "h6": "-28.9",
+     "h12": "-24.87",
+     "h24": "-0.3"
+    },
+    "reserve_in_usd": "49567822.73",
+    "fdv_usd": "1428003796.66",
+    "h24_volume_usd": "5183927.66",
+    "h24_tx_count": 29176
+   }
+  },
+  {
+   "id": "fourmeme-launchpad",
+   "type": "category",
+   "attributes": {
+    "name": "Fourmeme Launchpad",
+    "description": "Tokens launched on four.meme launchpad. ",
+    "volume_change_percentage": {
+     "h1": "20.17",
+     "h6": "-41.17",
+     "h12": "-51.44",
+     "h24": "-24.46"
+    },
+    "reserve_in_usd": "21435797.20",
+    "fdv_usd": "639401978.04",
+    "h24_volume_usd": "4923864.41",
+    "h24_tx_count": 68465
+   }
+  },
+  {
+   "id": "bots",
+   "type": "category",
+   "attributes": {
+    "name": "Bots",
+    "description": "Tokens that are related to bots, like Telegram, Discord or Crypto Sniping Bots.",
+    "volume_change_percentage": {
+     "h1": "-28.43",
+     "h6": "-81.63",
+     "h12": "77.38",
+     "h24": "91.1"
+    },
+    "reserve_in_usd": "21872296.16",
+    "fdv_usd": "207716427996.00",
+    "h24_volume_usd": "4688468.34",
+    "h24_tx_count": 63188
+   }
+  },
+  {
+   "id": "yoinkdotfun-launchpad",
+   "type": "category",
+   "attributes": {
+    "name": "Yoinkdotfun Launchpad",
+    "description": "Tokens launched through Yoink (https://yoinkai.fun/), an agentic launch and trading terminal on Robinhood Chain.",
+    "volume_change_percentage": {
+     "h1": "160.19",
+     "h6": "-44.83",
+     "h12": "-45.18",
+     "h24": "-17.76"
+    },
+    "reserve_in_usd": "1725047.35",
+    "fdv_usd": "47807176.49",
+    "h24_volume_usd": "4297381.56",
+    "h24_tx_count": 46700
+   }
+  },
+  {
+   "id": "nft",
+   "type": "category",
+   "attributes": {
+    "name": "Nft",
+    "description": "Tokens that are related to NFTs, or NFT marketplaces.",
+    "volume_change_percentage": {
+     "h1": "-13.56",
+     "h6": "-75.01",
+     "h12": "-5.68",
+     "h24": "-28.21"
+    },
+    "reserve_in_usd": "13310653.38",
+    "fdv_usd": "94939858200000000000000000000100918470585.27",
+    "h24_volume_usd": "3638957.36",
+    "h24_tx_count": 56972
+   }
+  },
+  {
+   "id": "with-something",
+   "type": "category",
+   "attributes": {
+    "name": "With Something",
+    "description": "Token with something, like with hat and others",
+    "volume_change_percentage": {
+     "h1": "61.34",
+     "h6": "104.01",
+     "h12": "8.9",
+     "h24": "-14.6"
+    },
+    "reserve_in_usd": "5216203.74",
+    "fdv_usd": "9354010786116.38",
+    "h24_volume_usd": "3432019.86",
+    "h24_tx_count": 93793
+   }
+  },
+  {
+   "id": "chinese",
+   "type": "category",
+   "attributes": {
+    "name": "Chinese",
+    "description": "Tokens that has a Chinese ticker, or translation and relevance.",
+    "volume_change_percentage": {
+     "h1": "1.17",
+     "h6": "-25.95",
+     "h12": "-44.91",
+     "h24": "-17.97"
+    },
+    "reserve_in_usd": "6495097.47",
+    "fdv_usd": "15224464819.32",
+    "h24_volume_usd": "3363575.00",
+    "h24_tx_count": 37629
+   }
+  },
+  {
+   "id": "wall-street-bets",
+   "type": "category",
+   "attributes": {
+    "name": "Wall Street Bets",
+    "description": "Tokens that pay homage to the r/wallstreetbets community.",
+    "volume_change_percentage": {
+     "h1": "17.88",
+     "h6": "-36.45",
+     "h12": "-23.15",
+     "h24": "-38.76"
+    },
+    "reserve_in_usd": "12770133.90",
+    "fdv_usd": "347270465.62",
+    "h24_volume_usd": "2963873.09",
+    "h24_tx_count": 49549
+   }
+  },
+  {
+   "id": "trading-card-game",
+   "type": "category",
+   "attributes": {
+    "name": "Trading Card Game",
+    "description": "Tokens related to the trading card game meta.",
+    "volume_change_percentage": {
+     "h1": "-11.37",
+     "h6": "-60.87",
+     "h12": "3.9",
+     "h24": "-58.01"
+    },
+    "reserve_in_usd": "3902595.52",
+    "fdv_usd": "258304340.49",
+    "h24_volume_usd": "2524516.37",
+    "h24_tx_count": 44190
+   }
+  },
+  {
+   "id": "mcdonalds",
+   "type": "category",
+   "attributes": {
+    "name": "Mcdonalds",
+    "description": "Tokens that are related to McDonalds, a fast food chain.",
+    "volume_change_percentage": {
+     "h1": "-73.03",
+     "h6": "-49.87",
+     "h12": "1268.55",
+     "h24": "121.51"
+    },
+    "reserve_in_usd": "918318.91",
+    "fdv_usd": "277235903.64",
+    "h24_volume_usd": "2455732.26",
+    "h24_tx_count": 76245
+   }
+  },
+  {
+   "id": "nmurad-picks",
+   "type": "category",
+   "attributes": {
+    "name": "Nmurad Picks",
+    "description": "This list features the top token picks by @muststopnigg, a memecoin influencer. (See more at https://x.com/muststopnigg/status/1901802031465021503)",
+    "volume_change_percentage": {
+     "h1": "-0.07",
+     "h6": "-43.04",
+     "h12": "-29.46",
+     "h24": "-27.88"
+    },
+    "reserve_in_usd": "8162914.12",
+    "fdv_usd": "93625802.19",
+    "h24_volume_usd": "2203905.08",
+    "h24_tx_count": 44796
+   }
+  },
+  {
+   "id": "influencer",
+   "type": "category",
+   "attributes": {
+    "name": "Influencer",
+    "description": "Tokens that are related to named after Twitter KOLs or Influencers.",
+    "volume_change_percentage": {
+     "h1": "-48.79",
+     "h6": "-80.39",
+     "h12": "132.35",
+     "h24": "-21.64"
+    },
+    "reserve_in_usd": "3186407.31",
+    "fdv_usd": "30445217055.87",
+    "h24_volume_usd": "2203740.53",
+    "h24_tx_count": 39728
+   }
+  },
+  {
+   "id": "murad-picks",
+   "type": "category",
+   "attributes": {
+    "name": "Murad Picks",
+    "description": "This list features the top token picks by @MustStopMurad, a memecoin influencer. (See more at https://x.com/MustStopMurad/status/1845204492414791870)",
+    "volume_change_percentage": {
+     "h1": "100.58",
+     "h6": "-34.09",
+     "h12": "-26.9",
+     "h24": "-16.62"
+    },
+    "reserve_in_usd": "12319931.60",
+    "fdv_usd": "286066363.76",
+    "h24_volume_usd": "2168502.06",
+    "h24_tx_count": 21350
+   }
+  },
+  {
+   "id": "whale",
+   "type": "category",
+   "attributes": {
+    "name": "Whale",
+    "description": "All types of whale tokens. This category is automatically updated with the latest whale tokens.",
+    "volume_change_percentage": {
+     "h1": "-7.09",
+     "h6": "-25.89",
+     "h12": "-48.01",
+     "h24": "-44.1"
+    },
+    "reserve_in_usd": "1676178.16",
+    "fdv_usd": "20573285516.19",
+    "h24_volume_usd": "2087836.45",
+    "h24_tx_count": 33497
+   }
+  },
+  {
+   "id": "psyop-anime",
+   "type": "category",
+   "attributes": {
+    "name": "Psyop Anime",
+    "description": "Tokens associated with the 'Psyop Anime' trend. Characterized by the fusion of anime aesthetics—often AI-generated—with satirical commentary on global news and market events.",
+    "volume_change_percentage": {
+     "h1": "-0.88",
+     "h6": "-99.66",
+     "h12": "6749.7",
+     "h24": "378.03"
+    },
+    "reserve_in_usd": "129594.91",
+    "fdv_usd": "1042626.48",
+    "h24_volume_usd": "1745800.82",
+    "h24_tx_count": 23938
+   }
+  },
+  {
+   "id": "archives",
+   "type": "category",
+   "attributes": {
+    "name": "Archives",
+    "description": "Tokens that belong to projects that are archiving information, like Magazines and Books.",
+    "volume_change_percentage": {
+     "h1": "163.66",
+     "h6": "42.02",
+     "h12": "38.38",
+     "h24": "-14.69"
+    },
+    "reserve_in_usd": "4573169.46",
+    "fdv_usd": "32597422.55",
+    "h24_volume_usd": "1411635.17",
+    "h24_tx_count": 13388
+   }
+  },
+  {
+   "id": "artist-tokens",
+   "type": "category",
+   "attributes": {
+    "name": "Artist Tokens",
+    "description": "Tokens that are created by internet artists.",
+    "volume_change_percentage": {
+     "h1": "163.63",
+     "h6": "50.62",
+     "h12": "35.75",
+     "h24": "-16.09"
+    },
+    "reserve_in_usd": "11584772.48",
+    "fdv_usd": "46639805000051.68",
+    "h24_volume_usd": "1389909.02",
+    "h24_tx_count": 14131
+   }
+  },
+  {
+   "id": "letsbonkfun-launchpad",
+   "type": "category",
+   "attributes": {
+    "name": "Letsbonkfun Launchpad",
+    "description": "Tokens launched from the letsbonkfun launchpad, https://letsbonk.fun/.",
+    "volume_change_percentage": {
+     "h1": "118.06",
+     "h6": "-38.53",
+     "h12": "-37.78",
+     "h24": "-32.55"
+    },
+    "reserve_in_usd": "2315342.31",
+    "fdv_usd": "74960748.36",
+    "h24_volume_usd": "1359617.65",
+    "h24_tx_count": 26723
+   }
+  }
+ ]
+}

@@ -1,0 +1,866 @@
+{
+ "plan": "none",
+ "cgBase": "https://api.coingecko.com/api/v3",
+ "onchainBase": "https://api.geckoterminal.com/api/v2",
+ "startedAt": "2026-12-06T02:17:01.673Z",
+ "rwaCategoryCandidates": [
+  "xstocks-ecosystem",
+  "bstocks-ecosystem",
+  "commodities-meme",
+  "commodity-backed-stablecoin",
+  "etf",
+  "four-meme-tokenized-stocks-4stock",
+  "goldfish-ecosystem",
+  "ondo-tokenized-assets",
+  "openstock-ecosystem",
+  "prestocks-ecosystem",
+  "real-world-assets-rwa",
+  "remora-markets-tokenized-rstocks",
+  "republic-tokenized-pre-ipo-assets",
+  "robinhood-chain-stocks-ecosystem",
+  "rootstock-ecosystem",
+  "rwafi",
+  "rwa-protocol",
+  "stock-market-themed",
+  "tessera-tokenized-pre-ipo-assets",
+  "tokenized-products",
+  "tokenized-bank-deposit",
+  "tokenized-btc",
+  "tokenized-closed-end-funds-cefs",
+  "tokenized-commodities",
+  "tokenized-commodity-exchange-traded-products-etps",
+  "tokenized-credit",
+  "tokenized-exchange-traded-funds-etfs",
+  "tokenized-exchange-traded-product-etps",
+  "tokenized-gold",
+  "tokenized-money-market-fund-mmfs",
+  "tokenized-non-us-government-securities",
+  "tokenized-pre-ipo-stocks",
+  "tokenized-private-credit",
+  "real-estate",
+  "tokenized-silver",
+  "tokenized-stock",
+  "tokenized-treasuries",
+  "tokenized-t-bills",
+  "tokenized-uranium",
+  "trading-card-rwa-platform",
+  "vnx-commodities-ag-ecosystem",
+  "yield-tokenization-product",
+  "yield-tokenization"
+ ],
+ "rwaCategoriesUsed": [
+  "tokenized-stock",
+  "tokenized-gold",
+  "tokenized-commodities",
+  "tokenized-exchange-traded-funds-etfs"
+ ],
+ "rwa": {
+  "listed": 160,
+  "passVolumeFloor": 97,
+  "nullPrice": 0,
+  "nullVolume": 0,
+  "history": [
+   {
+    "id": "nvidia-bstocks",
+    "symbol": "nvdab",
+    "cat": "tokenized-stock",
+    "points": 169,
+    "spanHours": 167.3,
+    "missingHours": 0,
+    "nullPrices": 0,
+    "lastPointAgeMin": 1
+   },
+   {
+    "id": "tether-gold",
+    "symbol": "xaut",
+    "cat": "tokenized-gold",
+    "points": 169,
+    "spanHours": 168.3,
+    "missingHours": 0,
+    "nullPrices": 0,
+    "lastPointAgeMin": 1
+   },
+   {
+    "id": "spdr-s-p-500-etf-trust-robinhood-tokenized-stock",
+    "symbol": "spy",
+    "cat": "tokenized-exchange-traded-funds-etfs",
+    "points": 169,
+    "spanHours": 167.3,
+    "missingHours": 0,
+    "nullPrices": 0,
+    "lastPointAgeMin": 1
+   },
+   {
+    "id": "nvidia-coinbase-tokenized-stock",
+    "symbol": "nvdac",
+    "cat": "tokenized-stock",
+    "points": 169,
+    "spanHours": 167.3,
+    "missingHours": 0,
+    "nullPrices": 0,
+    "lastPointAgeMin": 1
+   },
+   {
+    "id": "pax-gold",
+    "symbol": "paxg",
+    "cat": "tokenized-gold",
+    "points": 169,
+    "spanHours": 167.3,
+    "missingHours": 0,
+    "nullPrices": 0,
+    "lastPointAgeMin": 1
+   },
+   {
+    "id": "semicon-bull-3x-etf-bstocks-tokenized-stock",
+    "symbol": "soxlb",
+    "cat": "tokenized-exchange-traded-funds-etfs",
+    "points": 169,
+    "spanHours": 167.3,
+    "missingHours": 0,
+    "nullPrices": 0,
+    "lastPointAgeMin": 1
+   }
+  ],
+  "tickerSample": {
+   "id": "nvidia-bstocks",
+   "tickers": 27,
+   "stale": 8,
+   "anomaly": 8
+  }
+ },
+ "solanaEcosystemCoins": 100,
+ "solPools": {
+  "unique": 39,
+  "passLiquidity150k": 16,
+  "nullReserve": 1,
+  "turnoverOver20x": [
+   "P=NIS / SOL",
+   "Jesus / SOL",
+   "QAURA / SOL",
+   "Blep / SOL",
+   "QBTC / SOL",
+   "ՍЅᎠТ / ՍЅᎠТ",
+   "cbBTC / USDC",
+   "FEPE / SOL",
+   "QC / SOL",
+   "QRL / SOL",
+   "ACR / SOL",
+   "OTF / SOL",
+   "QRL / SOL",
+   "USAR / SOL",
+   "Rings / SOL",
+   "TRACE / SOL",
+   "QPANIC / SOL",
+   "ACR / SOL"
+  ],
+  "youngerThan7d": 19,
+  "ohlcv": [
+   {
+    "name": "ZEREBRO / SOL",
+    "address": "3sjNoCnkkhWPVXYGDtem8rCciHSGc9jSFZuUAzKbvRVp",
+    "reserveUsd": 2059452,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 23
+   },
+   {
+    "name": "CLAUDIA / SOL",
+    "address": "Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+    "reserveUsd": 495980,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 24
+   },
+   {
+    "name": "ACT / SOL",
+    "address": "B4PHSkL6CeZbxVqm1aUPQuVpc5ERFcaZj7u9dhtphmVX",
+    "reserveUsd": 1077948,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 24
+   },
+   {
+    "name": "mihao / SOL",
+    "address": "Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
+    "reserveUsd": 202422,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "JOB / SOL",
+    "address": "HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8",
+    "reserveUsd": 262450,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "TRUMP / USDC",
+    "address": "3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
+    "reserveUsd": 3141834,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "Fartcoin / SOL",
+    "address": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+    "reserveUsd": 3553590,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "ZEC / SOL",
+    "address": "2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+    "reserveUsd": 2521977,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "STONK / SOL",
+    "address": "zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX",
+    "reserveUsd": 432301,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "TROLL / SOL",
+    "address": "4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama",
+    "reserveUsd": 1599235,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 25
+   },
+   {
+    "name": "SOL / USDC",
+    "address": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+    "reserveUsd": 13724145,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 26
+   },
+   {
+    "name": "cbBTC / USDC",
+    "address": "7ubS3GccjhQY99AYNKXjNJqnXjaokEdfdV915xnCb96r",
+    "reserveUsd": 1417914,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 26
+   },
+   {
+    "name": "cbBTC / USDC",
+    "address": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+    "reserveUsd": 2688858,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 26
+   },
+   {
+    "name": "SOL / USDC",
+    "address": "5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+    "reserveUsd": 2296471,
+    "bars": 168,
+    "spanHours": 167,
+    "missingHours": 0,
+    "zeroVolumeBars": 0,
+    "newestFirst": true,
+    "lastBarAgeMin": 26
+   }
+  ]
+ },
+ "verdict": {
+  "rwaWith7dHourly": 6,
+  "solPoolsWith168Bars": 14,
+  "pass": true,
+  "keyless": true
+ },
+ "calls": [
+  {
+   "name": "ping",
+   "path": "/ping",
+   "status": 200,
+   "ms": 1188,
+   "rateHeaders": {
+    "cache-control": "max-age=0, private, must-revalidate",
+    "cf-cache-status": "BYPASS",
+    "x-request-id": "2bc03a58-c10a-42ac-a337-c5993cfa994a"
+   }
+  },
+  {
+   "name": "categories_list",
+   "path": "/coins/categories/list",
+   "status": 200,
+   "ms": 1077,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=300",
+    "cf-cache-status": "HIT",
+    "x-request-id": "fe798be6-b0ec-4bcf-97af-abb5fa80a038"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-stock",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-stock&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 429,
+   "ms": 945,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "60"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-stock",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-stock&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 429,
+   "ms": 1513,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "43"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-stock",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-stock&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 429,
+   "ms": 905,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "12"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-stock",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-stock&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 200,
+   "ms": 1399,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "MISS",
+    "per-page": "50",
+    "x-request-id": "11aeb17c-f386-406e-bbbd-1e81a7d46050"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-gold",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-gold&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 200,
+   "ms": 1347,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "MISS",
+    "per-page": "50",
+    "x-request-id": "fc481237-761c-4fed-8b9c-2a78d5036aa7"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-commodities",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-commodities&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 200,
+   "ms": 1219,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "MISS",
+    "per-page": "50",
+    "x-request-id": "40ed3933-4296-4636-aca1-2297519500c1"
+   }
+  },
+  {
+   "name": "rwa_markets_tokenized-exchange-traded-funds-etfs",
+   "path": "/coins/markets?vs_currency=usd&category=tokenized-exchange-traded-funds-etfs&order=volume_desc&per_page=50&page=1&price_change_percentage=1h,24h,7d",
+   "status": 200,
+   "ms": 1260,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "MISS",
+    "per-page": "50",
+    "x-request-id": "d14ba32d-832b-4772-8164-117aae1878b7"
+   }
+  },
+  {
+   "name": "rwa_chart_nvidia-bstocks",
+   "path": "/coins/nvidia-bstocks/market_chart?vs_currency=usd&days=7",
+   "status": 200,
+   "ms": 1124,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "EXPIRED",
+    "x-request-id": "37ef51c2-3094-4cec-afac-92e9c236c7ac"
+   }
+  },
+  {
+   "name": "rwa_chart_tether-gold",
+   "path": "/coins/tether-gold/market_chart?vs_currency=usd&days=7",
+   "status": 200,
+   "ms": 1116,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "EXPIRED",
+    "x-request-id": "0243284a-fc1b-4446-8573-05005232cd10"
+   }
+  },
+  {
+   "name": "rwa_chart_spdr-s-p-500-etf-trust-robinhood-tokenized-stock",
+   "path": "/coins/spdr-s-p-500-etf-trust-robinhood-tokenized-stock/market_chart?vs_currency=usd&days=7",
+   "status": 429,
+   "ms": 939,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "60"
+   }
+  },
+  {
+   "name": "rwa_chart_spdr-s-p-500-etf-trust-robinhood-tokenized-stock",
+   "path": "/coins/spdr-s-p-500-etf-trust-robinhood-tokenized-stock/market_chart?vs_currency=usd&days=7",
+   "status": 429,
+   "ms": 900,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "44"
+   }
+  },
+  {
+   "name": "rwa_chart_spdr-s-p-500-etf-trust-robinhood-tokenized-stock",
+   "path": "/coins/spdr-s-p-500-etf-trust-robinhood-tokenized-stock/market_chart?vs_currency=usd&days=7",
+   "status": 429,
+   "ms": 974,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "13"
+   }
+  },
+  {
+   "name": "rwa_chart_spdr-s-p-500-etf-trust-robinhood-tokenized-stock",
+   "path": "/coins/spdr-s-p-500-etf-trust-robinhood-tokenized-stock/market_chart?vs_currency=usd&days=7",
+   "status": 200,
+   "ms": 2516,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "EXPIRED",
+    "x-request-id": "afbee3f2-ba95-499f-b718-2394f24e0944"
+   }
+  },
+  {
+   "name": "rwa_chart_nvidia-coinbase-tokenized-stock",
+   "path": "/coins/nvidia-coinbase-tokenized-stock/market_chart?vs_currency=usd&days=7",
+   "status": 200,
+   "ms": 482,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "EXPIRED",
+    "x-request-id": "760a5317-c2da-4d49-9510-b772882c7cc9"
+   }
+  },
+  {
+   "name": "rwa_chart_pax-gold",
+   "path": "/coins/pax-gold/market_chart?vs_currency=usd&days=7",
+   "status": 200,
+   "ms": 1109,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "MISS",
+    "x-request-id": "ac24ea53-41ee-4240-be8e-c124d61c05b0"
+   }
+  },
+  {
+   "name": "rwa_chart_semicon-bull-3x-etf-bstocks-tokenized-stock",
+   "path": "/coins/semicon-bull-3x-etf-bstocks-tokenized-stock/market_chart?vs_currency=usd&days=7",
+   "status": 200,
+   "ms": 1125,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "EXPIRED",
+    "x-request-id": "3c629c24-670c-4d84-ae5b-df3f57440c05"
+   }
+  },
+  {
+   "name": "rwa_tickers_nvidia-bstocks",
+   "path": "/coins/nvidia-bstocks/tickers?depth=true&order=volume_desc",
+   "status": 200,
+   "ms": 1162,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "per-page": "100",
+    "x-request-id": "53f2e45c-4b7c-415e-b376-543ada5c055e"
+   }
+  },
+  {
+   "name": "solana_ecosystem_markets",
+   "path": "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&price_change_percentage=24h,7d",
+   "status": 429,
+   "ms": 950,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "60"
+   }
+  },
+  {
+   "name": "solana_ecosystem_markets",
+   "path": "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&price_change_percentage=24h,7d",
+   "status": 429,
+   "ms": 936,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "44"
+   }
+  },
+  {
+   "name": "solana_ecosystem_markets",
+   "path": "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&price_change_percentage=24h,7d",
+   "status": 429,
+   "ms": 960,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "13"
+   }
+  },
+  {
+   "name": "solana_ecosystem_markets",
+   "path": "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=volume_desc&per_page=100&page=1&price_change_percentage=24h,7d",
+   "status": 200,
+   "ms": 1702,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "per-page": "100",
+    "x-request-id": "a9c23ec4-88a5-4458-bb93-a342c17cff0b"
+   }
+  },
+  {
+   "name": "sol_trending_pools",
+   "path": "/networks/solana/trending_pools?include=base_token,quote_token,dex&duration=24h",
+   "status": 200,
+   "ms": 1202,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "HIT",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "c04c0547-cf96-43a7-9ddf-b56076e80a69"
+   }
+  },
+  {
+   "name": "sol_top_pools",
+   "path": "/networks/solana/pools?include=base_token,quote_token,dex&sort=h24_volume_usd_desc",
+   "status": 200,
+   "ms": 1082,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "fresh",
+    "x-request-id": "82e1d9da-7726-4116-9df4-8f5f5047a61d"
+   }
+  },
+  {
+   "name": "sol_ohlcv_3sjNoCnkkhWPVXYGDtem8rCciHSGc9jSFZuUAzKbvRVp",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1057,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "HIT",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "18d318aa-2491-4a7b-9913-61a520029633"
+   }
+  },
+  {
+   "name": "sol_ohlcv_Fe7bpDYCs74GqiCUF14HwgUMToPKV1d9mDYVX5BTohFr",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1226,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "5770cc52-63ea-448e-ac9f-5eb0f481df46"
+   }
+  },
+  {
+   "name": "sol_ohlcv_B4PHSkL6CeZbxVqm1aUPQuVpc5ERFcaZj7u9dhtphmVX",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1132,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "4ffef206-8340-4c67-ad9e-c8b3a2228eb2"
+   }
+  },
+  {
+   "name": "sol_ohlcv_Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 429,
+   "ms": 937,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "0"
+   }
+  },
+  {
+   "name": "sol_ohlcv_Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 429,
+   "ms": 928,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "0"
+   }
+  },
+  {
+   "name": "sol_ohlcv_Ho1aSG6WGH1FfXdEHrK2f4Ggt1Hoxo9s5jcLMDqeyeBz",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1152,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "62c053b7-2835-44bc-a5e4-25c0a6011bb5"
+   }
+  },
+  {
+   "name": "sol_ohlcv_HAUVBmNthCFmG9SRXMvZ1GAXNpU955hkPdSAsC2cx4C8",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1178,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "a87a6a96-ed83-4c5f-8cd4-0f0959b50339"
+   }
+  },
+  {
+   "name": "sol_ohlcv_3C5YE97HADPDxZehYq9Cis8AXr9aNyrUsczKzE1nDbW9",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1222,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "miss, ignore, store",
+    "x-request-id": "ef351560-6b77-4af0-8df9-61cd97c4bccd"
+   }
+  },
+  {
+   "name": "sol_ohlcv_Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1140,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "16eabf2d-7e0d-4d7b-ab74-ab574eac6e6c"
+   }
+  },
+  {
+   "name": "sol_ohlcv_2TAgfogn8JRwwTnsGKUa6WUT5Xdv1iMEzfEDMor68X9C",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1151,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "7a88b54f-4bf5-49d5-ac3b-b3edb5cf6fb8"
+   }
+  },
+  {
+   "name": "sol_ohlcv_zxTpi4BtaWX3mgdAPoezkMD1hxx8CdeCfrqXMWvSCLX",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1132,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "e9ada27d-8f41-4423-b6de-ab20548c7255"
+   }
+  },
+  {
+   "name": "sol_ohlcv_4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 429,
+   "ms": 978,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "0"
+   }
+  },
+  {
+   "name": "sol_ohlcv_4w2cysotX6czaUGmmWg13hDpY4QEMG2CzeKYEQyK9Ama",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1089,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "3dbc2aec-da5a-49f2-a617-23a04b80ffd6"
+   }
+  },
+  {
+   "name": "sol_ohlcv_Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1270,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "34afda99-d8d2-4b83-a3d4-0f6048516bb0"
+   }
+  },
+  {
+   "name": "sol_ohlcv_7ubS3GccjhQY99AYNKXjNJqnXjaokEdfdV915xnCb96r",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1149,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "4d97eba1-6120-42e4-a14d-0279abeff4db"
+   }
+  },
+  {
+   "name": "sol_ohlcv_HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 429,
+   "ms": 937,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "0"
+   }
+  },
+  {
+   "name": "sol_ohlcv_HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1239,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "miss, ignore, store",
+    "x-request-id": "e897e176-5b3e-40b0-ba3d-f1233f137893"
+   }
+  },
+  {
+   "name": "sol_ohlcv_5rCf1DM8LjKTw4YqhnoLcngyZYeNnQqztScTogYHAS6",
+   "path": "/networks/solana/pools/<addr>/ohlcv/hour?aggregate=1&limit=168&currency=usd&token=base",
+   "status": 200,
+   "ms": 1124,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "EXPIRED",
+    "x-rack-cache": "miss, ignore, store",
+    "x-request-id": "9d5b5dcc-b172-4670-820f-49c4440bbc9d"
+   }
+  },
+  {
+   "name": "sol_token_info",
+   "path": "/networks/solana/tokens/8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn/info",
+   "status": 429,
+   "ms": 959,
+   "rateHeaders": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+    "retry-after": "0"
+   }
+  },
+  {
+   "name": "sol_token_info",
+   "path": "/networks/solana/tokens/8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn/info",
+   "status": 200,
+   "ms": 1081,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "HIT",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "ecb2ee52-12ee-4d3f-952e-a968f7cb348a"
+   }
+  },
+  {
+   "name": "sol_pool_trades",
+   "path": "/networks/solana/pools/<addr>/trades",
+   "status": 200,
+   "ms": 1098,
+   "rateHeaders": {
+    "age": "20",
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=30",
+    "cf-cache-status": "HIT",
+    "x-rack-cache": "stale, invalid, ignore, store",
+    "x-request-id": "ad1c8bba-6b03-4492-b885-7441757c3ef9"
+   }
+  },
+  {
+   "name": "sol_simple_token_price",
+   "path": "/simple/networks/solana/token_price/8x5VqbHA8D7NkD52uNuS5nnt3PwA8pLD34ymskeSo2Wn?include_market_cap=true&include_24hr_vol=true&include_total_reserve_in_usd=true",
+   "status": 200,
+   "ms": 1242,
+   "rateHeaders": {
+    "cache-control": "max-age=30, public, must-revalidate, s-maxage=60",
+    "cf-cache-status": "MISS",
+    "x-rack-cache": "miss, ignore, store",
+    "x-request-id": "9b9ad0b1-aa4e-41f0-b8f5-23edb6febab7"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-06T02:26:44.845Z"
+}

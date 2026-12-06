@@ -1,0 +1,3530 @@
+{
+ "ping": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.gecko_says": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  }
+ },
+ "categories_list": {
+  "$": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 859
+  },
+  "$[].category_id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 859
+  },
+  "$[].name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 859
+  }
+ },
+ "rwa_markets_tokenized-stock": {
+  "$": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].image": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].current_price": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap_rank": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].fully_diluted_valuation": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].total_volume": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].high_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].low_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap_change_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap_change_percentage_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].circulating_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].total_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].max_supply": {
+   "types": [
+    "null"
+   ],
+   "nulls": 50,
+   "count": 50
+  },
+  "$[].ath": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].ath_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].ath_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].atl": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].atl_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].atl_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].roi": {
+   "types": [
+    "null"
+   ],
+   "nulls": 50,
+   "count": 50
+  },
+  "$[].last_updated": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_1h_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_24h_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_7d_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  }
+ },
+ "rwa_markets_tokenized-gold": {
+  "$": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].image": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].current_price": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].market_cap": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].market_cap_rank": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 6,
+   "count": 23
+  },
+  "$[].fully_diluted_valuation": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].total_volume": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].high_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].low_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].price_change_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 6,
+   "count": 23
+  },
+  "$[].price_change_percentage_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 6,
+   "count": 23
+  },
+  "$[].market_cap_change_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 9,
+   "count": 23
+  },
+  "$[].market_cap_change_percentage_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 9,
+   "count": 23
+  },
+  "$[].circulating_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].total_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].max_supply": {
+   "types": [
+    "null",
+    "number"
+   ],
+   "nulls": 21,
+   "count": 23
+  },
+  "$[].ath": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].ath_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].ath_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].atl": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].atl_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].atl_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].roi": {
+   "types": [
+    "null"
+   ],
+   "nulls": 23,
+   "count": 23
+  },
+  "$[].last_updated": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 23
+  },
+  "$[].price_change_percentage_1h_in_currency": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 5,
+   "count": 23
+  },
+  "$[].price_change_percentage_24h_in_currency": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 6,
+   "count": 23
+  },
+  "$[].price_change_percentage_7d_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 23
+  }
+ },
+ "rwa_markets_tokenized-commodities": {
+  "$": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].image": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].current_price": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].market_cap": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].market_cap_rank": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 8,
+   "count": 37
+  },
+  "$[].fully_diluted_valuation": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].total_volume": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].high_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].low_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].price_change_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 8,
+   "count": 37
+  },
+  "$[].price_change_percentage_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 8,
+   "count": 37
+  },
+  "$[].market_cap_change_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 12,
+   "count": 37
+  },
+  "$[].market_cap_change_percentage_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 12,
+   "count": 37
+  },
+  "$[].circulating_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].total_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].max_supply": {
+   "types": [
+    "null",
+    "number"
+   ],
+   "nulls": 31,
+   "count": 37
+  },
+  "$[].ath": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].ath_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].ath_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].atl": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].atl_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].atl_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].roi": {
+   "types": [
+    "null"
+   ],
+   "nulls": 37,
+   "count": 37
+  },
+  "$[].last_updated": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 37
+  },
+  "$[].price_change_percentage_1h_in_currency": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 7,
+   "count": 37
+  },
+  "$[].price_change_percentage_24h_in_currency": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 8,
+   "count": 37
+  },
+  "$[].price_change_percentage_7d_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 37
+  }
+ },
+ "rwa_markets_tokenized-exchange-traded-funds-etfs": {
+  "$": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].image": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].current_price": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap_rank": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 1,
+   "count": 50
+  },
+  "$[].fully_diluted_valuation": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].total_volume": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].high_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].low_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].market_cap_change_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 1,
+   "count": 50
+  },
+  "$[].market_cap_change_percentage_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 1,
+   "count": 50
+  },
+  "$[].circulating_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].total_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].max_supply": {
+   "types": [
+    "null"
+   ],
+   "nulls": 50,
+   "count": 50
+  },
+  "$[].ath": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].ath_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].ath_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].atl": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].atl_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].atl_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].roi": {
+   "types": [
+    "null"
+   ],
+   "nulls": 50,
+   "count": 50
+  },
+  "$[].last_updated": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_1h_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_24h_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  },
+  "$[].price_change_percentage_7d_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 50
+  }
+ },
+ "rwa_market_chart": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.prices": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.prices[]": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 169
+  },
+  "$.prices[][]": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 338
+  },
+  "$.market_caps": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.market_caps[]": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 169
+  },
+  "$.market_caps[][]": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 338
+  },
+  "$.total_volumes": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.total_volumes[]": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 169
+  },
+  "$.total_volumes[][]": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 338
+  }
+ },
+ "rwa_tickers": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.tickers": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.tickers[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].base": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].target": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].market": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].market.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].market.identifier": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].market.has_trading_incentive": {
+   "types": [
+    "boolean"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].last": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].volume": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].cost_to_move_up_usd": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].cost_to_move_down_usd": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_last": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_last.btc": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_last.eth": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_last.usd": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_volume": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_volume.btc": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_volume.eth": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].converted_volume.usd": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].trust_score": {
+   "types": [
+    "null"
+   ],
+   "nulls": 27,
+   "count": 27
+  },
+  "$.tickers[].bid_ask_spread_percentage": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 3,
+   "count": 27
+  },
+  "$.tickers[].timestamp": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].last_traded_at": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].last_fetch_at": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].is_anomaly": {
+   "types": [
+    "boolean"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].is_stale": {
+   "types": [
+    "boolean"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].trade_url": {
+   "types": [
+    "string",
+    "null"
+   ],
+   "nulls": 4,
+   "count": 27
+  },
+  "$.tickers[].token_info_url": {
+   "types": [
+    "null"
+   ],
+   "nulls": 27,
+   "count": 27
+  },
+  "$.tickers[].coin_id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].target_coin_id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 27
+  },
+  "$.tickers[].coin_mcap_usd": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 27
+  }
+ },
+ "solana_ecosystem_markets": {
+  "$": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].image": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].current_price": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].market_cap": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].market_cap_rank": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 20,
+   "count": 100
+  },
+  "$[].fully_diluted_valuation": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 2,
+   "count": 100
+  },
+  "$[].total_volume": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].high_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].low_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].price_change_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].price_change_percentage_24h": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].market_cap_change_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 4,
+   "count": 100
+  },
+  "$[].market_cap_change_percentage_24h": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 4,
+   "count": 100
+  },
+  "$[].circulating_supply": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].total_supply": {
+   "types": [
+    "number",
+    "null"
+   ],
+   "nulls": 2,
+   "count": 100
+  },
+  "$[].max_supply": {
+   "types": [
+    "null",
+    "number"
+   ],
+   "nulls": 53,
+   "count": 100
+  },
+  "$[].ath": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].ath_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].ath_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].atl": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].atl_change_percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].atl_date": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].roi": {
+   "types": [
+    "null",
+    "object"
+   ],
+   "nulls": 98,
+   "count": 100
+  },
+  "$[].last_updated": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].price_change_percentage_24h_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].price_change_percentage_7d_in_currency": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 100
+  },
+  "$[].roi.times": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 2
+  },
+  "$[].roi.currency": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 2
+  },
+  "$[].roi.percentage": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 2
+  }
+ },
+ "sol_trending_pools": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.base_token_price_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.base_token_price_native_currency": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.quote_token_price_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.quote_token_price_native_currency": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.base_token_price_quote_token": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.quote_token_price_base_token": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.pool_created_at": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.fdv_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.market_cap_usd": {
+   "types": [
+    "null",
+    "string"
+   ],
+   "nulls": 7,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.m5": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.m15": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.m30": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.h1": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.h6": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.h24": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.m5": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.m15": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.m30": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.h1": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.h6": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.h24": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.reserve_in_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.included": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.included[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 26
+  },
+  "$.included[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 26
+  },
+  "$.included[].type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 26
+  },
+  "$.included[].attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 26
+  },
+  "$.included[].attributes.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 22
+  },
+  "$.included[].attributes.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 26
+  },
+  "$.included[].attributes.symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 22
+  },
+  "$.included[].attributes.decimals": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 22
+  },
+  "$.included[].attributes.image_url": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 22
+  },
+  "$.included[].attributes.coingecko_coin_id": {
+   "types": [
+    "null",
+    "string"
+   ],
+   "nulls": 7,
+   "count": 22
+  }
+ },
+ "sol_top_pools": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.base_token_price_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.base_token_price_native_currency": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.quote_token_price_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.quote_token_price_native_currency": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.base_token_price_quote_token": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.quote_token_price_base_token": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.pool_created_at": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.fdv_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.market_cap_usd": {
+   "types": [
+    "string",
+    "null"
+   ],
+   "nulls": 12,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.m5": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.m15": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.m30": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.h1": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.h6": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.price_change_percentage.h24": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m5.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m15.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.m30.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h1.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h6.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.buys": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.sells": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.buyers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.sellers": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.transactions.h24.unique_traders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.m5": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.m15": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.m30": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.h1": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.h6": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.volume_usd.h24": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].attributes.reserve_in_usd": {
+   "types": [
+    "string",
+    "null"
+   ],
+   "nulls": 1,
+   "count": 20
+  },
+  "$.data[].relationships": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.base_token.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.quote_token.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.data[].relationships.dex.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 20
+  },
+  "$.included": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.included[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 25
+  },
+  "$.included[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 25
+  },
+  "$.included[].type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 25
+  },
+  "$.included[].attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 25
+  },
+  "$.included[].attributes.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 19
+  },
+  "$.included[].attributes.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 25
+  },
+  "$.included[].attributes.symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 19
+  },
+  "$.included[].attributes.decimals": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 19
+  },
+  "$.included[].attributes.image_url": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 19
+  },
+  "$.included[].attributes.coingecko_coin_id": {
+   "types": [
+    "string",
+    "null"
+   ],
+   "nulls": 13,
+   "count": 19
+  }
+ },
+ "sol_pool_ohlcv_hour": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.ohlcv_list": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.ohlcv_list[]": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 168
+  },
+  "$.data.attributes.ohlcv_list[][]": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1008
+  },
+  "$.meta": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.base": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.base.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.base.symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.base.coingecko_coin_id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.base.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.quote": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.quote.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.quote.symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.quote.coingecko_coin_id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.meta.quote.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  }
+ },
+ "sol_token_info": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.name": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.symbol": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.decimals": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.image_url": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.image": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.image.thumb": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.image.small": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.image.large": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.banner_image_url": {
+   "types": [
+    "null"
+   ],
+   "nulls": 1,
+   "count": 1
+  },
+  "$.data.attributes.coingecko_coin_id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.websites": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.websites[]": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.discord_url": {
+   "types": [
+    "null"
+   ],
+   "nulls": 1,
+   "count": 1
+  },
+  "$.data.attributes.farcaster_url": {
+   "types": [
+    "null"
+   ],
+   "nulls": 1,
+   "count": 1
+  },
+  "$.data.attributes.zora_url": {
+   "types": [
+    "null"
+   ],
+   "nulls": 1,
+   "count": 1
+  },
+  "$.data.attributes.telegram_handle": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.twitter_handle": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.description": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score_details": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score_details.pool": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score_details.transaction": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score_details.creation": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score_details.info": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_score_details.holders": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_verified": {
+   "types": [
+    "boolean"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.categories": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.categories[]": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 3
+  },
+  "$.data.attributes.gt_category_ids": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.gt_category_ids[]": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 3
+  },
+  "$.data.attributes.holders": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.holders.count": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.holders.distribution_percentage": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.holders.distribution_percentage.top_10": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.holders.distribution_percentage.<key>": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 2
+  },
+  "$.data.attributes.holders.distribution_percentage.rest": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.holders.last_updated": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.mint_authority": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.freeze_authority": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.is_honeypot": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.is_nsfw": {
+   "types": [
+    "boolean"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.developer_address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.developer_holding_percentage": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  }
+ },
+ "sol_pool_trades": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data": {
+   "types": [
+    "array"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data[]": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.block_number": {
+   "types": [
+    "number"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.block_timestamp": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.tx_hash": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.tx_from_address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.kind": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.from_token_address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.to_token_address": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.from_token_amount": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.to_token_amount": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.price_from_in_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.price_to_in_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.price_from_in_currency_token": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.price_to_in_currency_token": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.volume_in_usd": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 300
+  },
+  "$.data[].attributes.is_anomalous": {
+   "types": [
+    "boolean"
+   ],
+   "nulls": 0,
+   "count": 300
+  }
+ },
+ "sol_simple_token_price": {
+  "$": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.id": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.type": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.token_prices": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.token_prices.<key>": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.market_cap_usd": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.market_cap_usd.<key>": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.h24_volume_usd": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.h24_volume_usd.<key>": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.total_reserve_in_usd": {
+   "types": [
+    "object"
+   ],
+   "nulls": 0,
+   "count": 1
+  },
+  "$.data.attributes.total_reserve_in_usd.<key>": {
+   "types": [
+    "string"
+   ],
+   "nulls": 0,
+   "count": 1
+  }
+ }
+}
