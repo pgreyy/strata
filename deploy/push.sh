@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # From the laptop: copy the app to the server (no keys, no .git, no build output), install dependencies, restart.
 #   deploy/push.sh            code only
+#   deploy/push.sh --web      code only, restart only the website (the round runner keeps running)
 #   deploy/push.sh --keys     also copy .keys/oracle.json, .keys/sponsor.json, the tunnel token and the server env
 # The upgrade authority key is never copied.
 set -euo pipefail
@@ -18,4 +19,8 @@ if [ "${1:-}" = "--keys" ]; then
   printf 'TUNNEL_TOKEN=%s\n' "$(tr -d '\n' < .keys/tunnel-token.txt)" | $SSH "$HOST" 'cat > ~/keys/tunnel.env'
   $SSH "$HOST" 'cd ~/keys && mv server.env strata.env && chmod 600 *'
 fi
-$SSH "$HOST" 'bash app/deploy/install.sh && cd app && PATH=$HOME/node/bin:$PATH npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null && systemctl --user restart strata-web strata-runner strata-tunnel && systemctl --user enable strata-web strata-runner strata-tunnel >/dev/null 2>&1; systemctl --user --no-pager status strata-web strata-runner strata-tunnel | grep -E "●|Active:"'
+UNITS="strata-web strata-runner strata-tunnel"
+INSTALL="bash app/deploy/install.sh && cd app && PATH=\$HOME/node/bin:\$PATH npm ci --omit=dev --ignore-scripts --no-audit --no-fund >/dev/null"
+# --web: no dependency changes, so leave node_modules (and the running round runner) alone
+[ "${1:-}" = "--web" ] && UNITS="strata-web" && INSTALL="cd app"
+$SSH "$HOST" "$INSTALL && systemctl --user restart $UNITS && systemctl --user enable strata-web strata-runner strata-tunnel >/dev/null 2>&1; systemctl --user --no-pager status strata-web strata-runner strata-tunnel | grep -E '●|Active:'"

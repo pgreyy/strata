@@ -55,3 +55,14 @@ footer .cg{color:var(--ink);font-weight:600}
 .scoring summary{cursor:pointer;font-weight:600}
 .scoring ul{margin:6px 0 0;padding-left:20px;color:var(--mid);font-size:14px}
 .scoring li{margin:4px 0}
+.replay-cta{margin:10px 0 0}
+.replay{border:1px solid var(--ink);padding:16px;width:min(560px,100vw);max-width:100vw;max-height:100dvh;overflow:auto;background:#fff;color:var(--ink)}
+.replay::backdrop{background:rgba(17,17,17,.35)}
+.replay h2{font-size:20px}
+.replay .rp-when{margin:6px 0 0;font-variant-numeric:tabular-nums}
+.replay .fine{margin-top:4px}
+.replay table{margin-top:4px}
+.replay td.bar{width:40%}
+.rp-end{margin-top:10px}
+.rp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+@media (max-width:480px){.replay{width:100vw;height:100dvh;margin:0;border:0}}

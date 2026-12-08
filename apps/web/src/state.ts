@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { PublicKey } from "@solana/web3.js";
 import type { ArenaClient, RoundAccount, RoundStore } from "@strata/oracle";
 import type { CoinGeckoClient } from "@strata/data";
+import { buildReplay, type Replay } from "./replay.ts";
 
 export const TEAMS = [
   { name: "Wall Street Vault", blurb: "Tokenized stocks, ETFs and gold." },
@@ -20,7 +21,7 @@ export type RoundView = {
   id: string; openTs: number; startTs: number; endTs: number; status: string; snapshotHash: string; teams: TeamView[];
   createSig?: string; settleSig?: string; winners?: number[]; scores?: number[]; settlementHash?: string; refund?: boolean; prize?: number;
 };
-export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null };
+export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null; replayRound: string | null };
 
 const pts = (x: bigint) => Number(x) / 1e6;
 
@@ -89,7 +90,8 @@ export class StateSource {
       const p = await this.provisional(racing.id).catch(() => null);
       if (p) { provisionalAt = p.at; provisionalFrom = p.from; for (const t of racing.teams) t.provisionalPct = p.pct.get(t.idx) ?? null; }
     }
-    const s: PageState = { cluster: this.cluster, programId: this.arena.programId.toBase58(), mint: cfg?.stakeMint.toBase58() ?? "", now, open, racing, last, provisionalAt, provisionalFrom };
+    const replay = await this.replay().catch((e) => { console.error(`replay unavailable: ${e.message}`); return null; });
+    const s: PageState = { cluster: this.cluster, programId: this.arena.programId.toBase58(), mint: cfg?.stakeMint.toBase58() ?? "", now, open, racing, last, provisionalAt, provisionalFrom, replayRound: replay?.roundId ?? null };
     this.cached = { at: Date.now(), s };
     return s;
   }
@@ -122,6 +124,28 @@ export class StateSource {
     });
     this.prov = { id, at: Date.now(), from: saved.from, pct };
     return this.prov;
+  }
+
+  private replayCache: Replay | null = null;
+  /** Replay of the most recent settled round that had a winner (refunded rounds are skipped), or null. */
+  async replay(): Promise<Replay | null> {
+    for (const id of this.store.ids()) {
+      const settled = this.store.settled(id);
+      if (!settled) continue;
+      if (this.replayCache?.roundId === id) return this.replayCache;
+      const r = await this.arena.round(BigInt(id));
+      if (!r || r.status !== "settled" || r.winningFactionsMask === 0) continue;
+      if (r.settlementHash !== settled.hash) throw new Error(`round ${id}: published settlement does not match the chain`);
+      const v = await this.withHouse(view(id, r, this.store));
+      const winners = v.winners ?? [];
+      this.replayCache = buildReplay({
+        snapshot: settled.snapshot, payload: settled.payload, settlementHash: settled.hash, settleSig: this.store.chain(id)?.settleSig, cluster: this.cluster,
+        teamNames: TEAMS.map((t) => t.name), winners, prize: pts(r.prize), winningPool: pts(r.winningPool),
+        winnerPlayers: winners.reduce((a, i) => a + v.teams[i].entries, 0), houseOnWinners: winners.some((i) => v.teams[i].house > 0),
+      });
+      return this.replayCache;
+    }
+    return null;
   }
 
   /** Mark the house entry on each team (from the round's house.json, confirmed on-chain) and count it out of players. */

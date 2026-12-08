@@ -112,6 +112,8 @@ export function renderPage(s: PageState, site: Site) {
 <header class="top"><a class="mark" href="/">Strata</a><span class="net">${esc(net)}</span><button id="wallet" class="wallet">Connect</button></header>
 <main>
 <p class="lede">Four teams of three assets, balanced for risk. Pick one before entries close. After two hours the best risk-adjusted return wins and its players split the points.</p>
+${s.replayRound ? `<p class="replay-cta"><button id="replay-open" class="ghost" data-round="${esc(s.replayRound)}">Watch last race</button></p>
+<dialog id="replay" class="replay" aria-label="Race replay"></dialog>` : ""}
 <div id="msg" class="msg" role="status" hidden></div>
 <section id="mine" hidden><h2>Your entries</h2><ul id="mine-list"></ul></section>
 ${howTo(s)}
@@ -126,6 +128,7 @@ ${lastSection(s, site)}
 </footer>
 <script>window.STRATA=${JSON.stringify({ cluster: s.cluster, open: s.open?.id ?? null, teams: s.open?.teams.map((t) => t.name) ?? [] }).replace(/</g, "\\u003c")}</script>
 <script src="/vendor/web3.js" defer></script>
-<script src="/app.js" defer></script>
+<script src="/app.js" defer></script>${s.replayRound ? `
+<script src="/replay.js" defer></script>` : ""}
 </body></html>`;
 }

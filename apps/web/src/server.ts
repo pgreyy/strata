@@ -61,6 +61,7 @@ const pubkey = (s: unknown) => { try { return new PublicKey(String(s)); } catch 
 const STATIC: Record<string, [string, string, string]> = {
   "/style.css": ["style.css", "text/css; charset=utf-8", "public, max-age=300"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8", "public, max-age=300"],
+  "/replay.js": ["replay.js", "text/javascript; charset=utf-8", "public, max-age=300"],
   "/og.png": ["og.png", "image/png", "public, max-age=86400"],
   "/favicon.svg": ["favicon.svg", "image/svg+xml", "public, max-age=86400"],
 };
@@ -72,6 +73,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (req.method === "GET") {
     if (p === "/") return send(res, 200, renderPage(await state.get(), site), "text/html; charset=utf-8", "public, max-age=10");
     if (p === "/api/state") return json(res, 200, await state.get());
+    if (p === "/api/replay") { const r = await state.replay(); return r ? json(res, 200, r) : json(res, 404, { error: "no settled round with a winner yet" }); }
     if (p === "/api/me") return json(res, 200, { entries: await state.me(pubkey(url.searchParams.get("wallet"))) });
     if (p === "/vendor/web3.js") return send(res, 200, readFileSync(web3Path), "text/javascript; charset=utf-8", "public, max-age=86400");
     if (STATIC[p]) { const [f, t, c] = STATIC[p]; return send(res, 200, readFileSync(join(PUB, f)), t, c); }
