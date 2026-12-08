@@ -26,3 +26,4 @@ packages/data/.rounds/
 packages/oracle/.test-rounds/
 .rounds/
 .localnet-wallet/
+.keys/

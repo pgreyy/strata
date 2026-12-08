@@ -11,9 +11,6 @@ const { BN, Program } = anchor as any;
 export const IDL = createRequire(import.meta.url)("../idl/strata_arena.json");
 export const PROGRAM_ID = new PublicKey(IDL.address);
 
-/** Round phases as fractions of the 24 checkpoints (spec: boost decays over 6 h, pivots until 18 h, end at 24 h). */
-export const BOOST_CHECKPOINTS = 6;
-export const PIVOT_CHECKPOINTS = 18;
 export const ROUND_CHECKPOINTS = 24;
 
 const u64le = (n: bigint) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(n); return b; };
@@ -30,13 +27,13 @@ export const roundIdFor = (startTs: number, cadenceSec: number) => BigInt(startT
 
 export type RoundStatus = "open" | "settled" | "cancelledRefundable";
 export type RoundAccount = {
-  roundId: bigint; creator: PublicKey; usdcVault: PublicKey; startTs: number; earlyBoostEndTs: number; pivotEndTs: number; endTs: number;
-  factionCount: number; factionPools: bigint[]; factionShares: bigint[]; factionScores: bigint[]; pivotFees: bigint; netPrize: bigint;
-  winningShares: bigint; winningFactionsMask: number; status: RoundStatus; settlementHash: string; snapshotHash: string; cadenceSec: number;
+  roundId: bigint; creator: PublicKey; vault: PublicKey; openTs: number; startTs: number; endTs: number; cadenceSec: number;
+  factionCount: number; factionPools: bigint[]; entries: number[]; factionScores: bigint[]; prize: bigint; winningPool: bigint;
+  winningFactionsMask: number; status: RoundStatus; settlementHash: string; snapshotHash: string;
 };
-export type PositionAccount = { user: PublicKey; roundId: bigint; factionStakes: bigint[]; factionShares: bigint[]; deposited: bigint; pivotsUsed: number; claimed: boolean };
+export type PositionAccount = { user: PublicKey; roundId: bigint; faction: number; amount: bigint; claimed: boolean };
 export type ProgressionAccount = { user: PublicKey; wins: number[]; tiers: number[]; totalWins: number };
-export type ConfigAccount = { admin: PublicKey; oracleAuthority: PublicKey; usdcMint: PublicKey; treasuryAta: PublicKey; protocolFeeBps: number; pivotFeeBps: number; maxPivotBps: number };
+export type ConfigAccount = { admin: PublicKey; oracleAuthority: PublicKey; stakeMint: PublicKey };
 
 const big = (x: any) => BigInt(x.toString());
 const hex = (a: number[] | Uint8Array) => Buffer.from(a).toString("hex");
@@ -63,22 +60,21 @@ export class ArenaClient {
   }
   async config(): Promise<ConfigAccount | null> {
     const c: any = await this.decode("arenaConfig", pda.config(this.programId));
-    return c && { admin: c.admin, oracleAuthority: c.oracleAuthority, usdcMint: c.usdcMint, treasuryAta: c.treasuryAta, protocolFeeBps: c.protocolFeeBps, pivotFeeBps: c.pivotFeeBps, maxPivotBps: c.maxPivotBps };
+    return c && { admin: c.admin, oracleAuthority: c.oracleAuthority, stakeMint: c.stakeMint };
   }
   async round(id: bigint): Promise<RoundAccount | null> {
     const r: any = await this.decode("round", pda.round(id, this.programId));
     if (!r) return null;
     return {
-      roundId: big(r.roundId), creator: r.creator, usdcVault: r.usdcVault, startTs: Number(r.startTs), earlyBoostEndTs: Number(r.earlyBoostEndTs),
-      pivotEndTs: Number(r.pivotEndTs), endTs: Number(r.endTs), factionCount: r.factionCount, factionPools: r.factionPools.map(big),
-      factionShares: r.factionShares.map(big), factionScores: r.factionScores.map(big), pivotFees: big(r.pivotFees), netPrize: big(r.netPrize),
-      winningShares: big(r.winningShares), winningFactionsMask: r.winningFactionsMask, status: Object.keys(r.status)[0] as RoundStatus,
-      settlementHash: hex(r.settlementHash), snapshotHash: hex(r.snapshotHash), cadenceSec: r.cadenceSec,
+      roundId: big(r.roundId), creator: r.creator, vault: r.vault, openTs: Number(r.openTs), startTs: Number(r.startTs), endTs: Number(r.endTs),
+      cadenceSec: r.cadenceSec, factionCount: r.factionCount, factionPools: r.factionPools.map(big), entries: r.entries.map(Number),
+      factionScores: r.factionScores.map(big), prize: big(r.prize), winningPool: big(r.winningPool), winningFactionsMask: r.winningFactionsMask,
+      status: Object.keys(r.status)[0] as RoundStatus, settlementHash: hex(r.settlementHash), snapshotHash: hex(r.snapshotHash),
     };
   }
   async position(id: bigint, user: PublicKey): Promise<PositionAccount | null> {
     const p: any = await this.decode("userPosition", pda.position(id, user, this.programId));
-    return p && { user: p.user, roundId: big(p.roundId), factionStakes: p.factionStakes.map(big), factionShares: p.factionShares.map(big), deposited: big(p.deposited), pivotsUsed: p.pivotsUsed, claimed: p.claimed };
+    return p && { user: p.user, roundId: big(p.roundId), faction: p.faction, amount: big(p.amount), claimed: p.claimed };
   }
   async progression(user: PublicKey): Promise<ProgressionAccount | null> {
     const p: any = await this.decode("userProgression", pda.progression(user, this.programId));
@@ -86,72 +82,75 @@ export class ArenaClient {
   }
 
   // ---- writes ----
-  async initializeConfig(admin: Keypair, o: { oracle: PublicKey; usdcMint: PublicKey; treasuryAta: PublicKey; protocolFeeBps: number; pivotFeeBps: number; maxPivotBps: number }) {
-    return this.chain.send([await this.ix("initializeConfig", [o.oracle, o.protocolFeeBps, o.pivotFeeBps, o.maxPivotBps], {
-      admin: admin.publicKey, config: pda.config(this.programId), usdcMint: o.usdcMint, treasuryAta: o.treasuryAta, systemProgram: SystemProgram.programId,
+  async initializeConfig(admin: Keypair, o: { oracle: PublicKey; stakeMint: PublicKey }) {
+    return this.chain.send([await this.ix("initializeConfig", [o.oracle], {
+      admin: admin.publicKey, config: pda.config(this.programId), stakeMint: o.stakeMint, systemProgram: SystemProgram.programId,
     })], [admin]);
   }
 
-  /** Create the on-chain round for a snapshot: windows from its checkpoints, its fingerprint stored on-chain. */
-  async createRound(creator: Keypair, usdcMint: PublicKey, snapshot: RoundSnapshot, snapshotHash: string): Promise<{ roundId: bigint; signature: string }> {
+  /** Create the on-chain round for a snapshot (entries open now, close at its start), its fingerprint stored on-chain. */
+  async createRound(creator: Keypair, stakeMint: PublicKey, snapshot: RoundSnapshot, snapshotHash: string): Promise<{ roundId: bigint; signature: string }> {
     const id = BigInt(snapshot.roundId);
-    const c = snapshot.cadenceSec;
-    if (snapshot.endTs - snapshot.startTs !== ROUND_CHECKPOINTS * c) throw new Error("snapshot window is not 24 checkpoints");
+    if (snapshot.endTs - snapshot.startTs !== ROUND_CHECKPOINTS * snapshot.cadenceSec) throw new Error("snapshot window is not 24 checkpoints");
     const signature = await this.chain.send([await this.ix("createRound", [
-      new BN(id.toString()), new BN(snapshot.startTs), new BN(snapshot.startTs + BOOST_CHECKPOINTS * c), new BN(snapshot.startTs + PIVOT_CHECKPOINTS * c),
-      new BN(snapshot.endTs), snapshot.squads.length, c, hashBytes(snapshotHash),
+      new BN(id.toString()), new BN(snapshot.startTs), new BN(snapshot.endTs), snapshot.squads.length, snapshot.cadenceSec, hashBytes(snapshotHash),
     ], {
       creator: creator.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
-      usdcMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+      stakeMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
     })], [creator]);
     return { roundId: id, signature };
   }
 
-  async placeStake(user: Keypair, usdcMint: PublicKey, id: bigint, faction: number, amount: bigint) {
-    return this.chain.send([await this.ix("placeStake", [new BN(id.toString()), faction, new BN(amount.toString())], {
-      user: user.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
-      position: pda.position(id, user.publicKey, this.programId), userAta: getAssociatedTokenAddressSync(usdcMint, user.publicKey),
-      usdcMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
-    })], [user]);
+  joinIx(user: PublicKey, payer: PublicKey, stakeMint: PublicKey, id: bigint, faction: number, amount: bigint) {
+    return this.ix("joinRound", [new BN(id.toString()), faction, new BN(amount.toString())], {
+      user, payer, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
+      position: pda.position(id, user, this.programId), userAta: getAssociatedTokenAddressSync(stakeMint, user),
+      stakeMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+    });
   }
-
-  async pivotStake(user: Keypair, id: bigint, from: number, to: number, amount: bigint) {
-    return this.chain.send([await this.ix("pivotStake", [new BN(id.toString()), from, to, new BN(amount.toString())], {
-      user: user.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), position: pda.position(id, user.publicKey, this.programId),
-    })], [user]);
+  /** Join with the user paying rent, or with a sponsor (`payer`) paying rent and fees. */
+  async join(user: Keypair, stakeMint: PublicKey, id: bigint, faction: number, amount: bigint, payer: Keypair = user) {
+    const signers = payer === user ? [user] : [payer, user];
+    return this.chain.send([await this.joinIx(user.publicKey, payer.publicKey, stakeMint, id, faction, amount)], signers);
   }
 
   /**
    * Settle with the payload's scores. The winner mask is computed exactly as the program does (engine pickOutcome over
-   * the on-chain shares); the program rejects any other mask.
+   * the on-chain team pools); the program rejects any other mask.
    */
-  async settleRound(oracle: Keypair, cfg: ConfigAccount, payload: SettlementPayload, settlementHash: string): Promise<{ signature: string; mask: number }> {
+  async settleRound(oracle: Keypair, payload: SettlementPayload, settlementHash: string): Promise<{ signature: string; mask: number }> {
     const id = BigInt(payload.roundId);
     const r = await this.round(id);
     if (!r) throw new Error(`round ${id} not found on-chain`);
     const scores = payload.scoresScaled.map((s) => BigInt(s));
-    const o = pickOutcome(scores.slice(0, r.factionCount), r.factionShares.slice(0, r.factionCount));
+    const o = pickOutcome(scores.slice(0, r.factionCount), r.factionPools.slice(0, r.factionCount));
     const mask = o.kind === "winners" ? o.mask : 0;
     const signature = await this.chain.send([await this.ix("settleRound", [new BN(id.toString()), scores.map((s) => new BN(s.toString())), mask, hashBytes(settlementHash)], {
-      oracle: oracle.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: r.usdcVault,
-      treasuryAta: cfg.treasuryAta, usdcMint: cfg.usdcMint, tokenProgram: TOKEN_PROGRAM_ID,
+      oracle: oracle.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: r.vault,
     })], [oracle]);
     return { signature, mask };
   }
 
-  async claimPayout(user: Keypair, usdcMint: PublicKey, id: bigint) {
-    return this.chain.send([await this.ix("claimPayout", [new BN(id.toString())], {
-      user: user.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
-      position: pda.position(id, user.publicKey, this.programId), progression: pda.progression(user.publicKey, this.programId),
-      userAta: getAssociatedTokenAddressSync(usdcMint, user.publicKey), usdcMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
-    })], [user]);
+  claimPayoutIx(user: PublicKey, payer: PublicKey, stakeMint: PublicKey, id: bigint) {
+    return this.ix("claimPayout", [new BN(id.toString())], {
+      user, payer, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
+      position: pda.position(id, user, this.programId), progression: pda.progression(user, this.programId),
+      userAta: getAssociatedTokenAddressSync(stakeMint, user), stakeMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+    });
+  }
+  async claimPayout(user: Keypair, stakeMint: PublicKey, id: bigint, payer: Keypair = user) {
+    const signers = payer === user ? [user] : [payer, user];
+    return this.chain.send([await this.claimPayoutIx(user.publicKey, payer.publicKey, stakeMint, id)], signers);
   }
 
-  async claimRefund(user: Keypair, usdcMint: PublicKey, id: bigint) {
-    return this.chain.send([await this.ix("claimRefund", [new BN(id.toString())], {
-      user: user.publicKey, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
-      position: pda.position(id, user.publicKey, this.programId), userAta: getAssociatedTokenAddressSync(usdcMint, user.publicKey),
-      usdcMint, tokenProgram: TOKEN_PROGRAM_ID,
-    })], [user]);
+  claimRefundIx(user: PublicKey, stakeMint: PublicKey, id: bigint) {
+    return this.ix("claimRefund", [new BN(id.toString())], {
+      user, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
+      position: pda.position(id, user, this.programId), userAta: getAssociatedTokenAddressSync(stakeMint, user), stakeMint, tokenProgram: TOKEN_PROGRAM_ID,
+    });
+  }
+  async claimRefund(user: Keypair, stakeMint: PublicKey, id: bigint, payer: Keypair = user) {
+    const signers = payer === user ? [user] : [payer, user];
+    return this.chain.send([await this.claimRefundIx(user.publicKey, stakeMint, id)], signers);
   }
 }

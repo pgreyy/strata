@@ -8,18 +8,24 @@ import type { RoundStore } from "./store.ts";
 
 export type OracleCtx = { cg: CoinGeckoClient; arena: ArenaClient; oracle: Keypair; store: RoundStore; cluster: string; log?: (s: string) => void };
 
-/** Draft the round starting at the current checkpoint and create it on-chain with its snapshot fingerprint. */
-export async function draftAndCreate(ctx: OracleCtx, o: { cadenceSec: number; nowSec: number }) {
+/** Next start on the cadence grid at least `leadSec` from now. */
+export const alignUp = (t: number, cadenceSec: number) => Math.ceil(t / cadenceSec) * cadenceSec;
+
+/**
+ * Draft the round starting at `startTs` (default: the current checkpoint) and create it on-chain with its snapshot
+ * fingerprint. Entries open on creation and close at startTs, so startTs must still be ahead of the chain clock.
+ */
+export async function draftAndCreate(ctx: OracleCtx, o: { cadenceSec: number; nowSec: number; startTs?: number }) {
   const log = ctx.log ?? (() => {});
   const cfg = await ctx.arena.config();
   if (!cfg) throw new Error("arena config is not initialized");
-  const startTs = Math.floor(o.nowSec / o.cadenceSec) * o.cadenceSec;
+  const startTs = o.startTs ?? alignUp(o.nowSec, o.cadenceSec);
   const id = roundIdFor(startTs, o.cadenceSec);
   const key = id.toString();
   let draft = ctx.store.draft(key);
   if (!draft) {
-    const d = await draftRound(ctx.cg, { roundId: key, cadenceSec: o.cadenceSec, nowSec: o.nowSec });
-    if (d.snapshot.startTs !== startTs) throw new Error("draft start differs from the expected checkpoint");
+    const d = await draftRound(ctx.cg, { roundId: key, cadenceSec: o.cadenceSec, nowSec: o.nowSec, startTs });
+    if (d.snapshot.startTs !== startTs) throw new Error("draft start differs from the expected start");
     draft = { snapshot: d.snapshot, snapshotHash: d.snapshotHash, picks: d.picks };
     ctx.store.saveDraft(key, draft);
     log(`drafted round ${key} (${d.calls} API calls), snapshot ${d.snapshotHash}`);
@@ -30,12 +36,12 @@ export async function draftAndCreate(ctx: OracleCtx, o: { cadenceSec: number; no
   if (onChain) {
     if (onChain.snapshotHash !== draft.snapshotHash) throw new Error(`round ${key} exists on-chain with a different snapshot hash`);
     log(`round ${key}: already on-chain`);
-    return { roundId: id, snapshotHash: draft.snapshotHash, created: false };
+    return { roundId: id, snapshotHash: draft.snapshotHash, created: false, startTs };
   }
-  const { signature } = await ctx.arena.createRound(ctx.oracle, cfg.usdcMint, draft.snapshot, draft.snapshotHash);
+  const { signature } = await ctx.arena.createRound(ctx.oracle, cfg.stakeMint, draft.snapshot, draft.snapshotHash);
   ctx.store.saveChain(key, { cluster: ctx.cluster, programId: ctx.arena.programId.toBase58(), createSig: signature });
-  log(`round ${key}: created on-chain ${signature}`);
-  return { roundId: id, snapshotHash: draft.snapshotHash, created: true, signature };
+  log(`round ${key}: created on-chain ${signature}, entries close ${new Date(startTs * 1000).toISOString()}`);
+  return { roundId: id, snapshotHash: draft.snapshotHash, created: true, signature, startTs };
 }
 
 /** Settle a finished round: score from history (once, then reuse), publish, settle on-chain, verify. */
@@ -66,7 +72,7 @@ export async function settle(ctx: OracleCtx, o: { roundId: bigint; nowSec: numbe
     log(`round ${key}: already settled on-chain`);
     return { hash: settled.hash, mask: r.winningFactionsMask, settledNow: false };
   }
-  const { signature, mask } = await ctx.arena.settleRound(ctx.oracle, cfg, settled.payload, settled.hash);
+  const { signature, mask } = await ctx.arena.settleRound(ctx.oracle, settled.payload, settled.hash);
   ctx.store.saveChain(key, { ...(ctx.store.chain(key) ?? { cluster: ctx.cluster, programId: ctx.arena.programId.toBase58() }), settleSig: signature, mask });
   log(`round ${key}: settled on-chain ${signature} mask ${mask}`);
   return { hash: settled.hash, mask, settledNow: true, signature };
@@ -97,7 +103,7 @@ export async function verifyRound(arena: ArenaClient, store: RoundStore, roundId
         add("on-chain settlement_hash = recomputed hash", r.settlementHash === v.hash, r.settlementHash);
         add("on-chain scores = published scores", r.factionScores.every((s, i) => s.toString() === (settled.payload.scoresScaled[i] ?? "0")));
         const { pickOutcome } = await import("@strata/engine");
-        const o = pickOutcome(settled.payload.scoresScaled.slice(0, r.factionCount).map(BigInt), r.factionShares.slice(0, r.factionCount));
+        const o = pickOutcome(settled.payload.scoresScaled.slice(0, r.factionCount).map(BigInt), r.factionPools.slice(0, r.factionCount));
         add("on-chain winner mask follows the scores and stakes", r.winningFactionsMask === (o.kind === "winners" ? o.mask : 0), `mask ${r.winningFactionsMask}`);
       }
     }
@@ -105,23 +111,34 @@ export async function verifyRound(arena: ArenaClient, store: RoundStore, roundId
   return { roundId: key, ok: checks.every((c) => c.ok), checks };
 }
 
-/** One service tick for a cadence: settle the current round if it ended, then draft the next if none is open. */
-export async function tick(ctx: OracleCtx, o: { cadenceSec: number; nowSec: number }) {
-  const latest = ctx.store.ids().map((k) => ({ k, d: ctx.store.draft(k)! })).find((x) => x.d.snapshot.cadenceSec === o.cadenceSec);
+/**
+ * One service tick for a cadence. Rounds overlap: while one races, the next is open for entries.
+ *  1. Settle every stored round that ended (a minute of slack for the last bar).
+ *  2. If no round is open for entries, draft and create one: it starts when the racing round ends, or, when nothing
+ *     is racing, at the first checkpoint at least `entryWindowSec` from now (the first round's entry window).
+ */
+export async function tick(ctx: OracleCtx, o: { cadenceSec: number; nowSec: number; entryWindowSec?: number }) {
+  const actions: Record<string, unknown>[] = [];
   const chainNow = await ctx.arena.chain.now();
-  if (latest) {
-    const r = await ctx.arena.round(BigInt(latest.k));
-    if (r && r.status === "open") {
-      if (chainNow < r.endTs || o.nowSec < r.endTs + 60) return { action: "waiting", roundId: latest.k, endsAt: r.endTs };
-      const s = await settle(ctx, { roundId: BigInt(latest.k), nowSec: o.nowSec });
-      return { action: "settled", roundId: latest.k, ...s };
-    }
-    // a stored draft that never reached the chain (crash between steps): create it only while the boost window is open
-    if (!r && o.nowSec < latest.d.snapshot.startTs + 6 * o.cadenceSec) {
-      const c = await draftAndCreate(ctx, { cadenceSec: o.cadenceSec, nowSec: latest.d.snapshot.startTs });
-      return { action: "created-stored-draft", roundId: c.roundId.toString() };
+  const mine = ctx.store.ids().map((k) => ({ k, d: ctx.store.draft(k)! })).filter((x) => x.d?.snapshot.cadenceSec === o.cadenceSec);
+  const live: { k: string; startTs: number; endTs: number }[] = [];
+  for (const { k } of mine) {
+    const r = await ctx.arena.round(BigInt(k));
+    if (!r) continue;
+    live.push({ k, startTs: r.startTs, endTs: r.endTs });
+    if (r.status === "open" && chainNow >= r.endTs && o.nowSec >= r.endTs + 60) {
+      const s = await settle(ctx, { roundId: BigInt(k), nowSec: o.nowSec });
+      actions.push({ action: "settled", roundId: k, hash: s.hash, mask: s.mask });
     }
   }
-  const c = await draftAndCreate(ctx, o);
-  return { action: c.created ? "created" : "exists", roundId: c.roundId.toString() };
+  const latest = live.sort((a, b) => b.startTs - a.startTs)[0];
+  if (latest && latest.startTs > Math.max(o.nowSec, chainNow)) {
+    if (!actions.length) return { action: "waiting", openRound: latest.k, entriesCloseAt: latest.startTs };
+    return { action: "settled", actions };
+  }
+  const lead = o.entryWindowSec ?? 15 * 60;
+  const startTs = latest && latest.endTs > o.nowSec + 60 ? latest.endTs : alignUp(o.nowSec + lead, o.cadenceSec);
+  const c = await draftAndCreate(ctx, { cadenceSec: o.cadenceSec, nowSec: o.nowSec, startTs });
+  actions.push({ action: c.created ? "created" : "exists", roundId: c.roundId.toString(), startTs });
+  return { action: "created", actions };
 }

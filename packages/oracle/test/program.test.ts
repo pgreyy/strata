@@ -1,206 +1,219 @@
-// strata_arena program tests on LiteSVM: real 24-hour (and 2-hour demo) windows by moving the clock.
+// strata_arena program tests on LiteSVM: real 2-hour (and 24-hour) windows by moving the clock.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
 import anchor from "@anchor-lang/core";
-import { Keypair, SystemProgram } from "@solana/web3.js";
-import { TOKEN_PROGRAM_ID } from "@solana/spl-token";
+import { Keypair, SystemProgram, Transaction } from "@solana/web3.js";
+import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, createMintToInstruction } from "@solana/spl-token";
 import { sha256Hex, type RoundSnapshot, type SettlementPayload } from "@strata/engine";
 import { pda, roundIdFor, type ArenaClient } from "../src/arena.ts";
 import type { ChainError } from "../src/chain.ts";
-import { setup, USDC } from "./svm.ts";
+import { FreePlay, FREE_POINTS, SpendLedger, SpendCapError, UnknownTransactionError } from "../src/freeplay.ts";
+import { setup, USDC as P } from "./svm.ts";
 
 const { BN } = anchor as any;
+const C = 300; // 5-minute checkpoints: a 2-hour round
 const H = 3600;
-const T = 1_800_000_000 - (1_800_000_000 % H); // an hour boundary
+const T = 1_800_000_000 - (1_800_000_000 % H) + 2 * H; // round start
+const OPEN = T - 2 * H; // entries open (the previous round would be racing)
 
-const snap = (start: number, cadence = H, factions = 4): RoundSnapshot =>
+const snap = (start: number, cadence = C, factions = 4): RoundSnapshot =>
   ({ roundId: roundIdFor(start, cadence).toString(), cadenceSec: cadence, startTs: start, endTs: start + 24 * cadence, squads: Array(factions).fill({}) }) as any;
 const payload = (roundId: bigint, scores: (number | bigint)[]): SettlementPayload =>
   ({ roundId: roundId.toString(), scoresScaled: [...scores, 0, 0, 0, 0].slice(0, 4).map(String) }) as any;
 const HASH = sha256Hex("snapshot"), SHASH = sha256Hex("settlement");
 
-async function fails(p: Promise<unknown>, code: string) {
-  await assert.rejects(p, (e: ChainError) => { assert.equal(e.code, code, `${e.message}\n${e.logs?.slice(-4).join("\n")}`); return true; });
+async function fails(p: Promise<unknown>, code: string | RegExp) {
+  await assert.rejects(p, (e: ChainError) => {
+    if (typeof code === "string") assert.equal(e.code, code, `${e.message}\n${e.logs?.slice(-4).join("\n")}`);
+    else assert.match(`${e.message}\n${(e.logs ?? []).join("\n")}`, code);
+    return true;
+  });
 }
-/** Raw instruction with arbitrary arguments, for negative tests the typed client refuses to build. */
 async function rawIx(arena: ArenaClient, name: string, args: any[], accounts: Record<string, any>, signers: Keypair[]) {
   return arena.chain.send([await (arena as any).ix(name, args, accounts)], signers);
 }
 
-test("create_round: admin or oracle only, fingerprint required, window must be 24 aligned checkpoints", async () => {
-  const s = await setup({ startTime: T });
+test("create_round: admin or oracle only, fingerprint required, future start, 24 aligned checkpoints", async () => {
+  const s = await setup({ startTime: OPEN });
   const stranger = await s.user(1n);
   await fails(s.arena.createRound(stranger.kp, s.mint, snap(T), HASH), "Unauthorized");
   await fails(s.arena.createRound(s.oracle, s.mint, snap(T), "0".repeat(64)), "MissingHash");
-  const base = (id: bigint, start: number, end: number, cadence: number) => rawIx(s.arena, "createRound",
-    [new BN(id.toString()), new BN(start), new BN(start + 6 * cadence), new BN(start + 18 * cadence), new BN(end), 4, cadence, Array.from(Buffer.from(HASH, "hex"))],
-    { creator: s.oracle.publicKey, config: pda.config(), round: pda.round(id), vault: pda.vault(id), usdcMint: s.mint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId }, [s.oracle]);
-  await fails(base(77n, T + 1, T + 1 + 24 * H, H), "InvalidRoundWindow");
-  await fails(base(78n, T, T + 23 * H, H), "InvalidRoundWindow");
-  await fails(base(79n, T, T + 24 * 30, 30), "InvalidRoundWindow");
+  const raw = (id: bigint, start: number, end: number, cadence: number) => rawIx(s.arena, "createRound",
+    [new BN(id.toString()), new BN(start), new BN(end), 4, cadence, Array.from(Buffer.from(HASH, "hex"))],
+    { creator: s.oracle.publicKey, config: pda.config(), round: pda.round(id), vault: pda.vault(id), stakeMint: s.mint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId }, [s.oracle]);
+  await fails(raw(77n, T + 1, T + 1 + 24 * C, C), "InvalidRoundWindow");
+  await fails(raw(78n, T, T + 23 * C, C), "InvalidRoundWindow");
+  await fails(raw(79n, T, T + 24 * 30, 30), "InvalidRoundWindow");
+  await fails(raw(80n, OPEN - C, OPEN - C + 24 * C, C), "InvalidRoundWindow"); // start already passed
   const a = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);
-  const b = await s.arena.createRound(s.admin, s.mint, snap(T + H), HASH);
+  const b = await s.arena.createRound(s.admin, s.mint, snap(T + 24 * C), HASH); // the next, overlapping round
+  const hourly = await s.arena.createRound(s.oracle, s.mint, snap(T, H), HASH);
   const r = (await s.arena.round(a.roundId))!;
   assert.equal(r.snapshotHash, HASH);
-  assert.equal(r.cadenceSec, H);
-  assert.deepEqual([r.earlyBoostEndTs - r.startTs, r.pivotEndTs - r.startTs, r.endTs - r.startTs], [6 * H, 18 * H, 24 * H]);
+  assert.deepEqual([r.cadenceSec, r.openTs, r.endTs - r.startTs], [C, OPEN, 2 * H]);
   assert.ok(r.creator.equals(s.oracle.publicKey));
   assert.ok((await s.arena.round(b.roundId))!.creator.equals(s.admin.publicKey));
+  assert.equal((await s.arena.round(hourly.roundId))!.endTs - T, 24 * H);
   await assert.rejects(s.arena.createRound(s.oracle, s.mint, snap(T), HASH), "same round id twice");
 });
 
-test("full 24-hour round: boost, pivot rules, windows, oracle checks, exact payouts and fee", async () => {
-  const s = await setup({ startTime: T });
+test("2-hour round: late join rejected, second team rejected, oracle checks, exact pro rata payouts, no fees", async () => {
+  const s = await setup({ startTime: OPEN });
   const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);
   const [a, b, c, late] = [await s.user(), await s.user(), await s.user(), await s.user()];
-  await s.arena.placeStake(a.kp, s.mint, id, 0, 100n * USDC);              // boost 1.25 at start
-  s.chain.setTime(T + 3 * H);
-  await s.arena.placeStake(b.kp, s.mint, id, 1, 100n * USDC);              // 1.125
-  await fails(s.arena.pivotStake(a.kp, id, 0, 1, 10n * USDC), "PivotWindowClosed");
-  s.chain.setTime(T + 7 * H);
-  await s.arena.placeStake(c.kp, s.mint, id, 2, 100n * USDC);              // 1.00
-  await fails(s.arena.pivotStake(a.kp, id, 0, 1, 51n * USDC), "PivotExceedsMaxPercent");
-  await fails(s.arena.pivotStake(a.kp, id, 0, 0, 1n * USDC), "SameFactionPivot");
-  await s.arena.pivotStake(a.kp, id, 0, 1, 50n * USDC);                    // 4% fee = 2 USDC to the pool
-  await fails(s.arena.pivotStake(a.kp, id, 1, 0, 1n * USDC), "PivotLimitExceeded");
-  s.chain.setTime(T + 18 * H);
-  await fails(s.arena.placeStake(late.kp, s.mint, id, 0, USDC), "StakingClosed");
-  s.chain.setTime(T + 24 * H - 1);
-  await fails(s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 9, 2, 3]), SHASH), "RoundNotEnded");
-  s.chain.setTime(T + 24 * H);
-  await fails(s.arena.settleRound(late.kp, s.cfg, payload(id, [1, 9, 2, 3]), SHASH), "UnauthorizedOracle");
-  await fails(s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 9, 2, 3]), "0".repeat(64)), "MissingHash");
-  const settleRaw = (mask: number) => rawIx(s.arena, "settleRound", [new BN(id.toString()), [1, 9, 2, 3].map((x) => new BN(x)), mask, Array.from(Buffer.from(SHASH, "hex"))],
-    { oracle: s.oracle.publicKey, config: pda.config(), round: pda.round(id), vault: pda.vault(id), treasuryAta: s.treasuryAta, usdcMint: s.mint, tokenProgram: TOKEN_PROGRAM_ID }, [s.oracle]);
-  await fails(settleRaw(1), "InvalidWinningMask");
-  const { mask } = await s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 9, 2, 3]), SHASH);
-  assert.equal(mask, 0b0010, "TREND (faction 1) wins");
-  await fails(s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 9, 2, 3]), SHASH), "AlreadySettled");
+  await s.arena.join(a.kp, s.mint, id, 0, 100n * P);
+  await s.arena.join(b.kp, s.mint, id, 1, 300n * P);
+  s.chain.setTime(T - 1);
+  await s.arena.join(c.kp, s.mint, id, 1, 100n * P); // last second of the entry window
+  // one entry per wallet per round, one team only
+  await fails(s.arena.join(a.kp, s.mint, id, 0, 1n * P), /already in use/);
+  await fails(s.arena.join(a.kp, s.mint, id, 2, 1n * P), /already in use/);
+  s.chain.setTime(T);
+  await fails(s.arena.join(late.kp, s.mint, id, 2, 10n * P), "EntriesClosed");
+  assert.equal(late.balance(), 1000n * P);
 
+  const r0 = (await s.arena.round(id))!;
+  assert.deepEqual(r0.factionPools.map(Number), [100e6, 400e6, 0, 0]);
+  assert.deepEqual(r0.entries, [1, 2, 0, 0]);
+  const pa = (await s.arena.position(id, a.kp.publicKey))!;
+  assert.deepEqual([pa.faction, pa.amount], [0, 100n * P]);
+
+  s.chain.setTime(T + 24 * C - 1);
+  await fails(s.arena.settleRound(s.oracle, payload(id, [1, 5, 0, 0]), SHASH), "RoundNotEnded");
+  s.chain.setTime(T + 24 * C);
+  await fails(s.arena.settleRound(a.kp, payload(id, [1, 5, 0, 0]), SHASH), "UnauthorizedOracle");
+  await fails(rawIx(s.arena, "settleRound", [new BN(id.toString()), [1, 5, 0, 0].map((x) => new BN(x)), 0b0001, Array.from(Buffer.from(SHASH, "hex"))],
+    { oracle: s.oracle.publicKey, config: pda.config(), round: pda.round(id), vault: pda.vault(id) }, [s.oracle]), "InvalidWinningMask");
+  await fails(s.arena.settleRound(s.oracle, payload(id, [1, 5, 0, 0]), "0".repeat(64)), "MissingHash");
+  const { mask } = await s.arena.settleRound(s.oracle, payload(id, [1, 5, 0, 0]), SHASH);
+  assert.equal(mask, 0b0010);
   const r = (await s.arena.round(id))!;
-  assert.equal(r.settlementHash, SHASH);
-  assert.equal(r.status, "settled");
-  const total = 300n * USDC; // 300 deposited; the pivot moved 48 to faction 1 and 2 USDC into pivot_fees
-  assert.equal(r.factionPools.reduce((x, y) => x + y, 0n) + r.pivotFees, total);
-  const fee = (total * 200n) / 10_000n;
-  assert.equal(s.chain.tokenBalance(s.treasuryAta), fee);
-  assert.equal(r.netPrize, total - fee);
-  const before = [a.balance(), b.balance()];
-  await s.arena.claimPayout(a.kp, s.mint, id);
+  assert.deepEqual([r.status, r.prize, r.winningPool, r.settlementHash], ["settled", 500n * P, 400n * P, SHASH]);
+  await fails(s.arena.settleRound(s.oracle, payload(id, [1, 5, 0, 0]), SHASH), "AlreadySettled");
+
+  await fails(s.arena.claimPayout(a.kp, s.mint, id), "NotAWinner");
   await s.arena.claimPayout(b.kp, s.mint, id);
-  const paid = [a.balance() - before[0], b.balance() - before[1]];
-  // shares on faction 1: a = 50 * 1.25 * 0.96 = 60, b = 100 * 1.125 = 112.5
-  assert.equal(paid[0], (r.netPrize * 60_000_000n) / 172_500_000n);
-  assert.equal(paid[1], (r.netPrize * 112_500_000n) / 172_500_000n);
-  assert.ok(r.netPrize - paid[0] - paid[1] <= 1n, "only rounding dust stays");
-  await fails(s.arena.claimPayout(a.kp, s.mint, id), "AlreadyClaimed");
-  await fails(s.arena.claimPayout(c.kp, s.mint, id), "ZeroWinningShares");
-  await fails(s.arena.claimRefund(b.kp, s.mint, id), "NotRefundable");
+  await s.arena.claimPayout(c.kp, s.mint, id);
+  assert.equal(b.balance(), 700n * P + 375n * P); // 300/400 of the 500 pot, nothing withheld
+  assert.equal(c.balance(), 900n * P + 125n * P);
+  await fails(s.arena.claimPayout(b.kp, s.mint, id), "AlreadyClaimed");
+  assert.equal(s.chain.tokenBalance(pda.vault(id)), 0n, "vault fully paid out");
+  const prog = (await s.arena.progression(b.kp.publicKey))!;
+  assert.deepEqual([prog.wins, prog.tiers], [[0, 1, 0, 0], [0, 1, 0, 0]]);
 });
 
-test("refunds: single backed squad and unbacked winner refund everything, pivot fees included, no protocol fee", async () => {
-  const s = await setup({ startTime: T });
-  // single faction
-  const r1 = (await s.arena.createRound(s.oracle, s.mint, snap(T), HASH)).roundId;
-  const [a, b] = [await s.user(), await s.user()];
-  await s.arena.placeStake(a.kp, s.mint, r1, 1, 40n * USDC);
-  await s.arena.placeStake(b.kp, s.mint, r1, 1, 60n * USDC);
-  // unbacked winner, with a pivot fee in the pot
-  const r2 = (await s.arena.createRound(s.oracle, s.mint, snap(T + H), HASH)).roundId;
-  s.chain.setTime(T + H);
-  await s.arena.placeStake(a.kp, s.mint, r2, 0, 50n * USDC);
-  await s.arena.placeStake(b.kp, s.mint, r2, 1, 50n * USDC);
-  s.chain.setTime(T + 8 * H);
-  await s.arena.pivotStake(a.kp, r2, 0, 1, 20n * USDC);
-  s.chain.setTime(T + 25 * H);
-  assert.equal((await s.arena.settleRound(s.oracle, s.cfg, payload(r1, [0, 5, 0, 0]), SHASH)).mask, 0);
-  assert.equal((await s.arena.settleRound(s.oracle, s.cfg, payload(r2, [0, 1, 0, 7]), SHASH)).mask, 0, "FADE top-scored with no backers");
-  const before = [a.balance(), b.balance()];
-  for (const id of [r1, r2]) { assert.equal((await s.arena.round(id))!.status, "cancelledRefundable"); for (const u of [a, b]) await s.arena.claimRefund(u.kp, s.mint, id); }
-  assert.deepEqual([a.balance() - before[0], b.balance() - before[1]], [90n * USDC, 110n * USDC], "every deposit back, including a's 0.8 USDC pivot fee");
-  assert.equal(s.chain.tokenBalance(s.treasuryAta), 0n);
-  await fails(s.arena.claimRefund(a.kp, s.mint, r1), "AlreadyClaimed");
-  await fails(s.arena.claimPayout(a.kp, s.mint, r1), "NotSettled");
+test("sponsor pays: a wallet with no SOL joins and collects; the sponsor covers rent and fees", async () => {
+  const s = await setup({ startTime: OPEN });
+  const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);
+  const broke = await s.user(100n, 0n), other = await s.user(100n, 0n);
+  assert.equal(s.chain.balance(broke.kp.publicKey), 0n);
+  await assert.rejects(s.arena.join(broke.kp, s.mint, id, 2, 100n * P), "cannot pay rent and fees alone");
+  const before = s.chain.balance(s.sponsor.publicKey);
+  await s.arena.join(broke.kp, s.mint, id, 2, 100n * P, s.sponsor);
+  await s.arena.join(other.kp, s.mint, id, 3, 100n * P, s.sponsor);
+  assert.equal(s.chain.balance(broke.kp.publicKey), 0n, "player still holds no SOL");
+  const paid = before - s.chain.balance(s.sponsor.publicKey);
+  assert.ok(paid > 2n * 500_000n, `sponsor paid two position rents and the fees (paid ${paid})`);
+  s.chain.setTime(T + 24 * C);
+  await s.arena.settleRound(s.oracle, payload(id, [0, 0, 9, 1]), SHASH);
+  await s.arena.claimPayout(broke.kp, s.mint, id, s.sponsor);
+  assert.equal(broke.balance(), 200n * P);
+  assert.equal(s.chain.balance(broke.kp.publicKey), 0n);
 });
 
-test("exact tie splits the prize across tied squads by shares", async () => {
-  const s = await setup({ startTime: T, protocolFeeBps: 0 });
-  const id = (await s.arena.createRound(s.oracle, s.mint, snap(T), HASH)).roundId;
-  s.chain.setTime(T + 6 * H);
+test("free play: one server-built transaction (account + 100 points + join); exact-message check and daily cap", async () => {
+  const s = await setup({ startTime: OPEN });
+  const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);
+  mkdirSync(join(process.cwd(), "packages/oracle/.test-rounds"), { recursive: true });
+  const dir = mkdtempSync(join(process.cwd(), "packages/oracle/.test-rounds/spend-"));
+  const ledger = new SpendLedger(join(dir, "spend.json"), 10_000_000);
+  const fp = new FreePlay({ arena: s.arena, chain: s.chain, sponsor: s.sponsor, stakeMint: s.mint, ledger });
+  const player = Keypair.generate(); // never funded: no SOL, no token account
+  const sign = (b64: string, kp = player) => { const tx = Transaction.from(Buffer.from(b64, "base64")); tx.partialSign(kp); return tx.serialize({ requireAllSignatures: false }).toString("base64"); };
+
+  // a tampered transaction (an extra mint to the player) is refused before the sponsor signs
+  const built = await fp.buildJoin(player.publicKey, id, 1);
+  const t = Transaction.from(Buffer.from(built, "base64"));
+  t.add(createMintToInstruction(s.mint, getAssociatedTokenAddressSync(s.mint, player.publicKey), s.sponsor.publicKey, 10n ** 12n));
+  t.partialSign(player);
+  await assert.rejects(fp.submit(t.serialize({ requireAllSignatures: false }).toString("base64")), UnknownTransactionError);
+  // a transaction the server never built is refused
+  const foreign = new Transaction({ feePayer: s.sponsor.publicKey, recentBlockhash: await s.chain.blockhash() })
+    .add(SystemProgram.transfer({ fromPubkey: s.sponsor.publicKey, toPubkey: player.publicKey, lamports: 1 }));
+  await assert.rejects(fp.submit(foreign.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64")), UnknownTransactionError);
+  // not signed by the player: refused
+  await assert.rejects(fp.submit(built), UnknownTransactionError);
+
+  const res = await fp.submit(sign(built));
+  assert.equal(res.kind, "join");
+  assert.equal(s.chain.balance(player.publicKey), 0n);
+  assert.equal((await s.arena.position(id, player.publicKey))!.amount, FREE_POINTS);
+  assert.equal(ledger.spent(), res.lamports);
+  await assert.rejects(fp.submit(sign(built)), UnknownTransactionError, "one use only");
+  // a second entry in the same round fails on-chain and is not charged to the cap
+  const spent = ledger.spent();
+  await fails(fp.submit(sign(await fp.buildJoin(player.publicKey, id, 2))), /already in use/);
+  assert.equal(ledger.spent(), spent);
+
+  // cap: a ledger with less than one entry's cost left refuses to build
+  const tight = new FreePlay({ arena: s.arena, chain: s.chain, sponsor: s.sponsor, stakeMint: s.mint, ledger: new SpendLedger(join(dir, "tight.json"), 1_000_000) });
+  await assert.rejects(tight.buildJoin(Keypair.generate().publicKey, id, 0), SpendCapError);
+
+  // collect through the sponsor as well
+  const rival = await s.user(100n, 0n);
+  await s.arena.join(rival.kp, s.mint, id, 3, 100n * P, s.sponsor);
+  s.chain.setTime(T + 24 * C);
+  await s.arena.settleRound(s.oracle, payload(id, [0, 7, 0, 1]), SHASH);
+  await fp.submit(sign(await fp.buildCollect(player.publicKey, id)));
+  assert.equal(s.chain.tokenBalance(getAssociatedTokenAddressSync(s.mint, player.publicKey)), 200n * P);
+  assert.equal(s.chain.balance(player.publicKey), 0n);
+});
+
+test("refunds: a single team, or no entries on the top score; refund pays back exactly", async () => {
+  const s = await setup({ startTime: OPEN });
+  const one = (await s.arena.createRound(s.oracle, s.mint, snap(T), HASH)).roundId;
+  const two = (await s.arena.createRound(s.oracle, s.mint, snap(T + 24 * C), HASH)).roundId;
   const [a, b, c] = [await s.user(), await s.user(), await s.user()];
-  await s.arena.placeStake(a.kp, s.mint, id, 0, 30n * USDC);
-  await s.arena.placeStake(b.kp, s.mint, id, 2, 10n * USDC);
-  await s.arena.placeStake(c.kp, s.mint, id, 3, 60n * USDC);
-  s.chain.setTime(T + 24 * H);
-  assert.equal((await s.arena.settleRound(s.oracle, s.cfg, payload(id, [-5, -9, -5, -8]), SHASH)).mask, 0b0101, "least negative, tied");
-  const before = [a.balance(), b.balance()];
-  await s.arena.claimPayout(a.kp, s.mint, id);
-  await s.arena.claimPayout(b.kp, s.mint, id);
-  assert.deepEqual([a.balance() - before[0], b.balance() - before[1]], [75n * USDC, 25n * USDC]);
+  await s.arena.join(a.kp, s.mint, one, 0, 50n * P);
+  await s.arena.join(b.kp, s.mint, one, 0, 70n * P);
+  await s.arena.join(a.kp, s.mint, two, 0, 10n * P);
+  await s.arena.join(c.kp, s.mint, two, 1, 10n * P);
+  s.chain.setTime(T + 48 * C);
+  assert.equal((await s.arena.settleRound(s.oracle, payload(one, [5, 1, 0, 0]), SHASH)).mask, 0);
+  assert.equal((await s.arena.settleRound(s.oracle, payload(two, [1, 1, 9, 0]), SHASH)).mask, 0);
+  await fails(s.arena.claimPayout(a.kp, s.mint, one), "NotSettled");
+  await s.arena.claimRefund(a.kp, s.mint, one);
+  await s.arena.claimRefund(b.kp, s.mint, one);
+  await s.arena.claimRefund(c.kp, s.mint, two);
+  await fails(s.arena.claimRefund(a.kp, s.mint, one), "AlreadyClaimed");
+  assert.equal(a.balance(), 990n * P);
+  assert.equal(b.balance(), 1000n * P);
+  assert.equal(c.balance(), 1000n * P);
 });
 
-test("anti-hedging: badge wins only through a winning primary squad holding a strict majority of the stake", async () => {
-  const s = await setup({ startTime: T });
-  const id = (await s.arena.createRound(s.oracle, s.mint, snap(T), HASH)).roundId;
-  s.chain.setTime(T + 6 * H);
-  const sprayer = await s.user(), majority = await s.user(), plurality = await s.user(), primaryLost = await s.user(), even = await s.user(), dust = await s.user();
-  for (let f = 0; f < 4; f++) await s.arena.placeStake(sprayer.kp, s.mint, id, f, USDC);           // 1 USDC on every squad
-  await s.arena.placeStake(majority.kp, s.mint, id, 2, 60n * USDC); await s.arena.placeStake(majority.kp, s.mint, id, 0, 40n * USDC);
-  await s.arena.placeStake(plurality.kp, s.mint, id, 2, 40n * USDC); await s.arena.placeStake(plurality.kp, s.mint, id, 0, 30n * USDC); await s.arena.placeStake(plurality.kp, s.mint, id, 1, 30n * USDC);
-  await s.arena.placeStake(primaryLost.kp, s.mint, id, 0, 60n * USDC); await s.arena.placeStake(primaryLost.kp, s.mint, id, 2, 40n * USDC);
-  await s.arena.placeStake(even.kp, s.mint, id, 2, 50n * USDC); await s.arena.placeStake(even.kp, s.mint, id, 3, 50n * USDC);
-  await s.arena.placeStake(dust.kp, s.mint, id, 2, USDC / 2n);
-  s.chain.setTime(T + 24 * H);
-  assert.equal((await s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 2, 9, 3]), SHASH)).mask, 0b0100, "PACK wins");
-  const results: Record<string, number> = {};
-  for (const [name, u] of Object.entries({ sprayer, majority, plurality, primaryLost, even, dust })) {
-    const before = u.balance();
-    await s.arena.claimPayout(u.kp, s.mint, id);
-    assert.ok(u.balance() > before, `${name} still gets paid`);
-    results[name] = (await s.arena.progression(u.kp.publicKey))!.totalWins;
+test("ties share the pot; badge tiers climb across rounds (1, 3, 7 wins)", async () => {
+  const start0 = T;
+  const s = await setup({ startTime: start0 - C });
+  const [a, b, c] = [await s.user(), await s.user(), await s.user()];
+  for (let k = 0; k < 7; k++) {
+    const st = start0 + k * 24 * C;
+    s.chain.setTime(st - C);
+    const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(st), HASH);
+    await s.arena.join(a.kp, s.mint, id, 3, 1n * P);
+    await s.arena.join(b.kp, s.mint, id, 0, 3n * P);
+    await s.arena.join(c.kp, s.mint, id, 1, 1n * P);
+    s.chain.setTime(st + 24 * C);
+    const scores = k === 0 ? [4, 0, 0, 4] : [0, 0, 0, 4];
+    assert.equal((await s.arena.settleRound(s.oracle, payload(id, scores), SHASH)).mask, k === 0 ? 0b1001 : 0b1000);
+    const before = a.balance();
+    await s.arena.claimPayout(a.kp, s.mint, id);
+    if (k === 0) {
+      await s.arena.claimPayout(b.kp, s.mint, id);
+      assert.equal(a.balance() - before, 1_250_000n, "1/4 of the 5-point pot to the 1-point FADE entry");
+      assert.equal(b.balance(), 1000n * P - 3n * P + 3_750_000n);
+    }
+    assert.equal((await s.arena.progression(a.kp.publicKey))!.tiers[3], k + 1 >= 7 ? 3 : k + 1 >= 3 ? 2 : 1);
   }
-  assert.deepEqual(results, { sprayer: 0, majority: 1, plurality: 0, primaryLost: 0, even: 0, dust: 0 });
-  const p = (await s.arena.progression(majority.kp.publicKey))!;
-  assert.deepEqual([p.wins, p.tiers], [[0, 0, 1, 0], [0, 0, 1, 0]], "Pack Scout tier I");
-});
-
-test("badge tiers climb across rounds (1 win tier I, 3 wins tier II); progression account is per wallet", async () => {
-  const s = await setup({ startTime: T });
-  const u = await s.user(), rival = await s.user();
-  for (let k = 0; k < 3; k++) {
-    const start = T + k * 24 * H;
-    s.chain.setTime(start);
-    const id = (await s.arena.createRound(s.oracle, s.mint, snap(start), HASH)).roundId;
-    await s.arena.placeStake(u.kp, s.mint, id, 3, 5n * USDC);
-    await s.arena.placeStake(rival.kp, s.mint, id, 0, 5n * USDC);
-    s.chain.setTime(start + 24 * H);
-    await s.arena.settleRound(s.oracle, s.cfg, payload(id, [0, 0, 0, 4]), SHASH);
-    await s.arena.claimPayout(u.kp, s.mint, id);
-    const p = (await s.arena.progression(u.kp.publicKey))!;
-    assert.equal(p.wins[3], k + 1);
-    assert.equal(p.tiers[3], k + 1 >= 3 ? 2 : 1);
-  }
-  assert.equal(await s.arena.progression(rival.kp.publicKey), null, "losers never get a progression account");
-  const pdaAcc = await s.chain.getAccountData(pda.progression(u.kp.publicKey));
-  assert.ok(pdaAcc, "progression lives at the wallet's PDA (non-transferable by construction)");
-});
-
-test("demo cadence: 24 five-minute checkpoints, boost 30 min, pivots until 90 min, settle at 2 h", async () => {
-  const D = 300, start = T + 7 * D;
-  const s = await setup({ startTime: start });
-  const id = (await s.arena.createRound(s.oracle, s.mint, snap(start, D, 3), HASH)).roundId;
-  const r = (await s.arena.round(id))!;
-  assert.deepEqual([r.factionCount, r.cadenceSec, r.earlyBoostEndTs - start, r.pivotEndTs - start, r.endTs - start], [3, D, 1800, 5400, 7200]);
-  const [a, b] = [await s.user(), await s.user()];
-  await s.arena.placeStake(a.kp, s.mint, id, 0, 10n * USDC);
-  await s.arena.placeStake(b.kp, s.mint, id, 2, 10n * USDC);
-  await fails(s.arena.placeStake(a.kp, s.mint, id, 3, USDC), "InvalidFactionIndex");
-  s.chain.setTime(start + 2400);
-  await s.arena.pivotStake(b.kp, id, 2, 1, 5n * USDC);
-  s.chain.setTime(start + 5400);
-  await fails(s.arena.placeStake(a.kp, s.mint, id, 0, USDC), "StakingClosed");
-  s.chain.setTime(start + 7200);
-  await fails(s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 2, 3, 4]), SHASH), "InvalidFactionIndex");
-  assert.equal((await s.arena.settleRound(s.oracle, s.cfg, payload(id, [1, 2, 3]), SHASH)).mask, 0b100);
-  await s.arena.claimPayout(b.kp, s.mint, id);
 });

@@ -9,6 +9,10 @@
   "instructions": [
     {
       "name": "claim_payout",
+      "docs": [
+        "Collect a win: pro rata share of the whole pot. Credits a badge win to the entry's team (one team per entry,",
+        "so spreading across teams is impossible). `payer` covers the progression account's rent."
+      ],
       "discriminator": [
         127,
         240,
@@ -22,11 +26,18 @@
       "accounts": [
         {
           "name": "user",
-          "writable": true,
           "signer": true,
           "relations": [
             "position"
           ]
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the progression account's rent on a first win (a sponsor, or the user)."
+          ],
+          "writable": true,
+          "signer": true
         },
         {
           "name": "config",
@@ -133,7 +144,7 @@
           "writable": true
         },
         {
-          "name": "usdc_mint",
+          "name": "stake_mint",
           "relations": [
             "config"
           ]
@@ -250,7 +261,7 @@
           "writable": true
         },
         {
-          "name": "usdc_mint",
+          "name": "stake_mint",
           "relations": [
             "config"
           ]
@@ -268,6 +279,9 @@
     },
     {
       "name": "create_round",
+      "docs": [
+        "Admin or oracle only. Entries open now and close at start_ts; the round runs 24 checkpoints on cadence boundaries."
+      ],
       "discriminator": [
         229,
         218,
@@ -350,7 +364,7 @@
           }
         },
         {
-          "name": "usdc_mint",
+          "name": "stake_mint",
           "relations": [
             "config"
           ]
@@ -370,14 +384,6 @@
         },
         {
           "name": "start_ts",
-          "type": "i64"
-        },
-        {
-          "name": "early_boost_end_ts",
-          "type": "i64"
-        },
-        {
-          "name": "pivot_end_ts",
           "type": "i64"
         },
         {
@@ -441,10 +447,7 @@
           }
         },
         {
-          "name": "usdc_mint"
-        },
-        {
-          "name": "treasury_ata"
+          "name": "stake_mint"
         },
         {
           "name": "system_program",
@@ -455,145 +458,34 @@
         {
           "name": "oracle_authority",
           "type": "pubkey"
-        },
-        {
-          "name": "protocol_fee_bps",
-          "type": "u16"
-        },
-        {
-          "name": "pivot_fee_bps",
-          "type": "u16"
-        },
-        {
-          "name": "max_pivot_bps",
-          "type": "u16"
         }
       ]
     },
     {
-      "name": "pivot_stake",
+      "name": "join_round",
+      "docs": [
+        "One entry per wallet per round (the position account can only be created once), on one team."
+      ],
       "discriminator": [
-        110,
-        149,
+        191,
+        222,
         86,
-        12,
-        81,
-        170,
-        229,
-        207
+        25,
+        234,
+        174,
+        157,
+        249
       ],
       "accounts": [
         {
           "name": "user",
-          "signer": true,
-          "relations": [
-            "position"
-          ]
+          "signer": true
         },
         {
-          "name": "config",
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  99,
-                  111,
-                  110,
-                  102,
-                  105,
-                  103
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "name": "round",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  114,
-                  111,
-                  117,
-                  110,
-                  100
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "round_id"
-              }
-            ]
-          }
-        },
-        {
-          "name": "position",
-          "writable": true,
-          "pda": {
-            "seeds": [
-              {
-                "kind": "const",
-                "value": [
-                  112,
-                  111,
-                  115,
-                  105,
-                  116,
-                  105,
-                  111,
-                  110
-                ]
-              },
-              {
-                "kind": "arg",
-                "path": "round_id"
-              },
-              {
-                "kind": "account",
-                "path": "user"
-              }
-            ]
-          }
-        }
-      ],
-      "args": [
-        {
-          "name": "round_id",
-          "type": "u64"
-        },
-        {
-          "name": "from_faction",
-          "type": "u8"
-        },
-        {
-          "name": "to_faction",
-          "type": "u8"
-        },
-        {
-          "name": "amount",
-          "type": "u64"
-        }
-      ]
-    },
-    {
-      "name": "place_stake",
-      "discriminator": [
-        22,
-        66,
-        171,
-        110,
-        117,
-        28,
-        158,
-        57
-      ],
-      "accounts": [
-        {
-          "name": "user",
+          "name": "payer",
+          "docs": [
+            "Pays the position account's rent (a sponsor, or the user)."
+          ],
           "writable": true,
           "signer": true
         },
@@ -643,6 +535,9 @@
         },
         {
           "name": "position",
+          "docs": [
+            "`init` (not init_if_needed): a second entry by the same wallet fails here."
+          ],
           "writable": true,
           "pda": {
             "seeds": [
@@ -675,7 +570,7 @@
           "writable": true
         },
         {
-          "name": "usdc_mint",
+          "name": "stake_mint",
           "relations": [
             "config"
           ]
@@ -706,8 +601,8 @@
     {
       "name": "settle_round",
       "docs": [
-        "The oracle submits scores and the winner mask; the program recomputes the outcome from the scores and",
-        "on-chain shares and rejects a mask that does not match. Refund outcomes require mask 0."
+        "The oracle submits scores and the winner mask; the program recomputes the outcome from the scores and the",
+        "on-chain team pools and rejects a mask that does not match. Refund outcomes require mask 0."
       ],
       "discriminator": [
         40,
@@ -765,24 +660,7 @@
           }
         },
         {
-          "name": "vault",
-          "writable": true
-        },
-        {
-          "name": "treasury_ata",
-          "writable": true,
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "usdc_mint",
-          "relations": [
-            "config"
-          ]
-        },
-        {
-          "name": "token_program"
+          "name": "vault"
         }
       ],
       "args": [
@@ -884,16 +762,16 @@
       ]
     },
     {
-      "name": "BadgeSkipped",
+      "name": "Joined",
       "discriminator": [
-        17,
-        134,
-        92,
-        113,
-        51,
-        146,
-        181,
-        184
+        16,
+        20,
+        44,
+        48,
+        132,
+        189,
+        68,
+        98
       ]
     },
     {
@@ -947,32 +825,6 @@
         234,
         222
       ]
-    },
-    {
-      "name": "StakePivoted",
-      "discriminator": [
-        239,
-        57,
-        146,
-        79,
-        58,
-        38,
-        127,
-        78
-      ]
-    },
-    {
-      "name": "StakePlaced",
-      "discriminator": [
-        206,
-        142,
-        193,
-        202,
-        193,
-        255,
-        151,
-        155
-      ]
     }
   ],
   "errors": [
@@ -990,74 +842,54 @@
     },
     {
       "code": 6003,
-      "name": "PivotLimitExceeded"
-    },
-    {
-      "code": 6004,
-      "name": "PivotExceedsMaxPercent"
-    },
-    {
-      "code": 6005,
-      "name": "SameFactionPivot"
-    },
-    {
-      "code": 6006,
       "name": "RoundNotEnded"
     },
     {
-      "code": 6007,
+      "code": 6004,
       "name": "AlreadySettled"
     },
     {
-      "code": 6008,
+      "code": 6005,
       "name": "NotSettled"
     },
     {
-      "code": 6009,
+      "code": 6006,
       "name": "AlreadyClaimed"
     },
     {
-      "code": 6010,
-      "name": "ZeroWinningShares"
+      "code": 6007,
+      "name": "NotAWinner"
     },
     {
-      "code": 6011,
+      "code": 6008,
       "name": "UnauthorizedOracle"
     },
     {
-      "code": 6012,
+      "code": 6009,
       "name": "MathOverflow"
     },
     {
-      "code": 6013,
-      "name": "StakingClosed"
+      "code": 6010,
+      "name": "EntriesClosed"
     },
     {
-      "code": 6014,
-      "name": "PivotWindowClosed"
-    },
-    {
-      "code": 6015,
+      "code": 6011,
       "name": "NotRefundable"
     },
     {
-      "code": 6016,
+      "code": 6012,
       "name": "InvalidWinningMask"
     },
     {
-      "code": 6017,
-      "name": "InvalidFeeConfig"
-    },
-    {
-      "code": 6018,
+      "code": 6013,
       "name": "VaultShortfall"
     },
     {
-      "code": 6019,
+      "code": 6014,
       "name": "Unauthorized"
     },
     {
-      "code": 6020,
+      "code": 6015,
       "name": "MissingHash"
     }
   ],
@@ -1076,24 +908,8 @@
             "type": "pubkey"
           },
           {
-            "name": "usdc_mint",
+            "name": "stake_mint",
             "type": "pubkey"
-          },
-          {
-            "name": "treasury_ata",
-            "type": "pubkey"
-          },
-          {
-            "name": "protocol_fee_bps",
-            "type": "u16"
-          },
-          {
-            "name": "pivot_fee_bps",
-            "type": "u16"
-          },
-          {
-            "name": "max_pivot_bps",
-            "type": "u16"
           },
           {
             "name": "bump",
@@ -1127,19 +943,24 @@
       }
     },
     {
-      "name": "BadgeSkipped",
-      "docs": [
-        "A winning claim that earned no badge win (no primary faction, or the primary faction lost)."
-      ],
+      "name": "Joined",
       "type": {
         "kind": "struct",
         "fields": [
+          {
+            "name": "round_id",
+            "type": "u64"
+          },
           {
             "name": "user",
             "type": "pubkey"
           },
           {
-            "name": "round_id",
+            "name": "faction_idx",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
             "type": "u64"
           }
         ]
@@ -1179,27 +1000,27 @@
             "type": "pubkey"
           },
           {
-            "name": "usdc_vault",
+            "name": "vault",
             "type": "pubkey"
+          },
+          {
+            "name": "open_ts",
+            "docs": [
+              "Entries open at creation and close at start_ts."
+            ],
+            "type": "i64"
           },
           {
             "name": "start_ts",
             "type": "i64"
           },
           {
-            "name": "early_boost_end_ts",
-            "type": "i64"
-          },
-          {
-            "name": "pivot_end_ts",
-            "docs": [
-              "Stakes and pivots close here; this is also the lock time."
-            ],
-            "type": "i64"
-          },
-          {
             "name": "end_ts",
             "type": "i64"
+          },
+          {
+            "name": "cadence_sec",
+            "type": "u32"
           },
           {
             "name": "faction_count",
@@ -1215,10 +1036,10 @@
             }
           },
           {
-            "name": "faction_shares",
+            "name": "entries",
             "type": {
               "array": [
-                "u128",
+                "u32",
                 4
               ]
             }
@@ -1233,16 +1054,12 @@
             }
           },
           {
-            "name": "pivot_fees",
+            "name": "prize",
             "type": "u64"
           },
           {
-            "name": "net_prize",
+            "name": "winning_pool",
             "type": "u64"
-          },
-          {
-            "name": "winning_shares",
-            "type": "u128"
           },
           {
             "name": "winning_factions_mask",
@@ -1268,7 +1085,7 @@
           {
             "name": "snapshot_hash",
             "docs": [
-              "SHA-256 of the canonical draft snapshot (squads, weights, kappas, config); fixed at creation."
+              "SHA-256 of the canonical draft snapshot (teams, weights, kappas, config); fixed at creation."
             ],
             "type": {
               "array": [
@@ -1276,10 +1093,6 @@
                 32
               ]
             }
-          },
-          {
-            "name": "cadence_sec",
-            "type": "u32"
           },
           {
             "name": "bump",
@@ -1367,11 +1180,7 @@
             "type": "bool"
           },
           {
-            "name": "protocol_fee",
-            "type": "u64"
-          },
-          {
-            "name": "net_prize",
+            "name": "prize",
             "type": "u64"
           },
           {
@@ -1404,78 +1213,6 @@
       }
     },
     {
-      "name": "StakePivoted",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "round_id",
-            "type": "u64"
-          },
-          {
-            "name": "user",
-            "type": "pubkey"
-          },
-          {
-            "name": "from_faction",
-            "type": "u8"
-          },
-          {
-            "name": "to_faction",
-            "type": "u8"
-          },
-          {
-            "name": "amount",
-            "type": "u64"
-          },
-          {
-            "name": "fee",
-            "type": "u64"
-          },
-          {
-            "name": "shares_out",
-            "type": "u128"
-          },
-          {
-            "name": "shares_in",
-            "type": "u128"
-          }
-        ]
-      }
-    },
-    {
-      "name": "StakePlaced",
-      "type": {
-        "kind": "struct",
-        "fields": [
-          {
-            "name": "round_id",
-            "type": "u64"
-          },
-          {
-            "name": "user",
-            "type": "pubkey"
-          },
-          {
-            "name": "faction_idx",
-            "type": "u8"
-          },
-          {
-            "name": "amount",
-            "type": "u64"
-          },
-          {
-            "name": "shares",
-            "type": "u128"
-          },
-          {
-            "name": "weight_bps",
-            "type": "u16"
-          }
-        ]
-      }
-    },
-    {
       "name": "UserPosition",
       "type": {
         "kind": "struct",
@@ -1489,30 +1226,12 @@
             "type": "u64"
           },
           {
-            "name": "faction_stakes",
-            "type": {
-              "array": [
-                "u64",
-                4
-              ]
-            }
-          },
-          {
-            "name": "faction_shares",
-            "type": {
-              "array": [
-                "u128",
-                4
-              ]
-            }
-          },
-          {
-            "name": "deposited",
-            "type": "u64"
-          },
-          {
-            "name": "pivots_used",
+            "name": "faction",
             "type": "u8"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
           },
           {
             "name": "claimed",
@@ -1529,8 +1248,7 @@
       "name": "UserProgression",
       "docs": [
         "Per-wallet progression. Non-transferable by construction: the address is derived from the wallet, only",
-        "claim_payout writes it (and only for the signer's own winning position), and no instruction changes `user`",
-        "or closes it."
+        "claim_payout writes it (for the signer's own winning entry), and no instruction changes `user` or closes it."
       ],
       "type": {
         "kind": "struct",

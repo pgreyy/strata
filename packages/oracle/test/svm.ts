@@ -27,6 +27,11 @@ export class SvmChain implements Chain {
     this.svm.expireBlockhash(); // fresh blockhash so identical instructions never collide
     const tx = new Transaction({ feePayer: signers[0].publicKey, recentBlockhash: this.svm.latestBlockhash() }).add(...ixs);
     tx.sign(...signers);
+    return this.sendSigned(tx);
+  }
+  async blockhash() { return this.svm.latestBlockhash(); }
+  balance(k: PublicKey): bigint { return BigInt(this.svm.getBalance(k.toBase58() as any) ?? 0n); }
+  async sendSigned(tx: Transaction): Promise<string> {
     const res = this.svm.sendTransaction(decoder.decode(tx.serialize()) as any);
     if (res instanceof FailedTransactionMetadata) throw new ChainError(`transaction failed: ${res.err().toString()}`, res.meta().logs());
     return tx.signatures[0].signature!.toString("base64");
@@ -44,32 +49,30 @@ export class SvmChain implements Chain {
   }
 }
 
-/** Fresh chain with a 6-decimal test USDC mint, initialized config (fees 2% protocol, 4% pivot, 50% max pivot). */
-export async function setup(o: { startTime?: number; protocolFeeBps?: number } = {}) {
+/** Fresh chain with a 6-decimal points mint (the sponsor is its mint authority) and an initialized config. */
+export async function setup(o: { startTime?: number } = {}) {
   const chain = new SvmChain();
   chain.setTime(o.startTime ?? 1_800_000_000);
   const arena = new ArenaClient(chain);
-  const admin = Keypair.generate(), oracle = Keypair.generate(), mintKp = Keypair.generate();
-  chain.airdrop(admin.publicKey, 100n); chain.airdrop(oracle.publicKey, 100n);
+  const admin = Keypair.generate(), oracle = Keypair.generate(), sponsor = Keypair.generate(), mintKp = Keypair.generate();
+  chain.airdrop(admin.publicKey, 100n); chain.airdrop(oracle.publicKey, 100n); chain.airdrop(sponsor.publicKey, 100n);
   const mint = mintKp.publicKey;
   await chain.send([
     SystemProgram.createAccount({ fromPubkey: admin.publicKey, newAccountPubkey: mint, lamports: 10_000_000, space: MINT_SIZE, programId: TOKEN_PROGRAM_ID }),
-    createInitializeMint2Instruction(mint, 6, admin.publicKey, null),
+    createInitializeMint2Instruction(mint, 6, sponsor.publicKey, null),
   ], [admin, mintKp]);
-  const treasuryAta = getAssociatedTokenAddressSync(mint, admin.publicKey);
-  await chain.send([createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, treasuryAta, admin.publicKey, mint)], [admin]);
-  await arena.initializeConfig(admin, { oracle: oracle.publicKey, usdcMint: mint, treasuryAta, protocolFeeBps: o.protocolFeeBps ?? 200, pivotFeeBps: 400, maxPivotBps: 5000 });
+  await arena.initializeConfig(admin, { oracle: oracle.publicKey, stakeMint: mint });
   const cfg = (await arena.config())!;
-  /** A wallet with SOL for fees and `usdc` test USDC. */
-  async function user(usdc = 1_000n) {
+  /** A wallet with `points` points; with `sol` 0 it holds no SOL at all (sponsored play). */
+  async function user(points = 1_000n, sol = 5n) {
     const u = Keypair.generate();
-    chain.airdrop(u.publicKey, 5n);
+    if (sol > 0n) chain.airdrop(u.publicKey, sol);
     const ata = getAssociatedTokenAddressSync(mint, u.publicKey);
     await chain.send([
-      createAssociatedTokenAccountIdempotentInstruction(admin.publicKey, ata, u.publicKey, mint),
-      createMintToInstruction(mint, ata, admin.publicKey, usdc * USDC),
-    ], [admin]);
+      createAssociatedTokenAccountIdempotentInstruction(sponsor.publicKey, ata, u.publicKey, mint),
+      createMintToInstruction(mint, ata, sponsor.publicKey, points * USDC),
+    ], [sponsor]);
     return { kp: u, ata, balance: () => chain.tokenBalance(ata) };
   }
-  return { chain, arena, admin, oracle, mint, treasuryAta, cfg, user };
+  return { chain, arena, admin, oracle, sponsor, mint, cfg, user };
 }

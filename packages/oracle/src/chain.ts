@@ -11,6 +11,9 @@ export interface Chain {
   getAccountData(address: PublicKey): Promise<Buffer | null>;
   /** The cluster's clock (unix seconds), which is what the program checks windows against. */
   now(): Promise<number>;
+  /** Send a fully signed transaction (free play: the player and the sponsor already signed). */
+  sendSigned(tx: Transaction): Promise<string>;
+  blockhash(): Promise<string>;
 }
 
 export class ChainError extends Error {
@@ -35,6 +38,17 @@ export class RpcChain implements Chain {
     const { blockhash, lastValidBlockHeight } = await this.connection.getLatestBlockhash("confirmed");
     const tx = new Transaction({ feePayer: signers[0].publicKey, blockhash, lastValidBlockHeight }).add(...ixs);
     tx.sign(...signers);
+    return this.sendTx(tx, blockhash, lastValidBlockHeight);
+  }
+
+  async blockhash() { return (await this.connection.getLatestBlockhash("confirmed")).blockhash; }
+
+  async sendSigned(tx: Transaction): Promise<string> {
+    const { lastValidBlockHeight } = await this.connection.getLatestBlockhash("confirmed");
+    return this.sendTx(tx, tx.recentBlockhash!, lastValidBlockHeight);
+  }
+
+  private async sendTx(tx: Transaction, blockhash: string, lastValidBlockHeight: number): Promise<string> {
     let sig: string;
     try {
       sig = await this.connection.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" });

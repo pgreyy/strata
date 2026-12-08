@@ -36,6 +36,8 @@ export type RoundSnapshot = {
   cadenceSec: number;
   startTs: number;
   endTs: number;
+  /** Present only when the round was drafted ahead of its start: the lookback ends here, not at startTs. */
+  lookbackEndTs?: number;
   config: Record<string, string | number>;
   sigmaTarget: string;
   squads: { archetype: Archetype; assets: SnapshotAsset[]; squadSigma: string; kappa: string }[];
@@ -43,13 +45,17 @@ export type RoundSnapshot = {
 
 export class DraftRejection extends Error {}
 
+/** A round may be drafted up to a day before it starts (entries stay open until the start). */
+export const MAX_DRAFT_AHEAD_SEC = 86_400;
+
 /**
  * Build the round snapshot from each asset's lookback grid. The grid must end at startTs and contain
  * lookbackCheckpoints + 1 prices. Assets with too many gap-filled checkpoints are rejected (the screener should have
  * dropped them already).
  */
-export function buildSnapshot(roundId: string, startTs: number, squads: DraftSquad[], c: EngineConfig): RoundSnapshot {
-  if (startTs % c.cadenceSec !== 0) throw new DraftRejection("start not aligned to cadence");
+export function buildSnapshot(roundId: string, startTs: number, squads: DraftSquad[], c: EngineConfig, lookbackEndTs = startTs): RoundSnapshot {
+  if (startTs % c.cadenceSec !== 0 || lookbackEndTs % c.cadenceSec !== 0) throw new DraftRejection("start not aligned to cadence");
+  if (lookbackEndTs > startTs || startTs - lookbackEndTs > MAX_DRAFT_AHEAD_SEC) throw new DraftRejection("lookback must end at most a day before the start");
   if (squads.length < 2 || squads.length > 4) throw new DraftRejection("need 2-4 squads");
   squads.forEach((s, i) => { if (s.archetype !== ARCHETYPES[i]) throw new DraftRejection(`squad ${i} must be ${ARCHETYPES[i]}`); });
   const ids = new Set<string>();
@@ -58,12 +64,12 @@ export function buildSnapshot(roundId: string, startTs: number, squads: DraftSqu
     const assets = sq.assets.map(({ ref, lookback }) => {
       if (ids.has(ref.id)) throw new DraftRejection(`${ref.id} appears in two squads`);
       ids.add(ref.id);
-      if (lookback.t.length !== c.lookbackCheckpoints + 1 || lookback.t.at(-1) !== startTs) throw new DraftRejection(`${ref.id}: lookback grid must have ${c.lookbackCheckpoints + 1} points ending at start`);
+      if (lookback.t.length !== c.lookbackCheckpoints + 1 || lookback.t.at(-1) !== lookbackEndTs) throw new DraftRejection(`${ref.id}: lookback grid must have ${c.lookbackCheckpoints + 1} points ending at the lookback end`);
       if (lookback.nFilled > c.maxFilledLookback) throw new DraftRejection(`${ref.id}: ${lookback.nFilled} gap-filled checkpoints`);
       const g = applyBasisGuard(lookback.t, lookback.price, ref.kind, c.basisBandBps);
       const sigma = logReturnSigma(g.price, c.sigmaMin);
       const hist = guardedReturns(g.price, null, c.rMaxBps).r;
-      return { ref, sigma, hist, basisRef: basisReference(lookback.t, lookback.price, ref.kind, startTs), lookbackFilled: lookback.nFilled };
+      return { ref, sigma, hist, basisRef: basisReference(lookback.t, lookback.price, ref.kind, lookbackEndTs), lookbackFilled: lookback.nFilled };
     });
     const weights = ercWeights(assets.map((a) => a.sigma), c.sigmaMin);
     const squadSigma = Decimal.max(stdev(squadReturns(assets.map((a) => a.hist), weights)), c.sigmaMin);
@@ -76,6 +82,7 @@ export function buildSnapshot(roundId: string, startTs: number, squads: DraftSqu
     cadenceSec: c.cadenceSec,
     startTs,
     endTs: startTs + c.roundCheckpoints * c.cadenceSec,
+    ...(lookbackEndTs !== startTs ? { lookbackEndTs } : {}),
     config: configRecord(c),
     sigmaTarget: target.toString(),
     squads: prepared.map((p, i) => ({

@@ -69,11 +69,12 @@ const poolRef = (p: PoolRecord, kind: MarketKind = "crypto"): AssetRef => ({
   poolAddress: p.address, baseTokenAddress: p.baseToken.address, reserveUsdAtDraft: p.reserveUsd === null ? null : String(p.reserveUsd),
 });
 
-export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cadenceSec: number; nowSec: number; picks?: Partial<PickConfig>; screen?: Partial<ScreenConfig> }): Promise<DraftResult> {
+export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cadenceSec: number; nowSec: number; startTs?: number; picks?: Partial<PickConfig>; screen?: Partial<ScreenConfig> }): Promise<DraftResult> {
   const c = engineConfig(o.cadenceSec);
   const pc = { ...DEFAULT_PICKS, ...o.picks };
   const sc = { ...screenConfig(c.cadenceSec, c.lookbackCheckpoints, c.roundCheckpoints), ...o.screen };
-  const startTs = Math.floor(o.nowSec / c.cadenceSec) * c.cadenceSec;
+  // the lookback ends at the latest checkpoint; the round may start later (drafted while the previous round races)
+  const lookbackEnd = Math.floor(o.nowSec / c.cadenceSec) * c.cadenceSec;
   const callsBefore = cg.calls;
   const rejected: Rejection[] = [];
   const picks: DraftResult["picks"] = {};
@@ -118,7 +119,7 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
     }
     let g = pre;
     if (!g) {
-      try { g = (await poolLookback(cg, p.address, startTs, o.nowSec, c)).g; }
+      try { g = (await poolLookback(cg, p.address, lookbackEnd, o.nowSec, c)).g; }
       catch (e: any) { rejected.push({ address: p.address, name: p.name, reason: `history: ${e.message}` }); return null; }
     }
     if (g.nFilled > c.maxFilledLookback) { rejected.push({ address: p.address, name: p.name, reason: `history: ${g.nFilled} missing checkpoints` }); return null; }
@@ -146,7 +147,7 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
   const trendScored: { p: PoolRecord; why: string; g: Grid; m: number }[] = [];
   for (const p of trendPool) {
     try {
-      const { g } = await poolLookback(cg, p.address, startTs, o.nowSec, c);
+      const { g } = await poolLookback(cg, p.address, lookbackEnd, o.nowSec, c);
       const k = Math.min(pc.trendMomentumCheckpoints, g.price.length - 1);
       const m = g.price.at(-1)!.div(g.price.at(-1 - k)!).sub(1).toNumber();
       trendScored.push({ p, g, m, why: `${k}-checkpoint momentum ${(m * 100).toFixed(2)}%` });
@@ -170,7 +171,7 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
         pc.vaultExcludePatterns.some((r) => r.test(m.id) || r.test(m.name)) ? "private company token (no exchange hours)" : null;
       if (reason) { if (reason !== "no Solana mint") rejected.push({ address: m.id, name: m.name, reason }); continue; }
       let g: Grid;
-      try { g = await coinLookback(cg, m.id, startTs, o.nowSec, c); }
+      try { g = await coinLookback(cg, m.id, lookbackEnd, o.nowSec, c); }
       catch (e: any) { rejected.push({ address: m.id, name: m.name, reason: `history: ${e.message}` }); continue; }
       if (g.nFilled > c.maxFilledLookback) { rejected.push({ address: m.id, name: m.name, reason: `history: ${g.nFilled} missing checkpoints` }); continue; }
       const id = `coin:${m.id}`;
@@ -186,7 +187,7 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
   for (const a of chosen) { const r = fresh.get(a.ref.poolAddress!); if (r != null) a.ref.reserveUsdAtDraft = String(r); }
 
   const squads: DraftSquad[] = ARCHETYPES.slice(0, pc.squads).map((archetype) => ({ archetype, assets: { VAULT: vault, TREND: trend, PACK: pack, FADE: fade }[archetype] }));
-  const snapshot = buildSnapshot(o.roundId, startTs, squads, c);
+  const snapshot = buildSnapshot(o.roundId, o.startTs ?? lookbackEnd, squads, c, lookbackEnd);
   return { snapshot, snapshotHash: snapshotHash(snapshot), picks, rejected, calls: cg.calls - callsBefore };
 }
 
