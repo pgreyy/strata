@@ -68,6 +68,27 @@ function lastSection(s: PageState, site: Site) {
 </section>`;
 }
 
+function howTo(s: PageState) {
+  const net = s.cluster === "mainnet" ? "Connect a Solana wallet." : `Connect a Solana wallet set to ${esc(s.cluster)}.`;
+  return `<section id="how">
+<h2>How to play</h2>
+<ol class="steps">
+ <li>${net}</li>
+ <li>Pick one team before its race starts. It's free.</li>
+ <li>Results come a few minutes after the 2-hour race ends. If your team wins, collect your points.</li>
+</ol>
+<details class="scoring"><summary>How scoring works</summary>
+<ul>
+ <li>Each team holds 3 assets. Jumpier assets get less weight.</li>
+ <li>Price gains raise the score and the biggest drop during the race lowers it, adjusted so calm and wild teams can compete.</li>
+ <li>The gain is measured at the average of the last 3 price checks (taken every 5 minutes), so a last-minute spike counts less.</li>
+ <li>Fade the Crowd does well when its tokens fall. Wall Street Vault gets a small bonus if it barely dips.</li>
+ <li>Highest score wins and its players split the whole pot; ties share it. If fewer than two teams have players, everyone gets their points back. Anyone can recheck the result.</li>
+</ul>
+</details>
+</section>`;
+}
+
 export function renderPage(s: PageState, site: Site) {
   const net = s.cluster === "mainnet" ? "Mainnet, free play" : `${s.cluster[0].toUpperCase()}${s.cluster.slice(1)}, free play`;
   return `<!doctype html>
@@ -87,6 +108,7 @@ export function renderPage(s: PageState, site: Site) {
 <p class="lede">Four teams of three assets, balanced for risk. Pick one before entries close. After two hours the best risk-adjusted return wins and its players split the whole pot.</p>
 <div id="msg" class="msg" role="status" hidden></div>
 <section id="mine" hidden><h2>Your entries</h2><ul id="mine-list"></ul></section>
+${howTo(s)}
 ${openSection(s)}
 ${racingSection(s)}
 ${lastSection(s, site)}
@@ -94,7 +116,7 @@ ${lastSection(s, site)}
 <footer>
 <a class="cg" href="https://www.coingecko.com/en/api">Powered by CoinGecko</a>
 <span>Program <a href="${explorer(s, "address", s.programId)}"><code>${short(s.programId)}</code></a></span>
-<span>Points have no cash value.</span>
+<span>Strata is a free market game on Solana ${esc(s.cluster)}, using CoinGecko data. Points have no cash value.</span>
 </footer>
 <script>window.STRATA=${JSON.stringify({ cluster: s.cluster, open: s.open?.id ?? null, teams: s.open?.teams.map((t) => t.name) ?? [] }).replace(/</g, "\\u003c")}</script>
 <script src="/vendor/web3.js" defer></script>

@@ -49,3 +49,9 @@ code{font:13px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--
 footer{max-width:760px;margin:0 auto;padding:16px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--mid)}
 footer .cg{color:var(--ink);font-weight:600}
 @media (min-width:640px){.top{height:64px;padding:0 24px}main{padding:16px 24px 40px}}
+.steps{margin:4px 0 0;padding-left:20px}
+.steps li{margin:3px 0}
+.scoring{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px}
+.scoring summary{cursor:pointer;font-weight:600}
+.scoring ul{margin:6px 0 0;padding-left:20px;color:var(--mid);font-size:14px}
+.scoring li{margin:4px 0}
