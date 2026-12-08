@@ -4,7 +4,7 @@ Read this first. It is the single entry point for any new session or engineer. F
 lists, measured numbers) lives in `SPIKE_NOTES.md`; the original product spec is `STRATA_SPEC.md`. Where this file and
 the spec disagree, **this file wins**: every difference below was approved by the owner.
 
-Status (8 Dec 2026): **Phase 2 committed (`a0635dc`). Owner decisions below replace the boost, pivot and fee rules.
+Status (8 Dec 2026): **Phase 2 committed (`85e2d99`). Owner decisions below replace the boost, pivot and fee rules.
 Batch 1 (rules) and Batch 2 (web) built and checked on LiteSVM and devnet; Batch 4 site live at https://strata.greyy.cc
 (devnet). Batch 3 (mainnet) is prepared and waits for the owner's go before any mainnet transaction.**
 
@@ -31,13 +31,13 @@ Batch 1 (rules) and Batch 2 (web) built and checked on LiteSVM and devnet; Batch
 
 | Spike | Result | Commit | Run |
 | :--- | :--- | :--- | :--- |
-| 01 CoinGecko data | PASS (Analyst key) | `ba66e62` | `npm run spike:01` |
-| 02 Scoring and parimutuel math | 38/38 tests | `f888c99` | `npm run spike:02` |
-| 03 Anchor escrow on localnet | 10/10 + 1 Rust | `54f3ac9` | `npm run spike:03` |
-| 04 Solana Actions / Blinks | 9/9 | `dad399a` | `npm run spike:04` |
-| 05 Progression badges | 9/9 + 2 Rust | `e44b4de` | `npm run spike:05` |
-| Phase 1 engine + data | 51/51 + 24/24 | `6d5a6f8` + follow-ups | `npm test` |
-| Phase 2 program + oracle | 7 program + 4 flow (LiteSVM), 3 validator, 3 Rust | `a0635dc` | `npm test`, `npm run anchor:test`, `npm run test:rust` |
+| 01 CoinGecko data | PASS (Analyst key) | `e3d2cbe` | `npm run spike:01` |
+| 02 Scoring and parimutuel math | 38/38 tests | `f5b5e71` | `npm run spike:02` |
+| 03 Anchor escrow on localnet | 10/10 + 1 Rust | `29093a8` | `npm run spike:03` |
+| 04 Solana Actions / Blinks | 9/9 | `f5bc2c7` | `npm run spike:04` |
+| 05 Progression badges | 9/9 + 2 Rust | `d4b779c` | `npm run spike:05` |
+| Phase 1 engine + data | 51/51 + 24/24 | `caeeab5` + follow-ups | `npm test` |
+| Phase 2 program + oracle | 7 program + 4 flow (LiteSVM), 3 validator, 3 Rust | `85e2d99` | `npm test`, `npm run anchor:test`, `npm run test:rust` |
 | Batch 1 rules (join window, one team, sponsor, free play, overlap) | 6 program + 4 flow (LiteSVM), devnet round | see git log | `npm test` |
 | Batch 2 web (`apps/web`) | build + devnet join through the site API | see git log | `npm run web`, `apps/web/scripts/join-check.ts` |
 | Batch 4 hosting + README | https://strata.greyy.cc, all routes 200 | see git log | `deploy/push.sh` |

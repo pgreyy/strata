@@ -90,7 +90,9 @@ Devnet evidence (Solana Explorer, devnet):
 | Sponsored join, player holds 0 SOL | `4Mn4W9PutS7FVZD1oudvuN1waG6NCmc8NpXqHdrwfPVywrNEArCjJayZ74yzZSUCtBnU2fLCM4Efu8i7S5ueXBCV` |
 | Join through the website API | `49vShfkbwHtyEzYccFA2uV7N73AQpxDQA3TDDQyxxsYnJJC31e6Hq6xMCXydks5qQnqM3uHtqABCpeMo46rwWp1k` |
 | Next round opened while the first raced | `3gfrG99fR6o4K3Ph28dvZioXVejfHcF2kVDpmLeCLtwVFwmgWjKzMAMJuQbYFAxz1VxjGG5y2aMvL7roMJUVAYe1` |
-| Round 179673750000300 settled | _filled in after settlement_ |
+| Round 179673750000300 settled (settlement fingerprint `16805bd3…8fc929`; `oracle verify` passes all 9 checks, offline verify prints MATCH). Micro-Cap Pack scored highest with no players, so the round refunded | `8apMJECEt2U3aHecbJFySVqbjwfCSz1KFNMq6vLBdfJAg7khbaMM85Fe9cDcag72BY3HTzAetqgrZcr5fD8q99k` |
+| Refund collected through the sponsor, player holds 0 SOL | `3ifydmddjmY8L4vWpwiiSDV2Du62GjBbanUB6iB7yZ1tyqvZUJCSH2G1ECsiCG58ZzzMcwKxYk4Eznb1UscXuVQ7` |
+| Next round created with house entries on all four teams | `38ybfSsKHhzw8sCb5FUnxEvgZyggi694rFSanoiVP4E6PaqqmeB44whnTDfvn1iWESkKk7qiv1nzwikfBThwKx82` |
 
 Measured SOL costs on devnet: program deploy 0.776 SOL, one round 0.0018 SOL (oracle), one new player 0.0012 SOL
 (sponsor).
