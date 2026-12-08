@@ -296,3 +296,38 @@ Authorization, Content-Encoding, Accept-Encoding, X-Accept-Action-Version, X-Acc
 5. Expected: the card, buttons, form, CORS and POST responses validate. **Wallet signing will not land**: the program and
    USDC mint live on your local validator, while Phantom and Solflare use devnet or mainnet. A full wallet test needs the
    Spike 03 program and a test USDC mint deployed on devnet.
+
+## Spike 05: progression badges (status: PASS, 2026-12-08)
+
+**Chosen approach: a `UserProgression` PDA inside `strata_arena`, written only by `claim_payout`.** Not Bubblegum cNFTs:
+Bubblegum needs the compression programs cloned onto localnet, a Merkle tree, and a DAS indexer (normally a hosted RPC)
+for ownership lookups, which localnet does not have. Token-2022 non-transferable mints would make badges visible in
+wallets, but still need a win counter on-chain; they can be layered on later, minted from this account.
+
+Code: `spikes/05-cnft-progression/` (a copy of the Spike 03 workspace plus progression; Spike 03 itself is untouched).
+Run: `npm run spike:05`. Result: **9 passing (57 s)** on `solana-test-validator`, plus 2 Rust unit tests (outcome, tiers).
+Localnet program ID: `9SitDaYmWm4yREJYdrB1x8jaD1j8BkfMfXba2iXgd5wG` (keypair in its git-ignored `target/deploy/`).
+
+### Design
+- PDA seeds `["progression", user]`; **57 bytes** = 8 + user 32 + wins `[u16; 4]` 8 + tiers `[u8; 4]` 4 + total_wins u32 4
+  + bump 1. Rent paid once by the winner at their first claim (`init_if_needed`).
+- Doctrine = faction index: 0 Vault Tactician, 1 Trend Leaders -> Trend Rider, 2 Pack Scout, 3 Contrarian Edge.
+  **Rule for Phase 2: factions must always be ordered VAULT, TREND, PACK, FADE** (3-faction rounds drop FADE).
+- Tiers: I at 1 win, II at 3, III at 7 (`tier_for`). `BadgeEarned { user, doctrine, tier, wins }` only when a tier is crossed.
+- A win counts for each winning faction where the claimer's stake is at least **1 USDC** (`MIN_BADGE_STAKE`); ties credit
+  every winning doctrine the claimer backed. Refunds never touch progression.
+- **Non-transferable by construction:** the address is derived from the wallet, the account is owned by the program (token
+  programs cannot move it), only `claim_payout` writes it and only for the signer's own winning position, and no
+  instruction changes `user`, closes or reassigns it.
+- Lookup: derive `["progression", wallet]`, read `wins` and `tiers`; no account means no badges. No indexer needed.
+
+### What the tests prove
+Alice's tier after each of 7 Vault wins: 1, 1, 2, 2, 2, 2, 3 (`Vault Tactician Tier III`), with BadgeEarned exactly at
+wins 1, 3 and 7. A Fade win gives `Contrarian Edge Tier I`. A Trend/Pack tie gives the backer of both `Trend Rider I` and
+`Pack Scout I` (total_wins 2). A 0.5 USDC winning stake pays out but earns nothing. A refund leaves progression unchanged; a
+wallet that never won has no account. Forgery attempts on an unclaimed win are rejected (`ConstraintSeeds`): crediting
+your win to someone else's badge account, claiming someone else's position, or both; the honest claim still works after.
+
+### Known limit
+Hedging (1 USDC on every squad) still guarantees one badge win per round. A real fix needs a rule such as crediting only
+a wallet's largest stake, or only single-squad positions. Decide in Phase 2.
