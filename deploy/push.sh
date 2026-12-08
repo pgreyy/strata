@@ -14,7 +14,7 @@ rsync -az --delete -e "$SSH" \
 if [ "${1:-}" = "--keys" ]; then
   umask 077
   $SSH "$HOST" 'mkdir -p ~/keys && chmod 700 ~/keys'
-  scp -q -o IdentitiesOnly=yes -i "${STRATA_SSH_KEY:-$HOME/.ssh/clewbook_vps_new}" .keys/oracle.json .keys/sponsor.json .keys/server.env "$HOST:keys/"
+  scp -q -o IdentitiesOnly=yes -i "${STRATA_SSH_KEY:-$HOME/.ssh/clewbook_vps_new}" .keys/oracle.json .keys/sponsor.json .keys/house-*.json .keys/server.env "$HOST:keys/"
   printf 'TUNNEL_TOKEN=%s\n' "$(tr -d '\n' < .keys/tunnel-token.txt)" | $SSH "$HOST" 'cat > ~/keys/tunnel.env'
   $SSH "$HOST" 'cd ~/keys && mv server.env strata.env && chmod 600 *'
 fi

@@ -14,7 +14,8 @@ export const TEAMS = [
 ];
 
 export type AssetView = { symbol: string; name: string; weightPct: number };
-export type TeamView = { idx: number; name: string; blurb: string; assets: AssetView[]; entries: number; pool: number; provisionalPct?: number | null };
+/** entries and pool include every entry; `house` is the house entry's points on this team (0 if none), counted out of `entries`. */
+export type TeamView = { idx: number; name: string; blurb: string; assets: AssetView[]; entries: number; pool: number; house: number; provisionalPct?: number | null };
 export type RoundView = {
   id: string; openTs: number; startTs: number; endTs: number; status: string; snapshotHash: string; teams: TeamView[];
   createSig?: string; settleSig?: string; winners?: number[]; scores?: number[]; settlementHash?: string; refund?: boolean; prize?: number;
@@ -28,7 +29,7 @@ function view(id: string, r: RoundAccount, store: RoundStore): RoundView {
   const teams = (d?.snapshot.squads ?? []).map((sq, i) => ({
     idx: i, ...TEAMS[i],
     assets: sq.assets.map((a) => ({ symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], weightPct: Math.round(Number(a.weight) / 1e7) })),
-    entries: r.entries[i], pool: pts(r.factionPools[i]),
+    entries: r.entries[i], pool: pts(r.factionPools[i]), house: 0,
   }));
   const v: RoundView = { id, openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, snapshotHash: r.snapshotHash, teams, createSig: ch?.createSig, settleSig: ch?.settleSig };
   if (r.status !== "open") {
@@ -78,9 +79,9 @@ export class StateSource {
     for (const id of this.store.ids().slice(0, 8)) {
       const r = await this.arena.round(BigInt(id));
       if (!r) continue;
-      if (r.startTs > now && !open) open = view(id, r, this.store);
-      else if (r.startTs <= now && r.endTs > now && !racing) racing = view(id, r, this.store);
-      else if (r.status !== "open" && !last) last = view(id, r, this.store);
+      if (r.startTs > now && !open) open = await this.withHouse(view(id, r, this.store));
+      else if (r.startTs <= now && r.endTs > now && !racing) racing = await this.withHouse(view(id, r, this.store));
+      else if (r.status !== "open" && !last) last = await this.withHouse(view(id, r, this.store));
       if (last && (racing || open) && open) break;
     }
     let provisionalAt: number | null = null, provisionalFrom: number | null = null;
@@ -121,6 +122,19 @@ export class StateSource {
     });
     this.prov = { id, at: Date.now(), from: saved.from, pct };
     return this.prov;
+  }
+
+  /** Mark the house entry on each team (from the round's house.json, confirmed on-chain) and count it out of players. */
+  private async withHouse(v: RoundView): Promise<RoundView> {
+    const h = this.store.house(v.id);
+    if (!h) return v;
+    for (const t of v.teams) {
+      const w = h.wallets[t.idx];
+      if (!w) continue;
+      const p = await this.arena.position(BigInt(v.id), new PublicKey(w));
+      if (p) { t.house = pts(p.amount); t.entries -= 1; }
+    }
+    return v;
   }
 
   /** The wallet's entries in recent rounds, with what it can collect. */

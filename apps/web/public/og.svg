@@ -2,7 +2,7 @@
 <rect width="1200" height="630" fill="#ffffff"/><rect x="0" y="560" width="1200" height="70" fill="#f6f5f3"/>
 <rect x="80" y="96" width="56" height="8" fill="#111"/><rect x="80" y="114" width="40" height="8" fill="#111"/><rect x="80" y="132" width="24" height="8" fill="#111"/>
 <text x="80" y="250" font-family="Georgia, serif" font-size="96" font-weight="600" fill="#111">Strata</text>
-<text x="80" y="330" font-family="Georgia, serif" font-size="44" fill="#111">Four teams. Two hours. One pot.</text>
+<text x="80" y="330" font-family="Georgia, serif" font-size="44" fill="#111">Four teams. Two hours. Winners take the points.</text>
 <text x="80" y="400" font-family="DejaVu Sans, sans-serif" font-size="28" fill="#6b6b6b">Risk-balanced teams of Solana tokens and tokenized stocks.</text>
 <text x="80" y="442" font-family="DejaVu Sans, sans-serif" font-size="28" fill="#6b6b6b">Free play. Settled on-chain. Verifiable by anyone.</text>
 <text x="80" y="604" font-family="DejaVu Sans, sans-serif" font-size="24" fill="#111">Solana · Powered by CoinGecko</text>

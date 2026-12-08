@@ -1,5 +1,5 @@
 // Server-rendered page. All round data is in the first HTML; app.js only adds the wallet and live countdowns.
-import type { PageState, RoundView } from "./state.ts";
+import type { PageState, RoundView, TeamView } from "./state.ts";
 
 export type Site = { url: string; title: string; description: string };
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -12,6 +12,12 @@ function left(t: number, now: number) {
 }
 const explorer = (s: PageState, kind: "tx" | "address", id: string) => `https://explorer.solana.com/${kind}/${id}${s.cluster === "mainnet" ? "" : `?cluster=${s.cluster}`}`;
 
+/** Player count without the house entry, plus a "house" label when the house joined that team. */
+function players(t: TeamView) {
+  const n = `${t.entries} ${t.entries === 1 ? "player" : "players"}`;
+  return t.house ? `${n} + house` : n;
+}
+
 function assets(r: RoundView, i: number) {
   return r.teams[i].assets.map((a) => `<span title="${esc(a.name)}">${esc(a.symbol)} <small>${a.weightPct}%</small></span>`).join(" ");
 }
@@ -22,13 +28,13 @@ function openSection(s: PageState) {
   const total = r.teams.reduce((a, t) => a + t.pool, 0);
   return `<section id="open" data-round="${r.id}">
 <h2>Pick a team <span class="when">Entries close in <b data-until="${r.startTs}">${left(r.startTs, s.now)}</b></span></h2>
-<p class="muted">Round ${esc(r.id)} races ${utc(r.startTs)} to ${utc(r.endTs)}. ${num(total)} points in the pot.</p>
+<p class="muted">Round ${esc(r.id)} races ${utc(r.startTs)} to ${utc(r.endTs)}. ${num(total)} points entered.</p>
 <ol class="teams">${r.teams.map((t) => `
 <li class="team t${t.idx}">
  <div class="row"><h3>${esc(t.name)}</h3><button class="join" data-team="${t.idx}">Join</button></div>
  <p class="blurb">${esc(t.blurb)}</p>
  <p class="assets">${assets(r, t.idx)}</p>
- <p class="stats">${t.entries} ${t.entries === 1 ? "player" : "players"} · ${num(t.pool)} points</p>
+ <p class="stats">Next race: ${players(t)} · ${num(t.pool)} ${t.pool === 1 ? "point" : "points"}</p>
 </li>`).join("")}
 </ol>
 <p class="fine">One entry per wallet per round, on one team. Free play: we add 100 points to your wallet and pay the network fee.</p>
@@ -42,12 +48,12 @@ function racingSection(s: PageState) {
   const max = Math.max(0.01, ...rows.map((t) => Math.abs(t.provisionalPct ?? 0)));
   return `<section id="racing">
 <h2>Racing now <span class="when">Ends in <b data-until="${r.endTs}">${left(r.endTs, s.now)}</b></span></h2>
-<table class="standings"><tbody>${rows.map((t) => {
+<table class="standings"><thead><tr><th>Team</th><td></td><td class="num">Provisional</td><td class="num">Racing now</td></tr></thead><tbody>${rows.map((t) => {
     const p = t.provisionalPct;
     const w = p == null ? 0 : Math.round((Math.abs(p) / max) * 100);
-    return `<tr><th>${esc(t.name)}<small>${t.assets.map((a) => esc(a.symbol)).join(" · ")}</small></th><td class="bar"><i class="${(p ?? 0) < 0 ? "neg" : "pos"}" style="width:${w}%"></i></td><td class="num ${(p ?? 0) < 0 ? "neg" : "pos"}">${p == null ? "n/a" : Math.abs(p) < 0.005 ? "0.00%" : `${p > 0 ? "+" : ""}${p.toFixed(2)}%`}</td><td class="num muted">${t.entries}</td></tr>`;
+    return `<tr><th>${esc(t.name)}<small>${t.assets.map((a) => esc(a.symbol)).join(" · ")}</small></th><td class="bar"><i class="${(p ?? 0) < 0 ? "neg" : "pos"}" style="width:${w}%"></i></td><td class="num ${(p ?? 0) < 0 ? "neg" : "pos"}">${p == null ? "n/a" : Math.abs(p) < 0.005 ? "0.00%" : `${p > 0 ? "+" : ""}${p.toFixed(2)}%`}</td><td class="num muted">${players(t)}</td></tr>`;
   }).join("")}</tbody></table>
-<p class="fine">Provisional, from live CoinGecko prices since ${s.provisionalFrom ? utc(s.provisionalFrom) : "the start"}, scaled for each team's risk. The final score also subtracts drawdown and uses every 5-minute checkpoint. Last column: players.</p>
+<p class="fine">Provisional, from live CoinGecko prices since ${s.provisionalFrom ? utc(s.provisionalFrom) : "the start"}, scaled for each team's risk. The final score also subtracts drawdown and uses every 5-minute checkpoint.</p>
 </section>`;
 }
 
@@ -58,7 +64,7 @@ function lastSection(s: PageState, site: Site) {
   return `<section id="last">
 <h2>Last result <span class="when">Round ${esc(r.id)}, ${utc(r.startTs)} to ${utc(r.endTs)}</span></h2>
 <p><b>${winners}</b></p>
-<table class="scores"><tbody>${r.teams.map((t) => `<tr class="${r.winners?.includes(t.idx) ? "win" : ""}"><th>${esc(t.name)}</th><td class="num">${((r.scores?.[t.idx] ?? 0) * 100).toFixed(3)}</td><td class="num muted">${t.entries} · ${num(t.pool)} pts</td></tr>`).join("")}</tbody></table>
+<table class="scores"><tbody>${r.teams.map((t) => `<tr class="${r.winners?.includes(t.idx) ? "win" : ""}"><th>${esc(t.name)}</th><td class="num">${((r.scores?.[t.idx] ?? 0) * 100).toFixed(3)}</td><td class="num muted">${players(t)} · ${num(t.pool)} pts</td></tr>`).join("")}</tbody></table>
 <h3>Check it yourself</h3>
 <ol class="verify">
  <li>Draft fingerprint stored on-chain at creation: <code>${short(r.snapshotHash)}</code>. Teams and weights: <a href="/rounds/${r.id}/snapshot.json">snapshot.json</a></li>
@@ -73,7 +79,7 @@ function howTo(s: PageState) {
   return `<section id="how">
 <h2>How to play</h2>
 <ol class="steps">
- <li>${net}</li>
+ <li>${net}${s.cluster === "devnet" ? `<br><small class="muted">To switch to devnet in Phantom: Settings, Developer Settings, Testnet Mode on, Solana Devnet. In Solflare: Settings, Network, Devnet.</small>` : ""}</li>
  <li>Pick one team before its race starts. It's free.</li>
  <li>Results come a few minutes after the 2-hour race ends. If your team wins, collect your points.</li>
 </ol>
@@ -83,7 +89,7 @@ function howTo(s: PageState) {
  <li>Price gains raise the score and the biggest drop during the race lowers it, adjusted so calm and wild teams can compete.</li>
  <li>The gain is measured at the average of the last 3 price checks (taken every 5 minutes), so a last-minute spike counts less.</li>
  <li>Fade the Crowd does well when its tokens fall. Wall Street Vault gets a small bonus if it barely dips.</li>
- <li>Highest score wins and its players split the whole pot; ties share it. If fewer than two teams have players, everyone gets their points back. Anyone can recheck the result.</li>
+ <li>Highest score wins and its players split the points; tied teams share them. If fewer than two teams have players, everyone gets their points back. Anyone can recheck the result.</li>
 </ul>
 </details>
 </section>`;
@@ -105,7 +111,7 @@ export function renderPage(s: PageState, site: Site) {
 </head><body>
 <header class="top"><a class="mark" href="/">Strata</a><span class="net">${esc(net)}</span><button id="wallet" class="wallet">Connect</button></header>
 <main>
-<p class="lede">Four teams of three assets, balanced for risk. Pick one before entries close. After two hours the best risk-adjusted return wins and its players split the whole pot.</p>
+<p class="lede">Four teams of three assets, balanced for risk. Pick one before entries close. After two hours the best risk-adjusted return wins and its players split the points.</p>
 <div id="msg" class="msg" role="status" hidden></div>
 <section id="mine" hidden><h2>Your entries</h2><ul id="mine-list"></ul></section>
 ${howTo(s)}

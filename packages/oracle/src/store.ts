@@ -25,6 +25,8 @@ export class RoundStore {
   saveSettled(id: string, v: SettledFile) { this.write(id, "settled.json", v); }
   chain(id: string) { return this.read<ChainFile>(id, "chain.json"); }
   saveChain(id: string, v: ChainFile) { this.write(id, "chain.json", v); }
+  house(id: string) { return this.read<{ wallets: string[]; amount: string }>(id, "house.json"); }
+  saveHouse(id: string, v: { wallets: string[]; amount: string }) { this.write(id, "house.json", v); }
   /** Round ids with a stored draft, newest start first. */
   ids(): string[] {
     return readdirSync(this.dir).filter((d) => existsSync(this.path(d, "snapshot.json")))

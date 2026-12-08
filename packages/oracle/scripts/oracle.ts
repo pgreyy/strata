@@ -10,6 +10,7 @@
 // STRATA_ORACLE_KEYPAIR (creates and settles rounds), STRATA_SPONSOR_KEYPAIR (points mint authority, pays for players).
 // Cluster: STRATA_RPC_URL (default localnet). Mainnet only with --mainnet, which reads STRATA_MAINNET_RPC_URL.
 // COINGECKO_API_KEY and the STRATA_* values may live in .env.
+import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
@@ -38,7 +39,13 @@ async function main() {
   const cluster = await clusterOf(chain.connection, mainnet);
   const store = new RoundStore(resolve(ROOT, process.env.STRATA_ROUNDS_DIR ?? ".rounds", cluster));
   const oracleKey = () => keypair("STRATA_ORACLE_KEYPAIR", ".keys/oracle.json");
-  const ctx = (): OracleCtx => ({ cg: clientFromEnv(envFile), arena, oracle: oracleKey(), store, cluster, log });
+  // house entries: house-0..3.json next to the sponsor key (STRATA_HOUSE_DIR), 1 point each, sponsor pays
+  const houseDir = resolve(ROOT, process.env.STRATA_HOUSE_DIR ?? ".keys");
+  const houseFiles = [0, 1, 2, 3].map((i) => join(houseDir, `house-${i}.json`));
+  const house = houseFiles.every(existsSync)
+    ? { sponsor: keypair("STRATA_SPONSOR_KEYPAIR", ".keys/sponsor.json"), wallets: houseFiles.map(readKeypair), amount: BigInt(Math.round(Number(process.env.STRATA_HOUSE_POINTS ?? "1") * 1e6)) }
+    : undefined;
+  const ctx = (): OracleCtx => ({ cg: clientFromEnv(envFile), arena, oracle: oracleKey(), store, cluster, log, house });
   switch (cmd) {
     case "init": {
       const admin = keypair("STRATA_ADMIN_KEYPAIR", ".keys/upgrade-authority.json");
@@ -109,7 +116,7 @@ async function main() {
       const every = Number(arg("--interval") ?? 30) * 1000;
       const entryWindowSec = Number(arg("--entry-min") ?? 15) * 60;
       const c = ctx();
-      log(`service started: cadence ${cadence}s on ${cluster}, checking every ${every / 1000}s, first entry window ${entryWindowSec / 60} min`);
+      log(`service started: cadence ${cadence}s on ${cluster}, checking every ${every / 1000}s, first entry window ${entryWindowSec / 60} min, house entries ${house ? "on" : "off"}`);
       for (;;) {
         try { const t = await tick(c, { cadenceSec: cadence, nowSec: nowSec(), entryWindowSec }); if (t.action !== "waiting") log(JSON.stringify(t, (_, v) => (typeof v === "bigint" ? v.toString() : v))); }
         catch (e: any) { log(`tick failed (will retry): ${e.message}`); }

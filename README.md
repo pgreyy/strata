@@ -1,13 +1,13 @@
 # Strata
 
-Four teams. Two hours. One pot.
+Four teams. Two hours. Winners take the points.
 
 Strata runs back-to-back two-hour rounds on Solana. Each round drafts four teams of three assets from CoinGecko data,
 weights every team so its risk is balanced, and lets players pick one team before the round starts. After two hours the
-team with the best risk-adjusted return wins and its players split the whole pot. Free play uses points with no cash
+team with the best risk-adjusted return wins and its players split the points. Free play uses points with no cash
 value, and the site pays the network fees, so a new wallet with no SOL can play.
 
-Live: https://strata.greyy.cc (Solana devnet, free play)
+Live: https://strata.greyy.cc (Solana devnet, free play; switch your wallet to devnet first)
 
 | Team | What it holds |
 | :--- | :--- |
@@ -35,10 +35,11 @@ Live: https://strata.greyy.cc (Solana devnet, free play)
    risk scale x (average return of the last 3 checkpoints minus half the maximum drawdown), and settles on-chain with a
    fingerprint of every price and score. The program recomputes the winning teams from the scores and the entries and
    refuses any other answer.
-6. **Collect.** Winners split the whole pot pro rata (no fees). If fewer than two teams were entered, or nobody backed
+6. **Collect.** Winners split the points pro rata (no fees). If fewer than two teams were entered, or nobody backed
    the top team, everyone is refunded.
 
-Rounds overlap: while one races, the next is open for entries.
+Rounds overlap: while one races, the next is open for entries. The house puts 1 point on every team of each open
+round, so a lone player always has rivals; the page labels these entries "house".
 
 ## How CoinGecko API is used
 
@@ -69,7 +70,7 @@ Program `strata_arena` (Anchor), devnet id `Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8Kiec
 | `create_round` | admin or oracle only; start in the future; exactly 24 checkpoints on cadence boundaries; non-zero draft fingerprint | `packages/oracle/test/program.test.ts` |
 | `join_round` | entries close at the start time; one entry per wallet per round, on one team; a separate `payer` signer covers rent so a sponsor can pay | same file: "late join rejected, second team rejected", "sponsor pays" |
 | `settle_round` | oracle only; after the end; non-zero settlement fingerprint; winner mask must equal the program's own computation | same file |
-| `claim_payout` / `claim_refund` | pro rata share of the whole pot; once; badge win credited to the entry's team | same file |
+| `claim_payout` / `claim_refund` | pro rata share of all the points entered; once; badge win credited to the entry's team | same file |
 
 Accounts (PDAs): config `["config"]`, round `["round", round_id]`, round vault `["vault", round_id]`, entry
 `["position", round_id, wallet]`, badge progress `["progression", wallet]`.
@@ -92,7 +93,7 @@ Devnet evidence (Solana Explorer, devnet):
 | Round 179673750000300 settled | _filled in after settlement_ |
 
 Measured SOL costs on devnet: program deploy 0.776 SOL, one round 0.0018 SOL (oracle), one new player 0.0012 SOL
-(sponsor). Mainnet rent is about 1.97 times devnet's for the same accounts.
+(sponsor).
 
 ## Verify a round yourself
 
@@ -129,8 +130,8 @@ npm run oracle -- run --cadence 300 --entry-min 15  # round runner: keeps one ro
 npm run web                                         # http://localhost:8787
 ```
 
-A new program id needs a new `target/deploy/strata_arena-keypair.json` and a rebuild. Mainnet is refused unless
-`--mainnet` is given, and the cluster is checked by genesis hash, not by URL.
+A new program id needs a new `target/deploy/strata_arena-keypair.json` and a rebuild. Strata runs on devnet only: the
+tools check the cluster by its genesis hash and refuse mainnet by default.
 
 Hosting: `deploy/` holds the server setup used for https://strata.greyy.cc (a dedicated user, user-level systemd
 services for the website, the round runner and a Cloudflare tunnel, all restarting automatically).

@@ -32,8 +32,8 @@ const freeplay = new FreePlay({ arena, chain, sponsor, stakeMint: cfg.stakeMint,
 const state = new StateSource({ arena, store, cg, cluster });
 const site: Site = {
   url: (process.env.STRATA_SITE_URL ?? "http://localhost:8787").replace(/\/$/, ""),
-  title: "Strata: four teams, two hours, one pot",
-  description: "Pick one of four risk-balanced teams of Solana tokens and tokenized stocks. After two hours the best risk-adjusted return wins the pot. Free play on Solana, priced by CoinGecko, verifiable by anyone.",
+  title: "Strata: four teams, two hours, winners take the points",
+  description: "Pick one of four risk-balanced teams of Solana tokens and tokenized stocks. After two hours the best risk-adjusted return wins and its players split the points. Free play on Solana, priced by CoinGecko, verifiable by anyone.",
 };
 const web3Path = (() => { const d = dirname(createRequire(import.meta.url).resolve("@solana/web3.js/package.json")); return [join(d, "lib", "index.iife.min.js"), join(d, "lib", "index.iife.js")].find(existsSync)!; })();
 
@@ -127,7 +127,7 @@ Wall Street Vault (tokenized stocks, ETFs, gold), Trend Leaders (mid-cap Solana 
 Solana tokens) and Fade the Crowd (top gainers, scored in reverse). Asset weights equalize risk inside a team, and each
 team's score is scaled to the same volatility target, so no team is favored. A player picks one team per round before
 entries close; after two hours the team with the best score (return minus half its drawdown) wins, and its players
-split the whole pot pro rata. Free play uses points with no cash value; the site pays network fees.
+split the points, pro rata. Free play uses points with no cash value; the site pays network fees.
 
 Every round stores two SHA-256 fingerprints on-chain: the draft (teams, weights, risk scales, config) at creation and the
 settlement (every price used, guards, scores) at settlement. Anyone can recompute the scores from the published files.

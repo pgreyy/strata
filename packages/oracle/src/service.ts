@@ -1,12 +1,42 @@
 // Oracle round lifecycle: draft -> create on-chain -> (round runs) -> settle from history -> settle on-chain -> verify.
 // Every step is idempotent: reruns reuse the stored snapshot and payload and skip transactions already confirmed.
 import type { Keypair } from "@solana/web3.js";
+import { createAssociatedTokenAccountIdempotentInstruction, createMintToInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { snapshotHash, verifySettlement } from "@strata/engine";
 import { draftRound, settleFromApi, type CoinGeckoClient } from "@strata/data";
 import { roundIdFor, type ArenaClient } from "./arena.ts";
 import type { RoundStore } from "./store.ts";
 
-export type OracleCtx = { cg: CoinGeckoClient; arena: ArenaClient; oracle: Keypair; store: RoundStore; cluster: string; log?: (s: string) => void };
+/** House entries: one small entry per team from house wallets (sponsor pays), so a lone player always has rivals. */
+export type House = { sponsor: Keypair; wallets: Keypair[]; amount: bigint };
+export type OracleCtx = { cg: CoinGeckoClient; arena: ArenaClient; oracle: Keypair; store: RoundStore; cluster: string; log?: (s: string) => void; house?: House };
+
+/**
+ * Add the house entries to an open round (idempotent: skips teams the house already joined). Only while entries are
+ * open; a racing round is never touched. Records the house wallets in the round's house.json for the website.
+ */
+export async function ensureHouse(ctx: OracleCtx, roundId: bigint) {
+  const h = ctx.house;
+  if (!h) return 0;
+  const r = await ctx.arena.round(roundId);
+  const cfg = await ctx.arena.config();
+  if (!r || !cfg || r.status !== "open" || (await ctx.arena.chain.now()) >= r.startTs - 30) return 0;
+  let added = 0;
+  for (let i = 0; i < r.factionCount && i < h.wallets.length; i++) {
+    const w = h.wallets[i];
+    if (await ctx.arena.position(roundId, w.publicKey)) continue;
+    const ata = getAssociatedTokenAddressSync(cfg.stakeMint, w.publicKey);
+    await ctx.arena.chain.send([
+      createAssociatedTokenAccountIdempotentInstruction(h.sponsor.publicKey, ata, w.publicKey, cfg.stakeMint),
+      createMintToInstruction(cfg.stakeMint, ata, h.sponsor.publicKey, h.amount),
+      await ctx.arena.joinIx(w.publicKey, h.sponsor.publicKey, cfg.stakeMint, roundId, i, h.amount),
+    ], [h.sponsor, w]);
+    added++;
+  }
+  ctx.store.saveHouse(roundId.toString(), { wallets: h.wallets.slice(0, r.factionCount).map((w) => w.publicKey.toBase58()), amount: h.amount.toString() });
+  if (added) (ctx.log ?? (() => {}))(`round ${roundId}: ${added} house entries added`);
+  return added;
+}
 
 /** Next start on the cadence grid at least `leadSec` from now. */
 export const alignUp = (t: number, cadenceSec: number) => Math.ceil(t / cadenceSec) * cadenceSec;
@@ -133,12 +163,14 @@ export async function tick(ctx: OracleCtx, o: { cadenceSec: number; nowSec: numb
   }
   const latest = live.sort((a, b) => b.startTs - a.startTs)[0];
   if (latest && latest.startTs > Math.max(o.nowSec, chainNow)) {
+    if (await ensureHouse(ctx, BigInt(latest.k))) actions.push({ action: "house", roundId: latest.k });
     if (!actions.length) return { action: "waiting", openRound: latest.k, entriesCloseAt: latest.startTs };
-    return { action: "settled", actions };
+    return { action: "updated", actions };
   }
   const lead = o.entryWindowSec ?? 15 * 60;
   const startTs = latest && latest.endTs > o.nowSec + 60 ? latest.endTs : alignUp(o.nowSec + lead, o.cadenceSec);
   const c = await draftAndCreate(ctx, { cadenceSec: o.cadenceSec, nowSec: o.nowSec, startTs });
   actions.push({ action: c.created ? "created" : "exists", roundId: c.roundId.toString(), startTs });
+  if (await ensureHouse(ctx, c.roundId)) actions.push({ action: "house", roundId: c.roundId.toString() });
   return { action: "created", actions };
 }
