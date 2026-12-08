@@ -3,13 +3,21 @@
   "version": "0.0.1",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "spike:01": "node spikes/01-coingecko-data/spike01.ts"
+    "spike:01": "node spikes/01-coingecko-data/spike01.ts",
+    "spike:02": "node --test --test-reporter=spec spikes/02-scoring-engine/test/*.test.ts",
+    "spike:02:replay": "node spikes/02-scoring-engine/replay.ts",
+    "spike:02:fairness": "node spikes/02-scoring-engine/fairness.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.7.0"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0"
   }
 }

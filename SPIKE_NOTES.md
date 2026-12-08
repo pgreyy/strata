@@ -90,3 +90,72 @@ sellers, unique_traders}`. Token and DEX ids are in `relationships.*.data.id`, f
     like the last `market_chart` point (item 3).
 15. Responses carry `cache-control: max-age=30` (`s-maxage` 10 to 30 s) on market endpoints. A server cache of 30 to 60 s for
     Blink traffic matches the data's own freshness.
+
+## Spike 02: scoring engine and parimutuel math (status: PASS, 2026-12-06)
+
+Code: `spikes/02-scoring-engine/` (`src/` engine, `test/` assertions, `replay.ts`, `fairness.ts`).
+Run: `npm run spike:02` (38 tests), `npm run spike:02:replay`, `npm run spike:02:fairness -- 2000`.
+Math: `decimal.js` (40 significant digits, round half to even) for scoring; `bigint` with u64/u128 bounds checks and floor
+division for the pool, written to mirror Anchor's `checked_*` arithmetic.
+
+### Tuned constants
+| Constant | Value | Why |
+| :--- | :--- | :--- |
+| `sigma_min` | 0.10% per hour | Lowest real asset is SPY at 0.18%/h; the floor only catches flat or broken feeds. A flat asset can then hold at most ~50% of a squad against a 5%/h asset. |
+| `sigma_target` | median of squad sigmas, clamped to [0.25%, 5%] per hour | Replay median: 1.54%/h. |
+| `kappa` | clamped to [0.25, 4] | Replay: VAULT hits the 4x cap (0.23%/h), PACK 0.48, TREND 0.93, FADE 1.08. |
+| `lambda_dd` | 0.5 | |
+| TWAP window | final 3 completed hours | Spec. A last-hour spike counts one third. |
+| `r_max` per candle | ±35% | Spec. Real data: CLAUDIA +110% and JOB +51% in one hour; both clamp. |
+| Basis band (off hours) | ±2% around the last open-market price | Real Sunday drift from Friday's close: NVDA -5.3% / -6.7%, SOXL -5.6% (clamped); SPY -0.8%, gold -0.5% (untouched). |
+| Liquidity drop freeze | reserve more than 35% below its round-start level | Spec. |
+| `max_staleness_secs` | 5400 (90 min) | |
+| VAULT stability bonus | +0.25% when raw MDD < 1% | Adds ~0.6 points of win share to VAULT in the Monte Carlo. |
+| Weight scale | 1e9, sum exactly 1e9 (largest-remainder rounding) | |
+| Score scale | i64 at 1e8 | Worst case (-35% every hour at kappa 4) scores -6.0, far inside i64. |
+
+### Decisions (all approved by the owner on 2026-12-08)
+1. **Score form: `kappa * (TWAP - lambda * MDD) + bonus`** instead of the spec's `kappa * TWAP - lambda * MDD + bonus`.
+   Monte Carlo, 2000 zero-drift rounds at the replay's real squad volatilities, win share VAULT / TREND / PACK / FADE:
+   spec form 34.4 / 24.1 / 16.5 / 25.0 %; scaled form 25.4 / 24.2 / 25.3 / 25.1 %. The spec form punishes volatile squads
+   twice. (A first try that measured MDD on a kappa-scaled path broke at kappa 4: a -35% hour became -140%.) The spec
+   form stays available as `mddMode: "raw"`.
+2. **Exact ties share the win:** the prize is split pro rata by shares across all tied factions. Anchor stores
+   `winning_factions_mask: u8` instead of `winning_faction: Option<u8>`; the shares of every winning faction pool together.
+3. **Refund cases:** no stakes; only one faction staked; or the top-scoring faction has no backers ("nobody called it").
+   Refunds return everything deposited, pivot fees included, and charge no protocol fee.
+4. **Pivot accounting:** the 4% fee (floor) stays in the vault and joins the prize pool. The protocol fee (2%) is taken once
+   at settlement from the total, pivot fees included. Moved shares keep their early boost, reduced by the fee:
+   `shares_in = shares_out * (amount - fee) / amount`, `shares_out = position_shares * amount / position_stake`.
+5. **Windows:** stakes accepted in [start, 18h). Pivots in [6h, 18h). Phase 3 is locked. Settlement at or after 24h.
+6. **Boost:** `12500 - 2500 * elapsed / 6h` bps (floor), so 1.125x at 3h; checked monotone at every second of the 6 hours.
+7. **Normalization:** an OHLCV bar's close is the price at open + 1h; the newest bar is dropped while unfinished; the oldest
+   bar's open adds one point. `market_chart` keeps only points within 5 minutes of an hour boundary, which drops the live
+   point. Missing hours are forward-filled (zero return) and flagged; more than 6 missing hours rejects the asset.
+8. **Freeze rule:** an hour's return is 0 if the checkpoint at either end is unhealthy (stale, liquidity drop, or missing
+   reserve on a DEX asset). The move inside the unhealthy window is discarded, not carried over.
+9. **Basis guard** applies to the lookback too, so weekend noise does not inflate sigma. Market hours: US equities
+   09:30 to 16:00 ET (the 16:00 snapshot counts as the close), CME gold Sun 18:00 to Fri 17:00 ET, both through
+   `America/New_York` so daylight saving time is handled. **US market holidays are left out of v1**; post-hackathon: add a holiday date list per market.
+10. **MDD includes the start level** I_0 as a possible peak.
+11. **FADE** is a short basket: its squad return is the negated weighted return.
+12. **Phase 1 data need:** a real round needs 168 lookback hours plus 24 round hours, so production ingestion requests
+    at least 200 hourly bars (OHLCV `limit=200`, `market_chart days=9` gives about 216). The replay only had 168, so it used 144 lookback hours.
+
+### Real-fixture replay (Sat 2026-12-05 02:00 to Sun 02:00 UTC, all weekend)
+| Squad | Weights | Squad sigma/h | kappa | TWAP | MDD | Score (1e8) |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| VAULT (NVDA, SPY, PAXG) | 0.127 / 0.587 / 0.286 | 0.233% | 4.000 | +0.12% | 0.43% | -140,044 |
+| TREND (ZEC, TRUMP, Fartcoin) | 0.335 / 0.284 / 0.381 | 1.654% | 0.931 | +4.35% | 8.99% | -137,503 |
+| PACK (CLAUDIA, mihao, STONK) | 0.205 / 0.405 / 0.390 | 3.206% | 0.480 | +16.97% | 11.14% | **5,477,051 (winner)** |
+| FADE (ZEREBRO, ACT, TROLL) | 0.500 / 0.234 / 0.266 | 1.427% | 1.079 | -21.01% | 23.18% | -35,187,758 |
+
+VAULT had basis clamps on 24 asset-hours (whole weekend window). Replay squads are hand-picked; the rule-based screener is
+Phase 1 work.
+
+### Test coverage (38 tests, all pass)
+Real fixtures: normalization of both history formats, 12 assets on one 168-hour grid, ERC weights, Sunday basis clamp,
+CLAUDIA +110% clamp, replay determinism and winner. Synthetic: malformed/unsorted/duplicate rows, gaps, zero and 1e-30
+sigma, kappa and target clamps, flat/spike/crash/pump/sawtooth paths at kappa 4, exact MDD and score formulas, FADE and
+bonus, all outcome kinds, every rejection code (window, pivot limit, >50%, same faction, double claim, loser claim, early
+settle, double settle, overflow), dust, and 300 random rounds with exact fund conservation (deposits = payouts + dust + fee).
