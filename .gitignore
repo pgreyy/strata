@@ -23,3 +23,6 @@ spikes/05-cnft-progression/.localnet-wallet/
 
 # drafted/settled round outputs from live runs
 packages/data/.rounds/
+packages/oracle/.test-rounds/
+.rounds/
+.localnet-wallet/

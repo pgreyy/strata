@@ -1,0 +1,19 @@
+[toolchain]
+package_manager = "npm"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+strata_arena = "Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8KiecNr7FKmjf"
+
+[programs.devnet]
+strata_arena = "Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8KiecNr7FKmjf"
+
+[provider]
+cluster = "localnet"
+wallet = ".localnet-wallet/id.json"
+
+[scripts]
+test = "node --test --test-reporter=spec --test-concurrency=1 --test-force-exit packages/oracle/test/validator.test.ts"

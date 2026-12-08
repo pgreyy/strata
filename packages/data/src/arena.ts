@@ -23,6 +23,8 @@ export type PickConfig = {
   vaultMinVolumeUsd: number;
   /** private-company tokens have no exchange hours behind them; the basis guard cannot anchor them */
   vaultExcludePatterns: RegExp[];
+  /** squads that refuse tokens bridged in from another chain (home platform not Solana) */
+  excludeBridged: Archetype[];
 };
 
 export const DEFAULT_PICKS: PickConfig = {
@@ -35,6 +37,7 @@ export const DEFAULT_PICKS: PickConfig = {
   packFdv: [2e6, 50e6],
   vaultMinVolumeUsd: 250_000,
   vaultExcludePatterns: [/spacex/i, /anthropic/i, /openai/i, /pre-?ipo/i, /xai\b/i, /stripe/i],
+  excludeBridged: ["TREND", "PACK", "FADE"],
 };
 
 /** xStocks naming convention (TSLAx, SPYx, NVDAx): tokenized equities even when outside the top-50 RWA lists. */
@@ -91,10 +94,16 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
 
   const mq = { minReserveUsd: sc.minReserveUsd, minVolume24hUsd: sc.minVolume24hUsd, minAgeHours: Math.ceil(sc.minAgeSec / 3600), minTx24h: sc.minTx24h };
   const gainers = notRwa(screenPools([...(await api.megafilter(cg, { ...mq, sort: "h24_price_change_percentage_desc", page: 1 })), ...(await api.megafilter(cg, { ...mq, sort: "h24_price_change_percentage_desc", page: 2 }))], sc, o.nowSec));
-  const byVolume: PoolRecord[] = [];
-  for (const page of [1, 2, 3]) byVolume.push(...(await api.megafilter(cg, { ...mq, sort: "h24_volume_usd_desc", page })));
-  const universe = notRwa(screenPools(byVolume, sc, o.nowSec));
-  rejected.push(...gainers.rejected, ...universe.rejected);
+  // TREND and PACK each read their own FDV band server-side (a shared top-volume list holds too few small caps).
+  const trendList = notRwa(screenPools([
+    ...(await api.megafilter(cg, { ...mq, sort: "h24_volume_usd_desc", fdvUsd: pc.trendFdv, page: 1 })),
+    ...(await api.megafilter(cg, { ...mq, sort: "h24_volume_usd_desc", fdvUsd: pc.trendFdv, page: 2 })),
+  ], sc, o.nowSec));
+  const packList = notRwa(screenPools([
+    ...(await api.megafilter(cg, { ...mq, sort: "h24_tx_count_desc", fdvUsd: pc.packFdv, page: 1 })),
+    ...(await api.megafilter(cg, { ...mq, sort: "h24_tx_count_desc", fdvUsd: pc.packFdv, page: 2 })),
+  ], sc, o.nowSec));
+  rejected.push(...gainers.rejected, ...trendList.rejected, ...packList.rejected);
 
   /** Accept a pool if its base token is unused, its token passes safety and its history fills the lookback grid. */
   async function accept(p: PoolRecord, archetype: Archetype, why: string, pre?: Grid): Promise<{ ref: AssetRef; lookback: Grid } | null> {
@@ -103,6 +112,10 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
     if (!t) { t = await api.tokenInfo(cg, p.baseToken.address); safety.set(p.baseToken.address, t); }
     const bad = tokenScreen(t, sc);
     if (bad) { rejected.push({ address: p.address, name: p.name, reason: bad }); return null; }
+    if (pc.excludeBridged.includes(archetype) && t.coingeckoCoinId) {
+      const home = await api.coinHomePlatform(cg, t.coingeckoCoinId);
+      if (home !== "solana") { rejected.push({ address: p.address, name: p.name, reason: `bridged token (home chain ${home ?? "own L1"})` }); return null; }
+    }
     let g = pre;
     if (!g) {
       try { g = (await poolLookback(cg, p.address, startTs, o.nowSec, c)).g; }
@@ -129,7 +142,7 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
 
   // TREND: mid caps with the strongest multi-checkpoint momentum in their own history.
   const inBand = (p: PoolRecord, [lo, hi]: [number, number]) => p.fdvUsd !== null && p.fdvUsd >= lo && p.fdvUsd <= hi;
-  const trendPool = universe.passed.filter((p) => inBand(p, pc.trendFdv) && !usedBase.has(p.baseToken.address)).slice(0, pc.trendCandidates);
+  const trendPool = trendList.passed.filter((p) => inBand(p, pc.trendFdv) && !usedBase.has(p.baseToken.address)).slice(0, pc.trendCandidates);
   const trendScored: { p: PoolRecord; why: string; g: Grid; m: number }[] = [];
   for (const p of trendPool) {
     try {
@@ -143,7 +156,7 @@ export async function draftRound(cg: CoinGeckoClient, o: { roundId: string; cade
 
   // PACK: small caps with the most unique wallets trading in 24h.
   const traders = (p: PoolRecord) => (p.tx24h ? p.tx24h.buyers + p.tx24h.sellers : 0);
-  const packOrder = universe.passed.filter((p) => inBand(p, pc.packFdv)).sort((a, b) => traders(b) - traders(a));
+  const packOrder = packList.passed.filter((p) => inBand(p, pc.packFdv)).sort((a, b) => traders(b) - traders(a));
   const pack = await fill("PACK", packOrder.map((p) => ({ p, why: `${traders(p)} unique traders in 24h` })));
 
   // VAULT: top-volume tokenized stock, ETF and gold with a Solana mint, one per category.

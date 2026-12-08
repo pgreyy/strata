@@ -51,6 +51,8 @@ test("demo cadence: sigma bounds scale by sqrt(5/60), other constants unchanged"
   for (const k of ["sigmaMin", "sigmaLow", "sigmaHigh", "vaultBonus", "vaultBonusMaxMdd"] as const) assert.ok(d[k].sub(C[k].mul(f)).abs().lt("1e-12"), k);
   assert.ok(d.kappaMin.eq(C.kappaMin) && d.kappaMax.eq(C.kappaMax) && d.lambdaDd.eq(C.lambdaDd));
   assert.equal(d.roundCheckpoints, 24);
+  assert.equal(d.maxFilledLookback, 17, "demo tolerates 10% missing 5-minute bars");
+  assert.equal(C.maxFilledLookback, 6);
   assert.equal(d.rMaxBps, C.rMaxBps);
   assert.throws(() => engineConfig(7), /unsupported cadence/);
   assert.throws(() => engineConfig(7 * 60), /unsupported cadence/, "must divide a day");

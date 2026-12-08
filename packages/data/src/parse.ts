@@ -72,6 +72,8 @@ export type TokenSafety = {
   honeypot: string;
   mintAuthority: string | null;
   freezeAuthority: string | null;
+  /** CoinGecko coin id when the token is listed there (null for most launchpad tokens) */
+  coingeckoCoinId: string | null;
 };
 
 export function parseTokenInfo(json: any): TokenSafety {
@@ -84,6 +86,7 @@ export function parseTokenInfo(json: any): TokenSafety {
     honeypot: String(a.is_honeypot ?? "unknown"),
     mintAuthority: a.mint_authority == null ? null : String(a.mint_authority),
     freezeAuthority: a.freeze_authority == null ? null : String(a.freeze_authority),
+    coingeckoCoinId: a.coingecko_coin_id ? String(a.coingecko_coin_id) : null,
   };
 }
 

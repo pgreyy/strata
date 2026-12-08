@@ -18,17 +18,18 @@ export function ohlcvPath(address: string, cadenceSec: number, limit: number, be
 }
 
 export type MegafilterQuery = {
-  sort: "h24_price_change_percentage_desc" | "h24_volume_usd_desc";
+  sort: "h24_price_change_percentage_desc" | "h24_volume_usd_desc" | "h24_tx_count_desc";
   minReserveUsd: number;
   minVolume24hUsd: number;
   minAgeHours: number;
   minTx24h: number;
+  fdvUsd?: [number, number];
   page?: number;
 };
 
 export function megafilterPath(q: MegafilterQuery): string {
   return `onchain:/pools/megafilter?networks=solana&sort=${q.sort}&reserve_in_usd_min=${q.minReserveUsd}&h24_volume_usd_min=${q.minVolume24hUsd}` +
-    `&pool_created_hour_min=${q.minAgeHours}&tx_count_min=${q.minTx24h}&tx_count_duration=24h&include=base_token,quote_token,dex&page=${q.page ?? 1}`;
+    `&pool_created_hour_min=${q.minAgeHours}&tx_count_min=${q.minTx24h}&tx_count_duration=24h${q.fdvUsd ? `&fdv_usd_min=${q.fdvUsd[0]}&fdv_usd_max=${q.fdvUsd[1]}` : ""}&include=base_token,quote_token,dex&page=${q.page ?? 1}`;
 }
 
 export const api = {
@@ -43,6 +44,9 @@ export const api = {
   rwaMarkets: async (cg: CoinGeckoClient, cat: RwaCategory): Promise<RwaMarket[]> =>
     parseRwaMarkets(await cg.get(`/coins/markets?vs_currency=usd&category=${cat}&order=volume_desc&per_page=50&page=1`)),
   solanaMints: async (cg: CoinGeckoClient) => solanaMints(await cg.get(`/coins/list?include_platform=true`)),
+  /** A coin's home chain (`asset_platform_id`): "solana" for Solana-native tokens, another id or null if bridged in. */
+  coinHomePlatform: async (cg: CoinGeckoClient, coinId: string): Promise<string | null> =>
+    (await cg.get(`/coins/${coinId}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`)).asset_platform_id ?? null,
   /** <= 1 day span returns 5-minute points, longer spans hourly (verified live). */
   coinRange: (cg: CoinGeckoClient, coinId: string, fromSec: number, toSec: number) =>
     cg.get(`/coins/${coinId}/market_chart/range?vs_currency=usd&from=${fromSec}&to=${toSec}`, { cache: false }),

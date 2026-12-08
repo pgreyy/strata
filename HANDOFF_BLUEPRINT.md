@@ -4,7 +4,9 @@ Read this first. It is the single entry point for any new session or engineer. F
 lists, measured numbers) lives in `SPIKE_NOTES.md`; the original product spec is `STRATA_SPEC.md`. Where this file and
 the spec disagree, **this file wins**: every difference below was approved by the owner.
 
-Status: **Phase 1 built and tested (awaiting owner review, not committed).** Next: Phase 2 (program and oracle service).
+Status: **Phase 1 committed (`6d5a6f8`). Phase 2 built and tested on LiteSVM and a local validator (awaiting owner
+review, not committed, not deployed). Phase 3 not started.** Next: owner review of Phase 2, commit on the owner's go,
+then Phase 3 (Blinks and web).
 
 | Spike | Result | Commit | Run |
 | :--- | :--- | :--- | :--- |
@@ -13,7 +15,8 @@ Status: **Phase 1 built and tested (awaiting owner review, not committed).** Nex
 | 03 Anchor escrow on localnet | 10/10 + 1 Rust | `54f3ac9` | `npm run spike:03` |
 | 04 Solana Actions / Blinks | 9/9 | `dad399a` | `npm run spike:04` |
 | 05 Progression badges | 9/9 + 2 Rust | `e44b4de` | `npm run spike:05` |
-| Phase 1 engine + data | 50/50 + 24/24 | (pending) | `npm test` |
+| Phase 1 engine + data | 51/51 + 24/24 | `6d5a6f8` + follow-ups | `npm test` |
+| Phase 2 program + oracle | 7 program + 4 flow (LiteSVM), 3 validator, 3 Rust | (pending) | `npm test`, `npm run anchor:test`, `npm run test:rust` |
 
 ---
 
@@ -113,7 +116,7 @@ Program `strata_arena`. Spike 03 localnet ID `FnbVfawMSVvP9zLx6LMk5ZzhmB17iKBNtB
 | Account | Seeds | Bytes |
 | :--- | :--- | :--- |
 | `ArenaConfig` | `["config"]` | 143 |
-| `Round` | `["round", round_id u64 LE]` | 309 |
+| `Round` | `["round", round_id u64 LE]` | 309 (345 since Phase 2) |
 | Round vault (token account, authority = Round PDA) | `["vault", round_id u64 LE]` | 165 |
 | `UserPosition` | `["position", round_id u64 LE, user]` | 155 |
 | `UserProgression` | `["progression", user]` | 57 |
@@ -127,7 +130,8 @@ Program `strata_arena`. Spike 03 localnet ID `FnbVfawMSVvP9zLx6LMk5ZzhmB17iKBNtB
 - Progression: `claim_payout` credits each winning faction where the claimer staked at least 1 USDC; tiers I/II/III at
   1/3/7 wins; `BadgeEarned` event on tier change. **Faction index = doctrine**: 0 VAULT / Vault Tactician, 1 TREND / Trend
   Rider, 2 PACK / Pack Scout, 3 FADE / Contrarian Edge. Rounds must always use that order.
-- Not built: claim-window expiry and dust sweep, closing accounts for rent, admin rotation, pause, hedge-proof badges.
+- Not built: claim-window expiry and dust sweep, closing accounts for rent, admin rotation, pause. (Hedge-proof badges:
+  built in Phase 2.)
 - **Keypair rule:** the program ID comes from `target/deploy/strata_arena-keypair.json`. Wiping `target/` changes the ID.
   Before any devnet deploy, back that keypair up outside the repo (owner-controlled location) and never commit it.
   Record the upgrade authority.
@@ -195,7 +199,7 @@ Production layout (packages exist since Phase 1; programs and apps come in Phase
 packages/engine/      scoring, risk, guards, parimutuel mirror (from spike 02)
 packages/data/        CoinGecko client, cache, screener (from spike 01 findings)
 programs/strata_arena (from spike 05)
-apps/oracle/          round creation + settlement worker
+packages/oracle/      round creation + settlement worker and operator CLI (Phase 2)
 apps/web/             SSR web app + Actions routes (from spike 04)
 spikes/               frozen reference, never imported by production code
 ```
@@ -218,7 +222,7 @@ Phase 1 record:
 - `packages/engine`: `series` (normalize pool OHLCV and coin market_chart to cadence-aligned checkpoints, gap grid),
   `guards` (market hours, basis band, per-checkpoint clamp, gap freeze, start/settle liquidity check), `risk` (ERC weights,
   kappa), `score`, `config` (+ `configFromRecord`), `canonical` (JSON + SHA-256), `round` (`buildSnapshot`, `scoreRound`,
-  `verifySettlement`), `parimutuel` (unchanged from Spike 02). 50 tests including golden hashes and offline verification.
+  `verifySettlement`), `parimutuel` (unchanged from Spike 02). 51 tests including golden hashes and offline verification.
 - `packages/data`: `client` (key in header only, redacted errors, 400/min throttle, retry on 429/5xx/network with
   Retry-After, 15 s timeout, 30 s cache, injectable fetch), `parse`, `screen`, `endpoints`, `arena` (`draftRound`,
   `settleFromApi`). 24 tests: client behavior, parsers on live fixtures, adversarial screens, and replay of two real
@@ -238,18 +242,39 @@ Phase 1 record:
   refused (Enterprise only); `pools/multi` omits the network relationship (the id prefix still proves Solana);
   `/networks/solana/pools` cannot sort by price change (400) but megafilter can; megafilter `checks=` returned nothing,
   so token checks run client-side; raw 24h gainers are dominated by pools under a day old with implausible reserves.
-- A live draft costs about 35 to 40 calls (about 20 s); a settlement about 11 to 13 calls.
+- A live draft costs about 46 to 47 calls (about 27 s) since the Phase 2 follow-ups; a settlement about 11 to 13 calls.
 
-### Phase 2: Anchor program and oracle/settlement service
-1. Move the Spike 05 program to `programs/strata_arena` with a new program keypair; back the keypair up outside the repo
-   before any deploy.
-2. Decide and implement the hedge rule for badges; optional: claim-window expiry and sweep.
-3. Port the Spike 03 + 05 tests; add LiteSVM (or bankrun) tests with clock warping for real 24-hour windows.
-4. `apps/oracle`: `draftRound` -> store and publish the snapshot -> `create_round`; after the end, `settleFromApi` ->
-   publish the payload -> `settle_round` with the hash. Idempotent and safe to rerun. Store `snapshotHash` on-chain at
-   creation too (decide in Phase 2), so the squads cannot be swapped after staking opens.
-5. Devnet (owner's go): deploy, initialize config with a self-minted test USDC mint, run one short round end to end.
-6. Stop and report.
+### Phase 2: Anchor program and oracle/settlement service (built; devnet deploy waits for the owner's go)
+Phase 1 follow-ups (approved): demo rounds allow 17 of 168 gap-filled lookback checkpoints (hourly stays 6); tokens
+bridged in from another chain (CoinGecko `asset_platform_id` not `solana`, e.g. STRK) are refused in TREND, PACK and
+FADE; TREND and PACK read their own FDV band from megafilter (PACK sorted by 24h trade count), so all squads fill 3/3 in
+both recorded live rounds; stable-like names (`usd`, `eur...`) are excluded.
+
+Program `programs/strata_arena` (from Spike 05), program id `Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8KiecNr7FKmjf`. Its keypair is
+`target/deploy/strata_arena-keypair.json` (git-ignored). **Back it up outside the repo before any devnet deploy**: losing it
+means the program can never be upgraded at that address.
+- `create_round(round_id, start, boost_end, pivot_end, end, faction_count, cadence_sec, snapshot_hash)`: admin or oracle
+  only; the window must be exactly 24 checkpoints on cadence boundaries (cadence >= 60 s); `snapshot_hash` (non-zero) is
+  stored with `cadence_sec`. Round account is 345 bytes including the 8-byte discriminator (was 309).
+- `settle_round` also requires a non-zero `settlement_hash`; the program still recomputes the winner mask.
+- **Anti-hedging badge rule:** at `claim_payout` a badge win is credited only to the position's primary squad: the one
+  holding a strict majority (> 50%) of the position's stake, at least 1 USDC, and among the winners. Payouts are
+  unchanged. A winning claim without a badge emits `BadgeSkipped`. 1 USDC on every squad, an even split, a plurality
+  (40/30/30), or a winning minority stake earn no badge.
+- Round phases: boost decays over checkpoints 0 to 6, pivots until 18, end at 24 (6 h / 18 h / 24 h hourly; 30 / 90 /
+  120 min demo). On-chain round id = `start_ts * 100000 + cadence_sec`.
+
+Oracle `packages/oracle`: `RpcChain` (validator, devnet) and a test-only LiteSVM chain behind one `Chain` interface;
+`ArenaClient` (every account explicit); `RoundStore` (published `snapshot.json`, `settled.json`, `chain.json` per round,
+atomic writes, default `.rounds/<cluster>/`); `service` (`draftAndCreate`, `settle`, `verifyRound`, `tick`), all
+idempotent: reruns reuse the stored snapshot and payload and skip confirmed transactions. Operator CLI
+`npm run oracle -- <init|faucet|draft|settle|verify|status|run>` (refuses mainnet). Flow:
+`oracle draft --cadence 300|3600` (draft + create with fingerprint) -> players stake -> `oracle settle --round <id>`
+(score from history + settle on-chain) -> `oracle verify --round <id>` (9 checks: both fingerprints, recomputed
+scores, on-chain scores and mask). `oracle run` loops `tick`.
+
+Remaining for Phase 2 (owner's go needed): back up the program keypair; fund a devnet deployer (about 2.5 SOL for a
+333 KB program); `anchor deploy --provider.cluster devnet`; `oracle init --create-test-usdc`; run one demo round end to end.
 
 ### Phase 3: Solana Actions / Blinks and editorial web frontend
 1. Move the Actions server into `apps/web` routes; add pivot and claim actions, PNG cards per round, GET caching.
@@ -278,7 +303,7 @@ Phase 1 record:
    from OHLCV at settlement. Then no hourly worker is needed.
 4. **(Decided, built in Phase 1) FADE source.** The global gainers list is cross-chain. Prefer the Solana pools with the largest 24h gains that pass
    the liquidity floor.
-5. **Badge hedging.** One USDC on every squad guarantees a badge win. Decide a rule in Phase 2.
+5. **(Decided, built in Phase 2) Badge hedging.** Primary-squad strict-majority rule, see Phase 2.
 6. **X unfurling** of Blinks depends on Dialect's registry and review; plan the demo around dial.to and the web page.
 7. **Devnet SOL** for a ~300 KB program deploy is roughly 2+ SOL; faucets are rate-limited, so fund early.
 8. **Real-money parimutuel staking is regulated wagering** in many places. Keep the hackathon build on devnet with test

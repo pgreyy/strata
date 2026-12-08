@@ -12,7 +12,7 @@ const pool = (o: Partial<PoolRecord> = {}): PoolRecord => ({
   reserveUsd: 500_000, fdvUsd: 20e6, marketCapUsd: 20e6, volume24hUsd: 800_000, change: { h1: 1, h6: 3, h24: 12 },
   tx24h: { buys: 3000, sells: 2800, buyers: 900, sellers: 800 }, createdAtSec: NOW - 60 * 86_400, ...o,
 });
-const token = (o: Partial<TokenSafety> = {}): TokenSafety => ({ address: "Meme1111", gtScore: 80, top10Pct: 70, honeypot: "unknown", mintAuthority: "no", freezeAuthority: "no", ...o });
+const token = (o: Partial<TokenSafety> = {}): TokenSafety => ({ address: "Meme1111", gtScore: 80, top10Pct: 70, honeypot: "unknown", mintAuthority: "no", freezeAuthority: "no", coingeckoCoinId: null, ...o });
 
 test("real megafilter page parses: Solana ids, string numbers to numbers, symbols from included", () => {
   const pools = parsePools(loadJson("fixtures/live/megafilter_fade.json"));
@@ -55,6 +55,7 @@ test("adversarial pools are rejected with a stated reason", () => {
     [{ quoteToken: { address: "Other", network: "solana", symbol: "BONK" } }, /quote token/],
     [{ baseToken: { address: USDC_MINT, network: "solana", symbol: "USDC" } }, /major or stable/],
     [{ baseToken: { address: "J1to", network: "solana", symbol: "JitoSOL" } }, /major or stable/],
+    [{ baseToken: { address: "JupU", network: "solana", symbol: "JupUSD" } }, /major or stable/],
     [{ reserveUsd: 149_999 }, /reserve below/],
     [{ reserveUsd: null }, /reserve below/],
     [{ volume24hUsd: 5_000 }, /volume below/],

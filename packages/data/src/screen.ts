@@ -13,6 +13,9 @@ export const EXCLUDED_BASE_SYMBOLS = new Set([
   "BTC", "WBTC", "CBBTC", "TBTC", "ZBTC", "ETH", "WETH", "CBETH",
 ]);
 
+/** Stablecoin-like names not in the list above (JupUSD, USDai, EURt...). */
+export const STABLE_LIKE = /usd|^eur/i;
+
 export type ScreenConfig = {
   minReserveUsd: number;
   minVolume24hUsd: number;
@@ -47,7 +50,7 @@ export function poolScreen(p: PoolRecord, c: ScreenConfig, nowSec: number): stri
   if (p.idNetwork !== "solana" || (p.network !== null && p.network !== "solana")) return "not a Solana pool";
   if (p.baseToken.network !== "solana" || p.quoteToken.network !== "solana") return "token not on Solana";
   if (!QUOTE_MINTS.has(p.quoteToken.address)) return "quote token not SOL/USDC/USDT";
-  if (QUOTE_MINTS.has(p.baseToken.address) || EXCLUDED_BASE_SYMBOLS.has((p.baseToken.symbol ?? "").toUpperCase())) return "base token is a major or stable";
+  if (QUOTE_MINTS.has(p.baseToken.address) || EXCLUDED_BASE_SYMBOLS.has((p.baseToken.symbol ?? "").toUpperCase()) || STABLE_LIKE.test(p.baseToken.symbol ?? "")) return "base token is a major or stable";
   if (p.reserveUsd === null || p.reserveUsd < c.minReserveUsd) return `reserve below $${c.minReserveUsd}`;
   if (p.volume24hUsd === null || p.volume24hUsd < c.minVolume24hUsd) return `24h volume below $${c.minVolume24hUsd}`;
   if (p.createdAtSec === null || nowSec - p.createdAtSec < c.minAgeSec) return "pool too young for the lookback";

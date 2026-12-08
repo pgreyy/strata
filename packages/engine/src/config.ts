@@ -33,7 +33,8 @@ export function engineConfig(cadenceSec: number = HOURLY): EngineConfig {
     cadenceSec,
     roundCheckpoints: 24,
     lookbackCheckpoints: 168,
-    maxFilledLookback: 6,
+    // hourly: 6 of 168; demo: 10% (17 of 168), since small Solana pools often have no trade in a 5-minute bar
+    maxFilledLookback: cadenceSec >= HOURLY ? 6 : 17,
     sigmaMin: s(HOURLY_SIGMA.sigmaMin),
     sigmaLow: s(HOURLY_SIGMA.sigmaLow),
     sigmaHigh: s(HOURLY_SIGMA.sigmaHigh),

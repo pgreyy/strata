@@ -6,8 +6,8 @@ import { draftRound, settleFromApi, XSTOCK_SYMBOL } from "../src/arena.ts";
 import { loadJson, replayClient, FAKE_KEY, type Recording } from "./helpers.ts";
 
 const CASES = [
-  { cadence: 3600, draft: "draft-3600-backdated", settle: "settled-3600-backdated", snapshotHash: "4a73db0e6c6191924a48c6d4112ea408748a03e76cac1f277d62d0e4cc4654d1", settlementHash: "a53d3f5e231607b0cda09ffd3990c2a9f81f20b34b180d680ce681bb5c52547e" },
-  { cadence: 300, draft: "draft-300-backdated", settle: "settled-300-backdated", snapshotHash: "2a8ab8146949fa72eb0b2920914a02fb1b3602b4232c2fde0fedf5e395e829d4", settlementHash: "8e72958a8808a52b512cdd597874cc22600f75865101848e2a542507b7f7813c" },
+  { cadence: 3600, draft: "draft-3600-backdated", settle: "settled-3600-backdated", snapshotHash: "a8c37f23a4dd07a9031f32e7f81628d989f57b323f96640edcc0b39f3a6542cb", settlementHash: "345d16fde480888659ebc4a193af0831ff265421177a7c60fec9288ae6c9c520" },
+  { cadence: 300, draft: "draft-300-backdated", settle: "settled-300-backdated", snapshotHash: "49544cec95daea0c546f3918f860c4f7205c539e44a88ccd48761b331b2a4705", settlementHash: "9818b4424633b99c8183c08a05716a34ac6a61c12f1428760d34ac335dfd8886" },
 ];
 const rec = (name: string): Recording => loadJson(`fixtures/recorded/${name}.json`);
 
@@ -23,7 +23,7 @@ for (const cs of CASES) {
     const { d, fetch } = await draft(cs);
     assert.equal(d.snapshotHash, cs.snapshotHash);
     assert.ok(fetch.headers.every((h) => h["x-cg-pro-api-key"] === FAKE_KEY));
-    assert.ok(d.calls <= 45, `${d.calls} calls`);
+    assert.ok(d.calls <= 55, `${d.calls} calls`);
   });
 
   test(`${cs.cadence}s replay: squads obey the Solana, quote, RWA and dedupe rules`, async () => {
@@ -33,7 +33,8 @@ for (const cs of CASES) {
     assert.equal(s.endTs - s.startTs, 24 * cs.cadence);
     const bases = new Set<string>();
     for (const q of s.squads) {
-      assert.ok(q.assets.length >= 1 && q.assets.length <= 3, q.archetype);
+      assert.equal(q.assets.length, 3, `${q.archetype} filled`);
+      assert.ok(q.assets.every((a) => a.lookbackFilled <= (cs.cadence === 300 ? 17 : 6)));
       assert.equal(q.assets.reduce((a, x) => a + BigInt(x.weight), 0n), WEIGHT_SCALE);
       for (const a of q.assets) {
         assert.ok(a.baseTokenAddress && !bases.has(a.baseTokenAddress), `${a.symbol} base token used once`);
@@ -60,6 +61,18 @@ for (const cs of CASES) {
     assert.equal(verifySettlement(JSON.parse(canonicalJson(d.snapshot)), JSON.parse(JSON.stringify(r.payload)), r.hash).ok, true);
   });
 }
+
+test("bridged tokens are refused in every crypto squad (STRK, home chain Ethereum, in the recorded hourly draft)", async () => {
+  const { d } = await draft(CASES[0]);
+  const bridged = d.rejected.filter((x) => /^bridged token/.test(x.reason));
+  assert.ok(bridged.some((x) => /STRK/.test(x.name)), JSON.stringify(bridged));
+  const coinCalls = Object.entries(loadJson("fixtures/recorded/draft-3600-backdated.json").responses as Record<string, string>).filter(([u]) => /\/coins\/[^/?]+\?localization/.test(u));
+  const chosen = new Set(d.snapshot.squads.slice(1).flatMap((q) => q.assets.map((a) => a.baseTokenAddress)));
+  for (const [, body] of coinCalls) {
+    const c = JSON.parse(body);
+    if (c.platforms?.solana && chosen.has(c.platforms.solana)) assert.equal(c.asset_platform_id, "solana", `${c.id} picked but not Solana-native`);
+  }
+});
 
 test("liquidity rug at settlement: a pool whose reserve fell 60% is frozen and the hash changes", async () => {
   const cs = CASES[0];
