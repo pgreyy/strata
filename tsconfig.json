@@ -15,6 +15,9 @@
   "include": [
     "spikes/01-coingecko-data/**/*.ts",
     "spikes/02-scoring-engine/**/*.ts",
-    "src/**/*.ts"
+    "src/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "packages/*/test/**/*.ts",
+    "packages/*/scripts/**/*.ts"
   ]
 }

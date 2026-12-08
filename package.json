@@ -15,7 +15,13 @@
     "spike:03": "cd spikes/03-anchor-parimutuel && ANCHOR_TEST_VALIDATOR=legacy anchor test",
     "spike:04": "cd spikes/04-blinks-actions && node --test --test-reporter=spec --test-concurrency=1 --test-timeout=120000 --test-force-exit test/*.test.ts",
     "spike:04:dev": "cd spikes/04-blinks-actions && node dev.ts",
-    "spike:05": "cd spikes/05-cnft-progression && ANCHOR_TEST_VALIDATOR=legacy anchor test"
+    "spike:05": "cd spikes/05-cnft-progression && ANCHOR_TEST_VALIDATOR=legacy anchor test",
+    "test": "node --test --test-reporter=spec packages/engine/test/*.test.ts packages/data/test/*.test.ts",
+    "test:engine": "node --test --test-reporter=spec packages/engine/test/*.test.ts",
+    "test:data": "node --test --test-reporter=spec packages/data/test/*.test.ts",
+    "round:draft": "node packages/data/scripts/draft.ts",
+    "round:settle": "node packages/data/scripts/settle.ts",
+    "round:verify": "node packages/engine/scripts/verify.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -23,5 +29,8 @@
   },
   "dependencies": {
     "decimal.js": "^10.6.0"
-  }
+  },
+  "workspaces": [
+    "packages/*"
+  ]
 }

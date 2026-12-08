@@ -4,7 +4,7 @@ Read this first. It is the single entry point for any new session or engineer. F
 lists, measured numbers) lives in `SPIKE_NOTES.md`; the original product spec is `STRATA_SPEC.md`. Where this file and
 the spec disagree, **this file wins**: every difference below was approved by the owner.
 
-Status: **Phase 0 complete. All 5 spikes green and committed.** Next: Phase 1 (core math and data layer).
+Status: **Phase 1 built and tested (awaiting owner review, not committed).** Next: Phase 2 (program and oracle service).
 
 | Spike | Result | Commit | Run |
 | :--- | :--- | :--- | :--- |
@@ -13,6 +13,7 @@ Status: **Phase 0 complete. All 5 spikes green and committed.** Next: Phase 1 (c
 | 03 Anchor escrow on localnet | 10/10 + 1 Rust | `54f3ac9` | `npm run spike:03` |
 | 04 Solana Actions / Blinks | 9/9 | `dad399a` | `npm run spike:04` |
 | 05 Progression badges | 9/9 + 2 Rust | `e44b4de` | `npm run spike:05` |
+| Phase 1 engine + data | 50/50 + 24/24 | (pending) | `npm test` |
 
 ---
 
@@ -189,7 +190,7 @@ Phase labels: `Early Lock (1.25x-1.00x Boost)`, `Mid-Round Pivot (1.00x Shares)`
 
 ## 4. Next up: Phases 1 to 4 (ordered checklist)
 
-Production layout (proposed; confirm at the start of Phase 1):
+Production layout (packages exist since Phase 1; programs and apps come in Phases 2 and 3):
 ```
 packages/engine/      scoring, risk, guards, parimutuel mirror (from spike 02)
 packages/data/        CoinGecko client, cache, screener (from spike 01 findings)
@@ -199,28 +200,54 @@ apps/web/             SSR web app + Actions routes (from spike 04)
 spikes/               frozen reference, never imported by production code
 ```
 
-### Phase 1: Core math and data layer
-1. Create `packages/engine` from `spikes/02-scoring-engine/src` (no spike imports). Keep decimal.js settings, the
-   approved score form, constants table and every Spike 02 test; add tests for any new code.
-2. Add a `settlement payload` type: per-asset hourly prices, guard flags, weights, sigmas, kappas, scores, plus a
-   canonical serialization and its SHA-256 (this becomes `settlement_hash`).
-3. Create `packages/data`: typed CoinGecko client (Analyst base, key from env, client-side throttle, 429 backoff, timeouts,
-   response cache with TTL around 60 s), parsers for both history formats, 200-bar requests.
-4. Screener per squad with explicit, logged rules: VAULT (one issuer per stock, $250k volume floor, market-kind tag);
-   TREND and PACK (Solana pools, $150k reserve floor, 168+ clean bars, wash gate on turnover + unique traders + age +
-   `gt_score` + top-10 holders); FADE (see risks: prefer Solana pools with the largest 24h gains over the global gainers list).
-   Skip thin or failing candidates instead of crashing.
-5. Snapshot tests on saved fixtures; one live smoke run against the Analyst key (logs, no secrets).
-6. Stop and report.
+### Phase 1: Core math and data layer (built; see the Phase 1 record below)
+Decisions folded in (owner-approved weigh-in points 1 to 4):
+1. **Demo cadence.** One code path, any cadence: hourly rounds (24 x 1 h) and demo rounds (24 x 5 min = 2 h).
+   `engineConfig(cadence)` scales the hourly sigma bounds, the VAULT bonus and its MDD threshold by sqrt(cadence / 1 h).
+2. **No hourly worker.** Read the API at draft and once at settlement. Prices are rebuilt from OHLCV / market_chart history;
+   pool reserves are compared draft vs settlement (`pools/multi`), a drop over 35% (or a missing reserve) freezes that
+   pool for the whole round.
+3. **Oracle transparency.** The draft snapshot (picks, weights, sigmas, kappas, basis references, draft reserves, full
+   config) and the settlement payload (every checkpoint price, gap flags, settlement reserves, guard counts, scores)
+   are canonical JSON with SHA-256 hashes. The settlement hash goes on-chain. `npm run round:verify <file>` recomputes
+   everything offline with no API key.
+4. **(Decided, built in Phase 1) FADE source.** Solana pools with the largest 24h gains from `onchain/pools/megafilter`, with server-side floors
+   (reserve, volume, pool age, trade count). FADE picks first; other squads skip base tokens it took.
+
+Phase 1 record:
+- `packages/engine`: `series` (normalize pool OHLCV and coin market_chart to cadence-aligned checkpoints, gap grid),
+  `guards` (market hours, basis band, per-checkpoint clamp, gap freeze, start/settle liquidity check), `risk` (ERC weights,
+  kappa), `score`, `config` (+ `configFromRecord`), `canonical` (JSON + SHA-256), `round` (`buildSnapshot`, `scoreRound`,
+  `verifySettlement`), `parimutuel` (unchanged from Spike 02). 50 tests including golden hashes and offline verification.
+- `packages/data`: `client` (key in header only, redacted errors, 400/min throttle, retry on 429/5xx/network with
+  Retry-After, 15 s timeout, 30 s cache, injectable fetch), `parse`, `screen`, `endpoints`, `arena` (`draftRound`,
+  `settleFromApi`). 24 tests: client behavior, parsers on live fixtures, adversarial screens, and replay of two real
+  recorded rounds (hourly and demo) that reproduce the live snapshot and settlement hashes exactly.
+- Scripts: `npm run round:draft -- --cadence 300|3600 [--backdate sec] [--record dir]`, `npm run round:settle -- --snapshot f`,
+  `npm run round:verify -- f [hash]`. Outputs go to `packages/data/.rounds/` (git-ignored).
+- Screening rules (all logged with a reason): Solana pool id and token ids; quote token SOL, USDC or USDT; base not a
+  major, stable or LST; reserve >= $150k; 24h volume >= $100k; >= 500 trades/24h; pool age >= lookback + round + 1 day
+  (9 days hourly, 2 days demo); turnover <= 40x; unique traders / trades >= 0.02; token: not honeypot, mint and freeze
+  authority renounced, GT score >= 50, top-10 holders <= 90%; deepest pool per base token; <= 6 gap-filled lookback
+  checkpoints. Tokenized RWAs (Solana mints of RWA coins, xStocks names) are VAULT only.
+- Squads: FADE = 24h gain >= 5%, biggest first. TREND = FDV $50M to $5B, best momentum over 72 checkpoints. PACK = FDV
+  $2M to $50M, most unique traders in 24h. VAULT = top-volume tokenized stock, ETF and gold that have a Solana mint
+  (`coins/list?include_platform=true`), >= $250k volume, private-company tokens excluded. Up to 3 per squad.
+- Live facts verified in Phase 1: 5-minute and hourly pool OHLCV both return 200 bars (newest unfinished);
+  `market_chart` and `/range` give exact 5-minute points for spans up to 1 day and hourly beyond; `interval=5m` is
+  refused (Enterprise only); `pools/multi` omits the network relationship (the id prefix still proves Solana);
+  `/networks/solana/pools` cannot sort by price change (400) but megafilter can; megafilter `checks=` returned nothing,
+  so token checks run client-side; raw 24h gainers are dominated by pools under a day old with implausible reserves.
+- A live draft costs about 35 to 40 calls (about 20 s); a settlement about 11 to 13 calls.
 
 ### Phase 2: Anchor program and oracle/settlement service
 1. Move the Spike 05 program to `programs/strata_arena` with a new program keypair; back the keypair up outside the repo
    before any deploy.
 2. Decide and implement the hedge rule for badges; optional: claim-window expiry and sweep.
 3. Port the Spike 03 + 05 tests; add LiteSVM (or bankrun) tests with clock warping for real 24-hour windows.
-4. `apps/oracle`: create the next round (screen squads, store the squad snapshot, `create_round`), then at round end
-   rebuild the 25 checkpoints from history, score, publish the settlement payload, `settle_round` with the hash.
-   Idempotent and safe to rerun.
+4. `apps/oracle`: `draftRound` -> store and publish the snapshot -> `create_round`; after the end, `settleFromApi` ->
+   publish the payload -> `settle_round` with the hash. Idempotent and safe to rerun. Store `snapshotHash` on-chain at
+   creation too (decide in Phase 2), so the squads cannot be swapped after staking opens.
 5. Devnet (owner's go): deploy, initialize config with a self-minted test USDC mint, run one short round end to end.
 6. Stop and report.
 
@@ -242,14 +269,14 @@ spikes/               frozen reference, never imported by production code
 ---
 
 ## 5. Open risks and decisions (from the Phase 0 engineering review)
-1. **Time to a settled round.** A 24-hour round plus setup must finish before submission. Add a **demo cadence**
+1. **(Decided, built in Phase 1) Time to a settled round.** A 24-hour round plus setup must finish before submission. Add a **demo cadence**
    (same 24 checkpoints at 5-minute spacing, a 2-hour round) using minute OHLCV; the program already accepts any windows.
-2. **Oracle trust.** Scores are posted by one key. Mitigate with a public settlement payload, its hash on-chain, and a
+2. **(Decided, built in Phase 1) Oracle trust.** Scores are posted by one key. Mitigate with a public settlement payload, its hash on-chain, and a
    script anyone can run to recompute the scores.
-3. **Liquidity history is not available after the fact.** CoinGecko has no historical reserves, so the reserve-drop
+3. **(Decided, built in Phase 1) Liquidity history is not available after the fact.** CoinGecko has no historical reserves, so the reserve-drop
    freeze needs live snapshots. Simplest v1: check reserves at round start and at settlement only, and rebuild prices
    from OHLCV at settlement. Then no hourly worker is needed.
-4. **FADE source.** The global gainers list is cross-chain. Prefer the Solana pools with the largest 24h gains that pass
+4. **(Decided, built in Phase 1) FADE source.** The global gainers list is cross-chain. Prefer the Solana pools with the largest 24h gains that pass
    the liquidity floor.
 5. **Badge hedging.** One USDC on every squad guarantees a badge win. Decide a rule in Phase 2.
 6. **X unfurling** of Blinks depends on Dialect's registry and review; plan the demo around dial.to and the web page.

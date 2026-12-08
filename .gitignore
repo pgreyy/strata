@@ -20,3 +20,6 @@ spikes/05-cnft-progression/target/
 spikes/05-cnft-progression/node_modules/
 spikes/05-cnft-progression/.anchor/
 spikes/05-cnft-progression/.localnet-wallet/
+
+# drafted/settled round outputs from live runs
+packages/data/.rounds/
