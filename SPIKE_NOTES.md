@@ -230,3 +230,69 @@ Timeline per test run: start T, boost ends T+15 s, stakes and pivots close T+30 
 7. After `.rpc()`, wait for `confirmTransaction(sig, "confirmed")` before `getTransaction`, or it can return null.
 8. The test validator's clock tracks wall time, so window tests sleep in real time (the whole suite takes about 56 s).
    For 24 h windows in later tests, use a clock-warping harness (LiteSVM or bankrun) instead.
+
+## Spike 04: Solana Actions and Blinks (status: PASS on localnet, 2026-12-08)
+
+Code: `spikes/04-blinks-actions/` (`src/server.ts` routes, `src/chain.ts` transaction builder, `src/squads.ts` copy layer,
+`src/validate.ts` schema checks, `src/localnet.ts` throwaway validator and seed, `idl/strata_arena.json` pinned from Spike 03).
+Run: `npm run spike:04` (**9 tests, all pass, 15 s**; starts its own `solana-test-validator` with the Spike 03 `.so`, so build
+Spike 03 first). Manual: `npm run spike:04:dev` (port 8787). Spec packages: `@solana/actions` 1.6.6, `@solana/actions-spec` 2.4.2.
+
+### Routes
+| Method and path | Returns |
+| :--- | :--- |
+| `GET /actions.json` | `{ rules: [ {"/round/*" -> "/api/actions/round/*"}, {"/api/actions/**" -> "/api/actions/**"} ] }` |
+| `OPTIONS *` | 204 with CORS headers |
+| `GET /api/actions/round/{id}` | `ActionGetResponse`: phase label and line, prize pool, each squad's pool and estimated payout multiple; buttons `Stake 10 USDC on Vault/Trend/Pack/Fade` plus a form `Back your squad` (select `faction` + number `amount`). Outside phases 1-2: `disabled: true`, label `Wait for next round`. |
+| `POST /api/actions/round/{id}?faction=&amount=` | `TransactionResponse`: unsigned base64 v0 `VersionedTransaction` (fee payer = account; compute unit limit + price; `place_stake`), message `Back <Squad> with <n> USDC at about <boost>x shares.`, `links.next = {type: "post", href: ".../next?faction="}` |
+| `POST /api/actions/round/{id}/next` | `NextAction` (type `action`): `You backed <Squad>` with the confirmed position; buttons `Stake 10 USDC more` and `Share this round` |
+| `POST /api/actions/round/{id}/share` | `ExternalLinkResponse` to an X post intent with the round link |
+| `GET /round/{id}`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/icon.svg` | Server-rendered fallback page with Open Graph and Twitter tags; crawler files |
+
+Every response carries `Access-Control-Allow-Origin: *`, `Allow-Methods: GET,POST,PUT,OPTIONS`, `Allow-Headers: Content-Type,
+Authorization, Content-Encoding, Accept-Encoding, X-Accept-Action-Version, X-Accept-Blockchain-Ids`, `Expose-Headers`, and
+`X-Action-Version: 2.4`. Errors are `{ "message": "..." }` with status 400 (bad input), 404 (no round) or 500.
+
+### What the tests prove
+- CORS on preflight and on every route, including errors. `actions.json`, GET, POST and NextAction payloads pass the schema
+  checks in `src/validate.ts` (field types, absolute icon URL, link types, parameter names matching `{placeholders}`,
+  select options) and the copy rules (labels of 5 words or fewer, starting with a verb; no dash characters).
+- POST transaction: deserializes as v0; only the user signs; signature slot empty; blockhash valid; instructions are
+  compute unit limit, compute unit price, then `place_stake` with args decoded via the IDL (round 1, faction 0, 10,000,000
+  base units) and the expected accounts (user, config, round, vault, position PDAs, user ATA). `simulateTransaction` passes
+  within the compute limit. Signing with the test key (in place of a wallet) and sending lands the stake: vault holds
+  10 USDC and the 155-byte position exists.
+- NextAction callback verifies the signature is confirmed on-chain before answering; a fake signature gets 400.
+- Form path: `faction=3&amount=2.5` encodes 2,500,000 base units on faction 3.
+- Ten rejection cases return 400 with a plain message: bad or missing account, faction out of range, more than 6 decimals,
+  zero, over 10,000 USDC, wallet with no USDC account, wallet with too little USDC, round not open yet, bad round id.
+
+### Lessons
+1. `@solana/actions` and its spec have not changed since late 2024 (1.6.6 / 2.4.2); the constants (CORS headers,
+   CAIP-2 chain ids) are taken from the package, not retyped.
+2. `X-Blockchain-Ids` uses CAIP-2 ids (devnet `solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1`, mainnet
+   `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`). Localnet has none, so the header is omitted there.
+3. **Simulate before answering a POST.** It sizes the compute unit limit (1.2x measured plus 2,000) and turns Anchor errors
+   (for example `StakingClosed`) into plain messages, so the wallet never shows a transaction that would fail. Cost: one
+   extra RPC call per POST.
+4. Check the wallet first: missing USDC account, low USDC and low SOL (fees plus 0.00144 SOL position rent) each get a
+   clear 400 instead of a failed simulation.
+5. Blink clients render a separate input set for every action that has parameters, so the card uses four fixed buttons
+   plus one form (select + amount) instead of an amount box on every squad.
+6. `@solana/web3.js` `confirmTransaction` leaves a websocket open, so `node --test` never exits after passing. The suite
+   uses `--test-force-exit`.
+7. `@anchor-lang/core` is CommonJS: from ES modules use the default import (`import anchor from ...`), not named imports.
+8. The spec's title `Strata — 24h Squad Arena` contains an em dash, which the copy rules forbid: it is `Strata: 24h Squad Arena`.
+9. Deferred to Phase 3: `/api/actions/pivot/{id}` and `/api/actions/claim/{id}` (the spec lists them; this spike covers
+   stake), a PNG card image (X link previews may not render SVG), and response caching for bursty GETs.
+
+### Checking it in the Blinks Inspector (manual, not part of the automated tests)
+1. Build Spike 03 once (`anchor build` in `spikes/03-anchor-parimutuel`).
+2. Terminal 1: `cloudflared tunnel --url http://localhost:8787`. Note the printed `https://<random>.trycloudflare.com`.
+   While it runs, the local server is reachable by anyone with that URL.
+3. Terminal 2: `PUBLIC_BASE_URL=https://<random>.trycloudflare.com npm run spike:04:dev`.
+4. Paste `https://<random>.trycloudflare.com/api/actions/round/1` into Dialect's Blinks Inspector, or open
+   `https://dial.to/?action=solana-action:https://<random>.trycloudflare.com/api/actions/round/1`.
+5. Expected: the card, buttons, form, CORS and POST responses validate. **Wallet signing will not land**: the program and
+   USDC mint live on your local validator, while Phantom and Solflare use devnet or mainnet. A full wallet test needs the
+   Spike 03 program and a test USDC mint deployed on devnet.

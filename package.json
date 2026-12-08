@@ -12,7 +12,9 @@
     "spike:02": "node --test --test-reporter=spec spikes/02-scoring-engine/test/*.test.ts",
     "spike:02:replay": "node spikes/02-scoring-engine/replay.ts",
     "spike:02:fairness": "node spikes/02-scoring-engine/fairness.ts",
-    "spike:03": "cd spikes/03-anchor-parimutuel && ANCHOR_TEST_VALIDATOR=legacy anchor test"
+    "spike:03": "cd spikes/03-anchor-parimutuel && ANCHOR_TEST_VALIDATOR=legacy anchor test",
+    "spike:04": "cd spikes/04-blinks-actions && node --test --test-reporter=spec --test-concurrency=1 --test-timeout=120000 --test-force-exit test/*.test.ts",
+    "spike:04:dev": "cd spikes/04-blinks-actions && node dev.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

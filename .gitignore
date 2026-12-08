@@ -14,3 +14,5 @@ spikes/03-anchor-parimutuel/node_modules/
 spikes/03-anchor-parimutuel/.anchor/
 spikes/03-anchor-parimutuel/test-ledger/
 spikes/03-anchor-parimutuel/.localnet-wallet/
+spikes/04-blinks-actions/node_modules/
+spikes/04-blinks-actions/.test-ledger/

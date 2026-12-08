@@ -8,7 +8,13 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["spikes/**/*.ts", "src/**/*.ts"]
+  "include": [
+    "spikes/01-coingecko-data/**/*.ts",
+    "spikes/02-scoring-engine/**/*.ts",
+    "src/**/*.ts"
+  ]
 }
