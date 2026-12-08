@@ -11,7 +11,8 @@
     "spike:01": "node spikes/01-coingecko-data/spike01.ts",
     "spike:02": "node --test --test-reporter=spec spikes/02-scoring-engine/test/*.test.ts",
     "spike:02:replay": "node spikes/02-scoring-engine/replay.ts",
-    "spike:02:fairness": "node spikes/02-scoring-engine/fairness.ts"
+    "spike:02:fairness": "node spikes/02-scoring-engine/fairness.ts",
+    "spike:03": "cd spikes/03-anchor-parimutuel && ANCHOR_TEST_VALIDATOR=legacy anchor test"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

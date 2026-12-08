@@ -159,3 +159,74 @@ CLAUDIA +110% clamp, replay determinism and winner. Synthetic: malformed/unsorte
 sigma, kappa and target clamps, flat/spike/crash/pump/sawtooth paths at kappa 4, exact MDD and score formulas, FADE and
 bonus, all outcome kinds, every rejection code (window, pivot limit, >50%, same faction, double claim, loser claim, early
 settle, double settle, overflow), dust, and 300 random rounds with exact fund conservation (deposits = payouts + dust + fee).
+
+## Spike 03: Anchor program on localnet (status: PASS, 2026-12-08)
+
+Code: `spikes/03-anchor-parimutuel/` (program `strata_arena`, test `tests/strata_arena.ts`).
+Run: `npm run spike:03` (= `ANCHOR_TEST_VALIDATOR=legacy anchor test` in the spike folder). Result: **10 passing (56 s)** on
+`solana-test-validator`, plus 1 Rust unit test (`cargo test -p strata_arena --lib`, outcome rules).
+Localnet program ID: `FnbVfawMSVvP9zLx6LMk5ZzhmB17iKBNtBf1bak4hbtN`. Its keypair is `target/deploy/strata_arena-keypair.json`
+(git-ignored). Deleting `target/` changes the ID; back the keypair up outside the repo before any devnet deploy.
+
+Toolchain: Anchor CLI 1.2.2 (built from source through avm), Solana/Agave 4.1.2 (the version Anchor 1.2.2 pins), SBF
+platform-tools v1.57, Rust 1.89.0 for the program (`rust-toolchain.toml`). TS client `@anchor-lang/core` 1.2.2,
+`@solana/web3.js` 1.x, `@solana/spl-token` 0.4.
+
+### PDA seeds
+| Account | Seeds | Notes |
+| :--- | :--- | :--- |
+| `ArenaConfig` | `["config"]` | One per program. `has_one` checks on admin, usdc_mint, treasury_ata. |
+| `Round` | `["round", round_id.to_le_bytes()]` | `round_id` is u64, little endian, 8 bytes. |
+| Round vault (SPL token account) | `["vault", round_id.to_le_bytes()]` | Mint = config USDC mint; authority = the `Round` PDA, which signs payouts with `["round", id, bump]`. |
+| `UserPosition` | `["position", round_id.to_le_bytes(), user]` | Created on first stake (`init_if_needed`); fields set only when `user` is still default. |
+
+### Account sizes (checked on-chain by the test)
+| Account | Bytes | Rent-exempt minimum |
+| :--- | :--- | :--- |
+| `ArenaConfig` | 143 = 8 + 4 x 32 + 3 x 2 + 1 | 0.00137668 SOL |
+| `Round` | 309 = 8 + 301 (id 8, creator 32, vault 32, 4 timestamps 32, faction_count 1, pools 4 x u64 32, shares 4 x u128 64, scores 4 x i64 32, pivot_fees 8, net_prize 8, winning_shares 16, winning_factions_mask 1, status 1, settlement_hash 32, bump 1, vault_bump 1) | 0.00221996 SOL |
+| `UserPosition` | 155 = 8 + 147 (user 32, round_id 8, stakes 32, shares 64, deposited 8, pivots_used 1, claimed 1, bump 1) | 0.00143764 SOL |
+| Round vault | 165 (SPL token account) | 0.00148844 SOL |
+
+### What the localnet test proves
+Timeline per test run: start T, boost ends T+15 s, stakes and pivots close T+30 s, settlement from T+40 s (all rounds share it).
+- **Happy path (round 1):** boosted phase 1 stakes (shares between 1.00x and 1.25x), a 100 USDC pivot in phase 2 (fee exactly
+  4 USDC, moved shares = shares_out x 96/100), a 1.00x phase 2 stake, settlement with mask `0b0001`, 2% fee (11 USDC) to the
+  treasury, and every winner paid exactly `net_prize x shares / winning_shares`. Deposits = payouts + dust + fee; dust < 3 base units.
+  The `RoundSettled` event was read back from the transaction logs.
+- **Tie (round 2):** scores `[-7, -7, -9, -8]` (all negative), mask `0b0011`: 122.5 and 367.5 USDC, exactly 490 x 100/400 and x 300/400.
+- **Refunds:** round 3 (top score on an unbacked faction; a pivot fee was paid) returns 40 and 60 USDC, pivot fee included;
+  round 4 (single faction) returns 70 and 30; round 5 (no stakes) becomes refundable; treasury unchanged.
+- **Rejections:** stake before start (`StakingClosed`), stake after lock (`StakingClosed`), pivot in phase 1 and phase 3
+  (`PivotWindowClosed`), second pivot (`PivotLimitExceeded`), pivot over 50% by 1 base unit (`PivotExceedsMaxPercent`), same-faction
+  pivot, bad faction index, zero amount, non-admin `create_round` (`Unauthorized`), bad window, settle before end
+  (`RoundNotEnded`), settle by a non-oracle wallet and by the admin (`UnauthorizedOracle`), wrong mask (`InvalidWinningMask`),
+  double settle (`AlreadySettled`), double claim and double refund (`AlreadyClaimed`), loser claim (`ZeroWinningShares`),
+  payout claim on a refund round (`NotSettled`), refund claim on a settled round (`NotRefundable`).
+
+### Design notes
+1. **The oracle cannot pick the winner.** `settle_round(round_id, faction_scores, winning_factions_mask, settlement_hash)`
+   recomputes the outcome from the scores and on-chain shares and rejects a mask that does not match. Refund outcomes require
+   mask 0. A compromised oracle can still post false scores; the settlement hash is there to make them checkable.
+2. **Tokens sent straight to the vault** (not staked) are ignored: settlement requires `vault >= stakes + pivot fees` and pays
+   from the accounted total, so such tokens stay as dust.
+3. Fees are capped at 10% each in `initialize_config`; `max_pivot_bps` must be 1..10000.
+4. `token_interface` + `transfer_checked`, so the same program works with SPL Token or Token-2022 USDC.
+5. The spec's separate `lock_ts` was dropped: `pivot_end_ts` is the lock time.
+6. **Not built yet:** claim-window expiry and a dust sweep, closing accounts to reclaim rent, admin rotation, pausing.
+
+### Anchor / Solana lessons (cost real time, keep for Phase 2)
+1. **GitHub's API rate limit** (60 requests per hour without a login) blocked `avm list`, avm's binary check and the
+   platform-tools download. avm then refused the prebuilt Anchor binary because it could not verify its provenance, so Anchor was
+   built from source (`avm install 1.2.2 --from-source`, about 8 minutes). Waiting for the hourly reset fixed platform-tools.
+2. **The first `anchor` command after install downloads Solana 4.1.2** (413 MB) and switches the active Solana release to it.
+   It looks like a hang; it is a download.
+3. **Anchor 1.x `CpiContext::new` takes the program id** (`ctx.accounts.token_program.key()`), not an `AccountInfo`.
+4. **Anchor 1.x starts `surfpool` as its test validator by default.** Set `ANCHOR_TEST_VALIDATOR=legacy` to use
+   `solana-test-validator`; Anchor.toml has no key for it.
+5. **`anchor init` defaults to LiteSVM Rust tests**; `--test-template mocha` gives the TypeScript and localnet setup.
+6. **Node 22's built-in TypeScript stripping** makes mocha load `.ts` tests as ES modules, which breaks named imports from
+   the CommonJS `@anchor-lang/core`. Fix: `NODE_OPTIONS=--no-experimental-strip-types` in the Anchor.toml test script.
+7. After `.rpc()`, wait for `confirmTransaction(sig, "confirmed")` before `getTransaction`, or it can return null.
+8. The test validator's clock tracks wall time, so window tests sleep in real time (the whole suite takes about 56 s).
+   For 24 h windows in later tests, use a clock-warping harness (LiteSVM or bankrun) instead.

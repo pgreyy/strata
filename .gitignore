@@ -8,3 +8,9 @@ dist/
 target/
 .anchor/
 test-ledger/
+.tooling-logs/
+spikes/03-anchor-parimutuel/target/
+spikes/03-anchor-parimutuel/node_modules/
+spikes/03-anchor-parimutuel/.anchor/
+spikes/03-anchor-parimutuel/test-ledger/
+spikes/03-anchor-parimutuel/.localnet-wallet/
