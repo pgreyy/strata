@@ -1,0 +1,14 @@
+[Unit]
+Description=Strata round runner (drafts, creates and settles 2-hour rounds)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/app
+EnvironmentFile=%h/keys/strata.env
+ExecStart=%h/node/bin/node packages/oracle/scripts/oracle.ts run --cadence 300 --interval 30 --entry-min ${STRATA_ENTRY_MIN} $STRATA_NET_FLAG
+Restart=always
+RestartSec=10
+MemoryMax=600M
+
+[Install]
+WantedBy=default.target

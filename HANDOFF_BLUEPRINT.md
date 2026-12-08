@@ -4,9 +4,30 @@ Read this first. It is the single entry point for any new session or engineer. F
 lists, measured numbers) lives in `SPIKE_NOTES.md`; the original product spec is `STRATA_SPEC.md`. Where this file and
 the spec disagree, **this file wins**: every difference below was approved by the owner.
 
-Status: **Phase 1 committed (`6d5a6f8`). Phase 2 built and tested on LiteSVM and a local validator (awaiting owner
-review, not committed, not deployed). Phase 3 not started.** Next: owner review of Phase 2, commit on the owner's go,
-then Phase 3 (Blinks and web).
+Status (8 Dec 2026): **Phase 2 committed (`a0635dc`). Owner decisions below replace the boost, pivot and fee rules.
+Batch 1 (rules) and Batch 2 (web) built and checked on LiteSVM and devnet; Batch 4 site live at https://strata.greyy.cc
+(devnet). Batch 3 (mainnet) is prepared and waits for the owner's go before any mainnet transaction.**
+
+### Owner decisions, 8 Dec 2026 (these win over everything below)
+- Entries open at `create_round` and close at `start_ts`. No boost (shares = amount), no `pivot_stake`, no fees.
+- One entry per wallet per round, on one team, enforced on-chain (`position` is `init`, not `init_if_needed`).
+- A separate `payer` signer pays account rent on join and claim, so a sponsor can pay.
+- Free play: the project's own 6-decimal points mint. The server builds one transaction (create token account, mint
+  100 points, join), signs as mint authority and fee payer only for messages it built (byte-identical check), with a
+  daily SOL cap (`STRATA_DAILY_SOL_CAP`, default 0.5).
+- Rounds are 2 hours (cadence 300) and overlap: one racing, the next open. Drafting works for a future `start_ts`: the
+  lookback ends at the latest checkpoint and the snapshot records `lookbackEndTs`.
+- The first round of a fresh runner gets a 15-minute entry window (`--entry-min 15`); later rounds start when the racing
+  round ends, so their entry window is the full 2 hours.
+- Badges: one team per entry makes spreading impossible, so a win of at least 1 point credits the entry's team.
+- Mainnet only behind `--mainnet` (CLI and web), cluster checked by genesis hash; RPC from `STRATA_MAINNET_RPC_URL`.
+- Keys: `.keys/upgrade-authority.json` (program upgrade authority and config admin, never on the server),
+  `.keys/oracle.json` and `.keys/sponsor.json` (on the server), plus `target/deploy/strata_arena-keypair.json`.
+- Hosting: Contabo server, user `strata`, user-level systemd services `strata-web`, `strata-runner`, `strata-tunnel`
+  (own Cloudflare tunnel, only the `strata.greyy.cc` record). Deploy with `deploy/push.sh`.
+- Measured SOL (devnet): deploy 0.776, one round 0.0018 (oracle), one new player 0.0012 (sponsor). Mainnet rent is
+  1.97x: deploy about 1.53 permanent (3.1 needed during deploy for the temporary buffer), one round about 0.0035, one
+  new player about 0.0025, a returning player about 0.001.
 
 | Spike | Result | Commit | Run |
 | :--- | :--- | :--- | :--- |
@@ -16,7 +37,10 @@ then Phase 3 (Blinks and web).
 | 04 Solana Actions / Blinks | 9/9 | `dad399a` | `npm run spike:04` |
 | 05 Progression badges | 9/9 + 2 Rust | `e44b4de` | `npm run spike:05` |
 | Phase 1 engine + data | 51/51 + 24/24 | `6d5a6f8` + follow-ups | `npm test` |
-| Phase 2 program + oracle | 7 program + 4 flow (LiteSVM), 3 validator, 3 Rust | (pending) | `npm test`, `npm run anchor:test`, `npm run test:rust` |
+| Phase 2 program + oracle | 7 program + 4 flow (LiteSVM), 3 validator, 3 Rust | `a0635dc` | `npm test`, `npm run anchor:test`, `npm run test:rust` |
+| Batch 1 rules (join window, one team, sponsor, free play, overlap) | 6 program + 4 flow (LiteSVM), devnet round | see git log | `npm test` |
+| Batch 2 web (`apps/web`) | build + devnet join through the site API | see git log | `npm run web`, `apps/web/scripts/join-check.ts` |
+| Batch 4 hosting + README | https://strata.greyy.cc, all routes 200 | see git log | `deploy/push.sh` |
 
 ---
 

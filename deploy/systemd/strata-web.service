@@ -1,0 +1,14 @@
+[Unit]
+Description=Strata website and free-play API
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/app
+EnvironmentFile=%h/keys/strata.env
+ExecStart=%h/node/bin/node apps/web/src/server.ts $STRATA_NET_FLAG
+Restart=always
+RestartSec=5
+MemoryMax=600M
+
+[Install]
+WantedBy=default.target
