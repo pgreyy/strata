@@ -26,7 +26,8 @@
     "test:rust": "cargo test --manifest-path programs/strata_arena/Cargo.toml",
     "anchor:test": "ANCHOR_TEST_VALIDATOR=legacy anchor test",
     "idl:sync": "cp target/idl/strata_arena.json packages/oracle/idl/strata_arena.json",
-    "oracle": "node packages/oracle/scripts/oracle.ts"
+    "oracle": "node packages/oracle/scripts/oracle.ts",
+    "web": "node apps/web/src/server.ts"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
@@ -36,6 +37,7 @@
     "decimal.js": "^10.6.0"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/*"
   ]
 }

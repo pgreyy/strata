@@ -1,0 +1,13 @@
+{
+  "name": "@strata/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node src/server.ts" },
+  "dependencies": {
+    "@strata/engine": "0.1.0",
+    "@strata/data": "0.1.0",
+    "@strata/oracle": "0.1.0",
+    "@solana/web3.js": "^1.99.0"
+  }
+}

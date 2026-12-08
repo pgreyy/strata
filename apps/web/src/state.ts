@@ -1,0 +1,139 @@
+// Page state: the open round (entries), the racing round (provisional standings), and the last settled result.
+// On-chain reads come from the program; team picks and fingerprints come from the published round files.
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { PublicKey } from "@solana/web3.js";
+import type { ArenaClient, RoundAccount, RoundStore } from "@strata/oracle";
+import type { CoinGeckoClient } from "@strata/data";
+
+export const TEAMS = [
+  { name: "Wall Street Vault", blurb: "Tokenized stocks, ETFs and gold." },
+  { name: "Trend Leaders", blurb: "Mid-cap Solana tokens with multi-day momentum." },
+  { name: "Micro-Cap Pack", blurb: "Busy small-cap Solana tokens that pass depth and wash-trading checks." },
+  { name: "Fade the Crowd", blurb: "Today's hottest gainers, scored in reverse. Wins if the hype cools." },
+];
+
+export type AssetView = { symbol: string; name: string; weightPct: number };
+export type TeamView = { idx: number; name: string; blurb: string; assets: AssetView[]; entries: number; pool: number; provisionalPct?: number | null };
+export type RoundView = {
+  id: string; openTs: number; startTs: number; endTs: number; status: string; snapshotHash: string; teams: TeamView[];
+  createSig?: string; settleSig?: string; winners?: number[]; scores?: number[]; settlementHash?: string; refund?: boolean; prize?: number;
+};
+export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null };
+
+const pts = (x: bigint) => Number(x) / 1e6;
+
+function view(id: string, r: RoundAccount, store: RoundStore): RoundView {
+  const d = store.draft(id), ch = store.chain(id);
+  const teams = (d?.snapshot.squads ?? []).map((sq, i) => ({
+    idx: i, ...TEAMS[i],
+    assets: sq.assets.map((a) => ({ symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], weightPct: Math.round(Number(a.weight) / 1e7) })),
+    entries: r.entries[i], pool: pts(r.factionPools[i]),
+  }));
+  const v: RoundView = { id, openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, snapshotHash: r.snapshotHash, teams, createSig: ch?.createSig, settleSig: ch?.settleSig };
+  if (r.status !== "open") {
+    v.refund = r.status === "cancelledRefundable";
+    v.winners = teams.map((t) => t.idx).filter((i) => r.winningFactionsMask & (1 << i));
+    v.scores = r.factionScores.slice(0, r.factionCount).map((s) => Number(s) / 1e8);
+    v.settlementHash = r.settlementHash;
+    v.prize = pts(r.prize);
+  }
+  return v;
+}
+
+/** Live prices for the racing round's assets: one pools/multi call and one simple/price call, cached by the caller. */
+async function livePrices(cg: CoinGeckoClient, store: RoundStore, id: string): Promise<Map<string, number>> {
+  const assets = store.draft(id)!.snapshot.squads.flatMap((s) => s.assets);
+  const out = new Map<string, number>();
+  const pools = assets.filter((a) => a.source === "pool").map((a) => a.poolAddress!);
+  if (pools.length) {
+    const j = await cg.get(`onchain:/networks/solana/pools/multi/${pools.join(",")}`, { cache: false });
+    for (const p of j.data ?? []) { const px = Number(p.attributes?.base_token_price_usd); if (px > 0) out.set(`pool:solana:${p.attributes.address}`, px); }
+  }
+  const coins = assets.filter((a) => a.source === "coin").map((a) => a.coinId!);
+  if (coins.length) {
+    const j = await cg.get(`/simple/price?ids=${coins.join(",")}&vs_currencies=usd`, { cache: false });
+    for (const c of coins) { const px = Number(j[c]?.usd); if (px > 0) out.set(`coin:${c}`, px); }
+  }
+  return out;
+}
+
+export class StateSource {
+  readonly arena: ArenaClient;
+  readonly store: RoundStore;
+  readonly cg: CoinGeckoClient | null;
+  readonly cluster: string;
+  readonly ttlMs: number;
+  private cached: { at: number; s: PageState } | null = null;
+  private prov: { id: string; at: number; from: number; pct: Map<number, number | null> } | null = null;
+  constructor(o: { arena: ArenaClient; store: RoundStore; cg: CoinGeckoClient | null; cluster: string; ttlMs?: number }) {
+    this.arena = o.arena; this.store = o.store; this.cg = o.cg; this.cluster = o.cluster; this.ttlMs = o.ttlMs ?? 10_000;
+  }
+
+  async get(): Promise<PageState> {
+    if (this.cached && Date.now() - this.cached.at < this.ttlMs) return this.cached.s;
+    const now = Math.floor(Date.now() / 1000);
+    const cfg = await this.arena.config();
+    let open: RoundView | null = null, racing: RoundView | null = null, last: RoundView | null = null;
+    for (const id of this.store.ids().slice(0, 8)) {
+      const r = await this.arena.round(BigInt(id));
+      if (!r) continue;
+      if (r.startTs > now && !open) open = view(id, r, this.store);
+      else if (r.startTs <= now && r.endTs > now && !racing) racing = view(id, r, this.store);
+      else if (r.status !== "open" && !last) last = view(id, r, this.store);
+      if (last && (racing || open) && open) break;
+    }
+    let provisionalAt: number | null = null, provisionalFrom: number | null = null;
+    if (racing) {
+      const p = await this.provisional(racing.id).catch(() => null);
+      if (p) { provisionalAt = p.at; provisionalFrom = p.from; for (const t of racing.teams) t.provisionalPct = p.pct.get(t.idx) ?? null; }
+    }
+    const s: PageState = { cluster: this.cluster, programId: this.arena.programId.toBase58(), mint: cfg?.stakeMint.toBase58() ?? "", now, open, racing, last, provisionalAt, provisionalFrom };
+    this.cached = { at: Date.now(), s };
+    return s;
+  }
+
+  /**
+   * Provisional standings: each team's weighted price move since the start (FADE reversed), times its risk scale.
+   * Refreshed at most once a minute. The settled score also subtracts drawdown and uses every 5-minute checkpoint.
+   */
+  private async provisional(id: string) {
+    if (!this.cg) return null;
+    if (this.prov && this.prov.id === id && Date.now() - this.prov.at < 60_000) return this.prov;
+    const prices = await livePrices(this.cg, this.store, id);
+    // baseline: the first prices seen after the start, saved with the round files so a restart keeps it
+    const file = join(this.store.dir, id, "provisional-baseline.json");
+    const saved: { from: number; prices: Record<string, number> } = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { from: Math.floor(Date.now() / 1000), prices: {} };
+    let changed = !existsSync(file);
+    for (const [k, v] of prices) if (!(k in saved.prices)) { saved.prices[k] = v; changed = true; }
+    if (changed) writeFileSync(file, JSON.stringify(saved));
+    const base = new Map(Object.entries(saved.prices));
+    const snap = this.store.draft(id)!.snapshot;
+    const pct = new Map<number, number | null>();
+    snap.squads.forEach((sq, i) => {
+      let acc = 0, ok = true;
+      for (const a of sq.assets) {
+        const p0 = base!.get(a.id), p1 = prices.get(a.id);
+        if (!p0 || !p1) { ok = false; break; }
+        acc += (Number(a.weight) / 1e9) * (p1 / p0 - 1);
+      }
+      pct.set(i, ok ? (sq.archetype === "FADE" ? -acc : acc) * Number(sq.kappa) * 100 : null);
+    });
+    this.prov = { id, at: Date.now(), from: saved.from, pct };
+    return this.prov;
+  }
+
+  /** The wallet's entries in recent rounds, with what it can collect. */
+  async me(wallet: PublicKey) {
+    const out: { id: string; team: number; amount: number; status: string; collectable: boolean; claimed: boolean; won: boolean | null }[] = [];
+    for (const id of this.store.ids().slice(0, 8)) {
+      const p = await this.arena.position(BigInt(id), wallet);
+      if (!p) continue;
+      const r = (await this.arena.round(BigInt(id)))!;
+      const won = r.status === "settled" ? (r.winningFactionsMask & (1 << p.faction)) !== 0 : null;
+      const collectable = !p.claimed && (r.status === "cancelledRefundable" || won === true);
+      out.push({ id, team: p.faction, amount: pts(p.amount), status: r.status, collectable, claimed: p.claimed, won });
+    }
+    return out;
+  }
+}

@@ -1,0 +1,103 @@
+// Server-rendered page. All round data is in the first HTML; app.js only adds the wallet and live countdowns.
+import type { PageState, RoundView } from "./state.ts";
+
+export type Site = { url: string; title: string; description: string };
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+const utc = (t: number) => new Date(t * 1000).toISOString().slice(11, 16) + " UTC";
+const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
+const num = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+function left(t: number, now: number) {
+  const s = Math.max(0, t - now), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return h ? `${h} h ${m} min` : `${m} min ${s % 60} s`;
+}
+const explorer = (s: PageState, kind: "tx" | "address", id: string) => `https://explorer.solana.com/${kind}/${id}${s.cluster === "mainnet" ? "" : `?cluster=${s.cluster}`}`;
+
+function assets(r: RoundView, i: number) {
+  return r.teams[i].assets.map((a) => `<span title="${esc(a.name)}">${esc(a.symbol)} <small>${a.weightPct}%</small></span>`).join(" ");
+}
+
+function openSection(s: PageState) {
+  const r = s.open;
+  if (!r) return `<section id="open"><h2>Next round</h2><p class="muted">The next round opens in a moment. This page refreshes itself.</p></section>`;
+  const total = r.teams.reduce((a, t) => a + t.pool, 0);
+  return `<section id="open" data-round="${r.id}">
+<h2>Pick a team <span class="when">Entries close in <b data-until="${r.startTs}">${left(r.startTs, s.now)}</b></span></h2>
+<p class="muted">Round ${esc(r.id)} races ${utc(r.startTs)} to ${utc(r.endTs)}. ${num(total)} points in the pot.</p>
+<ol class="teams">${r.teams.map((t) => `
+<li class="team t${t.idx}">
+ <div class="row"><h3>${esc(t.name)}</h3><button class="join" data-team="${t.idx}">Join</button></div>
+ <p class="blurb">${esc(t.blurb)}</p>
+ <p class="assets">${assets(r, t.idx)}</p>
+ <p class="stats">${t.entries} ${t.entries === 1 ? "player" : "players"} · ${num(t.pool)} points</p>
+</li>`).join("")}
+</ol>
+<p class="fine">One entry per wallet per round, on one team. Free play: we add 100 points to your wallet and pay the network fee.</p>
+</section>`;
+}
+
+function racingSection(s: PageState) {
+  const r = s.racing;
+  if (!r) return "";
+  const rows = [...r.teams].sort((a, b) => (b.provisionalPct ?? -1e9) - (a.provisionalPct ?? -1e9));
+  const max = Math.max(0.01, ...rows.map((t) => Math.abs(t.provisionalPct ?? 0)));
+  return `<section id="racing">
+<h2>Racing now <span class="when">Ends in <b data-until="${r.endTs}">${left(r.endTs, s.now)}</b></span></h2>
+<table class="standings"><tbody>${rows.map((t) => {
+    const p = t.provisionalPct;
+    const w = p == null ? 0 : Math.round((Math.abs(p) / max) * 100);
+    return `<tr><th>${esc(t.name)}<small>${t.assets.map((a) => esc(a.symbol)).join(" · ")}</small></th><td class="bar"><i class="${(p ?? 0) < 0 ? "neg" : "pos"}" style="width:${w}%"></i></td><td class="num ${(p ?? 0) < 0 ? "neg" : "pos"}">${p == null ? "n/a" : Math.abs(p) < 0.005 ? "0.00%" : `${p > 0 ? "+" : ""}${p.toFixed(2)}%`}</td><td class="num muted">${t.entries}</td></tr>`;
+  }).join("")}</tbody></table>
+<p class="fine">Provisional, from live CoinGecko prices since ${s.provisionalFrom ? utc(s.provisionalFrom) : "the start"}, scaled for each team's risk. The final score also subtracts drawdown and uses every 5-minute checkpoint. Last column: players.</p>
+</section>`;
+}
+
+function lastSection(s: PageState, site: Site) {
+  const r = s.last;
+  if (!r) return `<section id="last"><h2>Last result</h2><p class="muted">No round has finished yet.</p></section>`;
+  const winners = r.refund ? "No winner: entries are refunded (fewer than two teams played, or nobody backed the top team)." : `${r.winners!.map((i) => esc(r.teams[i]?.name)).join(" and ")} won ${num(r.prize ?? 0)} points.`;
+  return `<section id="last">
+<h2>Last result <span class="when">Round ${esc(r.id)}, ${utc(r.startTs)} to ${utc(r.endTs)}</span></h2>
+<p><b>${winners}</b></p>
+<table class="scores"><tbody>${r.teams.map((t) => `<tr class="${r.winners?.includes(t.idx) ? "win" : ""}"><th>${esc(t.name)}</th><td class="num">${((r.scores?.[t.idx] ?? 0) * 100).toFixed(3)}</td><td class="num muted">${t.entries} · ${num(t.pool)} pts</td></tr>`).join("")}</tbody></table>
+<h3>Check it yourself</h3>
+<ol class="verify">
+ <li>Draft fingerprint stored on-chain at creation: <code>${short(r.snapshotHash)}</code>. Teams and weights: <a href="/rounds/${r.id}/snapshot.json">snapshot.json</a></li>
+ <li>Settlement fingerprint stored on-chain: <code>${short(r.settlementHash ?? "")}</code>. Every price used: <a href="/rounds/${r.id}/settled.json">settled.json</a>${r.settleSig ? `, <a href="${explorer(s, "tx", r.settleSig)}">settlement transaction</a>` : ""}</li>
+ <li>Recompute with no API key: <code>npm run round:verify -- settled.json ${esc(r.settlementHash ?? "")}</code> prints MATCH. <code>npm run oracle -- verify --round ${esc(r.id)}</code> also compares with the program.</li>
+</ol>
+</section>`;
+}
+
+export function renderPage(s: PageState, site: Site) {
+  const net = s.cluster === "mainnet" ? "Mainnet, free play" : `${s.cluster[0].toUpperCase()}${s.cluster.slice(1)}, free play`;
+  return `<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(site.title)}</title>
+<meta name="description" content="${esc(site.description)}">
+<link rel="canonical" href="${esc(site.url)}/">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(site.title)}"><meta property="og:description" content="${esc(site.description)}">
+<meta property="og:url" content="${esc(site.url)}/"><meta property="og:image" content="${esc(site.url)}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(site.title)}"><meta name="twitter:description" content="${esc(site.description)}"><meta name="twitter:image" content="${esc(site.url)}/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head><body>
+<header class="top"><a class="mark" href="/">Strata</a><span class="net">${esc(net)}</span><button id="wallet" class="wallet">Connect</button></header>
+<main>
+<p class="lede">Four teams of three assets, balanced for risk. Pick one before entries close. After two hours the best risk-adjusted return wins and its players split the whole pot.</p>
+<div id="msg" class="msg" role="status" hidden></div>
+<section id="mine" hidden><h2>Your entries</h2><ul id="mine-list"></ul></section>
+${openSection(s)}
+${racingSection(s)}
+${lastSection(s, site)}
+</main>
+<footer>
+<a class="cg" href="https://www.coingecko.com/en/api">Powered by CoinGecko</a>
+<span>Program <a href="${explorer(s, "address", s.programId)}"><code>${short(s.programId)}</code></a></span>
+<span>Points have no cash value.</span>
+</footer>
+<script>window.STRATA=${JSON.stringify({ cluster: s.cluster, open: s.open?.id ?? null, teams: s.open?.teams.map((t) => t.name) ?? [] }).replace(/</g, "\\u003c")}</script>
+<script src="/vendor/web3.js" defer></script>
+<script src="/app.js" defer></script>
+</body></html>`;
+}
