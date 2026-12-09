@@ -12,7 +12,9 @@ import { PublicKey } from "@solana/web3.js";
 import { clientFromEnv, type CoinGeckoClient } from "@strata/data";
 import { ArenaClient, FreePlay, RpcChain, RoundStore, SpendLedger, SpendCapError, UnknownTransactionError, clusterOf, loadStrataEnv, readKeypair, rpcUrl } from "@strata/oracle";
 import { StateSource } from "./state.ts";
-import { renderPage, type Site } from "./render.ts";
+import type { Site } from "./ui/format.ts";
+import { HomePage } from "./ui/home.ts";
+import { MethodPage, NotFoundPage } from "./ui/method.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -32,9 +34,9 @@ const capLamports = Math.round(Number(process.env.STRATA_DAILY_SOL_CAP ?? "0.5")
 const freeplay = new FreePlay({ arena, chain, sponsor, stakeMint: cfg.stakeMint, ledger: new SpendLedger(join(store.dir, "spend.json"), capLamports) });
 const state = new StateSource({ arena, store, cg, cluster });
 const site: Site = {
-  url: (process.env.STRATA_SITE_URL ?? "http://localhost:8787").replace(/\/$/, ""),
+  url: (process.env.STRATA_SITE_URL ?? "https://strata.greyy.cc").replace(/\/$/, ""),
   title: "Strata: four teams, two hours, winners take the points",
-  v: Object.fromEntries(["style.css", "app.js", "replay.js", "check.js"].map((f) => [f, createHash("sha256").update(readFileSync(join(PUB, f))).digest("hex").slice(0, 10)])),
+  v: Object.fromEntries(["tokens.css", "components.css", "site.css", "app.js", "replay.js", "check.js"].map((f) => [f, createHash("sha256").update(readFileSync(join(PUB, f))).digest("hex").slice(0, 10)])),
   description: "Pick one of four risk-balanced teams of Solana tokens and tokenized stocks. After two hours the best risk-adjusted return wins and its players split the points. Free play on Solana, priced by CoinGecko, verifiable by anyone.",
 };
 // The scoring engine's own modules, served to the browser with type annotations removed (no other change), so the
@@ -66,7 +68,13 @@ async function body(req: IncomingMessage): Promise<any> {
 const pubkey = (s: unknown) => { try { return new PublicKey(String(s)); } catch { throw new Error("invalid wallet address"); } };
 
 const STATIC: Record<string, [string, string, string]> = {
-  "/style.css": ["style.css", "text/css; charset=utf-8", "public, max-age=300"],
+  "/tokens.css": ["tokens.css", "text/css; charset=utf-8", "public, max-age=300"],
+  "/components.css": ["components.css", "text/css; charset=utf-8", "public, max-age=300"],
+  "/site.css": ["site.css", "text/css; charset=utf-8", "public, max-age=300"],
+  "/vendor/fa/css/fontawesome.min.css": ["vendor/fa/css/fontawesome.min.css", "text/css; charset=utf-8", "public, max-age=86400"],
+  "/vendor/fa/css/solid.min.css": ["vendor/fa/css/solid.min.css", "text/css; charset=utf-8", "public, max-age=86400"],
+  "/vendor/fa/webfonts/fa-solid-900.woff2": ["vendor/fa/webfonts/fa-solid-900.woff2", "font/woff2", "public, max-age=604800"],
+  "/vendor/fa/webfonts/fa-solid-900.ttf": ["vendor/fa/webfonts/fa-solid-900.ttf", "font/ttf", "public, max-age=604800"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8", "public, max-age=300"],
   "/replay.js": ["replay.js", "text/javascript; charset=utf-8", "public, max-age=300"],
   "/check.js": ["check.js", "text/javascript; charset=utf-8", "public, max-age=300"],
@@ -80,7 +88,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://x");
   const p = url.pathname;
   if (req.method === "GET") {
-    if (p === "/") return send(res, 200, renderPage(await state.get(), site), "text/html; charset=utf-8", "public, max-age=10");
+    if (p === "/") return send(res, 200, HomePage(await state.get(), site), "text/html; charset=utf-8", "public, max-age=10");
+    if (p === "/method") { const st = await state.get(); return send(res, 200, MethodPage(site, { cluster, programId: st.programId, replay: st.replay }), "text/html; charset=utf-8", "public, max-age=60"); }
     if (p === "/api/state") return json(res, 200, await state.get());
     if (p === "/api/replay") { const r = await state.replay(); return r ? json(res, 200, r) : json(res, 404, { error: "no settled round with a winner yet" }); }
     if (p === "/api/me") return json(res, 200, { entries: await state.me(pubkey(url.searchParams.get("wallet"))) });
@@ -95,10 +104,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return existsSync(f) ? send(res, 200, readFileSync(f), "application/json; charset=utf-8", "public, max-age=60") : json(res, 404, { error: "not published" });
     }
     if (p === "/robots.txt") return send(res, 200, ["User-agent: *", "Allow: /", "", ...AI_BOTS.flatMap((b) => [`User-agent: ${b}`, "Allow: /", ""]), `Sitemap: ${site.url}/sitemap.xml`].join("\n"), "text/plain; charset=utf-8", "public, max-age=3600");
-    if (p === "/sitemap.xml") return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc><changefreq>hourly</changefreq></url></urlset>\n`, "application/xml", "public, max-age=3600");
+    if (p === "/sitemap.xml") return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/method</loc><changefreq>weekly</changefreq></url></urlset>\n`, "application/xml", "public, max-age=3600");
     if (p === "/llms.txt") return send(res, 200, llms(), "text/plain; charset=utf-8", "public, max-age=3600");
     if (p === "/healthz") return json(res, 200, { ok: true, cluster });
-    return send(res, 404, "Not found", "text/plain; charset=utf-8");
+    return send(res, 404, NotFoundPage(site, { cluster, programId: arena.programId.toBase58() }), "text/html; charset=utf-8");
   }
   if (req.method === "POST" && p.startsWith("/api/")) {
     if (limited(ipOf(req))) return json(res, 429, { error: "Too many requests. Try again in a few minutes." });
@@ -147,6 +156,7 @@ Every round stores two SHA-256 fingerprints on-chain: the draft (teams, weights,
 settlement (every price used, guards, scores) at settlement. Anyone can recompute the scores from the published files.
 
 - Page: ${site.url}/
+- How it works: ${site.url}/method
 - Live state (JSON): ${site.url}/api/state
 - Published round files: ${site.url}/rounds/<round id>/snapshot.json and settled.json
 - Program on Solana ${cluster}: ${cfg!.stakeMint ? arena.programId.toBase58() : ""}

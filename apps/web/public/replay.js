@@ -1,90 +1,90 @@
-// Race replay: steps through the saved checkpoints of the last round with a winner. Values come from /api/replay
-// (computed by the server with the settlement's own scoring code); nothing is interpolated between checkpoints.
+// Race replay state. The server draws the chart at its final frame and embeds every saved frame and its positions;
+// this script only moves things with CSS transforms (a paper curtain over the lines, end markers, labels) and updates
+// numbers at saved checkpoints. About 30 seconds in all, stops at the last checkpoint, pauses off screen, and under
+// reduced motion keeps the final frame until the viewer scrubs or presses play.
 (() => {
-  const open = document.getElementById("replay-open"), dlg = document.getElementById("replay");
-  if (!open || !dlg) return;
-  const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const fig = document.getElementById("race");
+  const dataEl = document.getElementById("replay-data"), geoEl = document.getElementById("race-geo");
+  if (!fig || !dataEl || !geoEl) return;
+  const data = JSON.parse(dataEl.textContent), geo = JSON.parse(geoEl.textContent);
+  const last = data.frames.length - 1;
+  const svg = fig.querySelector("svg"), curtain = svg.querySelector(".curtain"), hit = svg.querySelector(".hit");
+  const ends = [...svg.querySelectorAll(".end")], labs = [...svg.querySelectorAll(".lab")], vals = [...svg.querySelectorAll(".lab .v")];
+  const tip = fig.querySelector(".tip");
+  const box = document.querySelector(".transport");
+  const range = box.querySelector('input[type="range"]'), playBtn = box.querySelector('[data-act="play"]');
+  const label = document.getElementById("scrub-label");
+  const lanes = [...document.querySelectorAll("#replay [data-live]")];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const STEP = Math.round(30000 / (last + 1));
   const utc = (t) => new Date(t * 1000).toISOString().slice(11, 16) + " UTC";
-  const pct = (scaled) => (Number(scaled) / 1e6).toFixed(3); // same units as the Last result table (score x 100)
-  const num = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  let data = null, timer = null;
+  let i = last, timer = null, playing = false, autoPaused = false, started = false;
 
-  const signedPct = (frac, dp = 2) => { const v = Number(frac) * 100; return Math.abs(v) < 0.5 * 10 ** -dp ? (0).toFixed(dp) + "%" : `${v > 0 ? "+" : ""}${v.toFixed(dp)}%`; };
-  function rows(f, max, winners) {
-    return data.teams.map((name, i) => {
-      const v = f ? Number(f.scores[i]) : 0;
-      const w = f ? Math.round((Math.abs(v) / max) * 100) : 0;
-      const cls = v < 0 ? "neg" : "pos";
-      return `<tr class="${winners && winners.includes(i) ? "win" : ""}"><th>${esc(name)}<small>price move ${f ? signedPct(f.moves[i]) : "0.00%"}</small></th><td class="bar"><i class="${cls}" style="width:${w}%"></i></td><td class="num ${f ? cls : ""}">${f ? pct(v) : "0.000"}</td></tr>`;
-    }).join("");
+  function show(j) {
+    i = j;
+    const f = data.frames[j], x = geo.x[j];
+    curtain.style.transform = `translateX(${x + 2 - geo.plotLeft}px)`;
+    ends.forEach((e, t) => { e.style.transform = `translate(${x}px,${geo.y[j][t]}px)`; });
+    labs.forEach((e, t) => { e.style.transform = `translate(${x + 9}px,${geo.ly[j][t]}px)`; });
+    vals.forEach((v, t) => { v.textContent = f.s[t]; });
+    lanes.forEach((el) => { el.textContent = f.s[Number(el.dataset.live)]; });
+    range.value = String(j);
+    label.textContent = `Checkpoint ${f.k} of ${data.n}, ${utc(f.t)}${j === last ? ": final" : ""}`;
   }
-  function breakdown() {
-    const r = data.results;
-    return `<div class="rp-table"><table class="breakdown"><thead><tr><th>Team</th><td class="num">Return</td><td class="num">Max drop</td><td class="num">Risk<br>scale</td><td class="num">Bonus</td><td class="num">Score</td></tr></thead><tbody>${data.teams.map((name, i) => `
-<tr class="${data.winners.includes(i) ? "win" : ""}"><th>${esc(name)}</th><td class="num">${signedPct(r[i].twapReturn, 3)}</td><td class="num">${(Number(r[i].mdd) * 100).toFixed(3)}%</td><td class="num">${Number(r[i].kappa).toFixed(3)}</td><td class="num">${Number(r[i].bonus) ? signedPct(r[i].bonus, 3) : "none"}</td><td class="num">${pct(r[i].scoreScaled)}</td></tr>`).join("")}</tbody></table></div>
-<p class="fine">Score = risk scale x (return minus ${esc(data.lambdaDd)} x max drop) + bonus, shown x 100. Return is the average of the last 3 price checks against the start; max drop is the biggest fall from a high during the race. These are the settled values.</p>`;
+  function setPlaying(on) {
+    playing = on;
+    playBtn.setAttribute("aria-label", on ? "Pause replay" : "Play replay");
+    playBtn.querySelector("i").className = `fa-solid ${on ? "fa-pause" : "fa-play"}`;
   }
-  function frame(i) {
-    const max = Math.max(1, ...data.frames.flatMap((f) => f.scores.map((x) => Math.abs(Number(x)))));
-    const f = i < 0 ? null : data.frames[i];
-    dlg.querySelector(".rp-when").textContent = f ? `Price check ${f.k} of ${data.checkpoints}, ${utc(f.t)}` : `Start, ${utc(data.startTs)}: all teams level`;
-    dlg.querySelector(".rp-live tbody").innerHTML = rows(f, max, null);
-  }
-  function result() {
-    clearTimeout(timer);
-    const max = Math.max(1, ...data.frames.flatMap((f) => f.scores.map((x) => Math.abs(Number(x)))));
-    const last = data.frames[data.frames.length - 1];
-    dlg.querySelector(".rp-when").textContent = `Final, ${utc(data.endTs)}`;
-    dlg.querySelector(".rp-live tbody").innerHTML = rows(last, max, data.winners);
-    const names = data.winners.map((i) => data.teams[i]).join(" and ");
-    const who = data.winnerPlayers === 1 ? "1 player" : `${data.winnerPlayers} players`;
-    const ex = `https://explorer.solana.com/tx/${data.settleSig}${data.cluster === "mainnet" ? "" : `?cluster=${data.cluster}`}`;
-    dlg.querySelector(".rp-end").innerHTML = `
-<p><b>${esc(names)} won.</b> Its backers (${data.winnerPlayers === 0 ? "the house only" : `${who}${data.houseOnWinners ? " and the house" : ""}`}) split ${num(data.prize)} points: ${num(data.perPoint)} points back for each point entered.</p>
-${breakdown()}
-<p class="check"><button class="check-result ghost" data-round="${esc(data.roundId)}" data-hash="${esc(data.settlementHash)}"${data.settleSig ? ` data-tx="${esc(ex)}"` : ""}>Check this result</button> <span class="check-out" role="status"></span></p>
-<p class="fine">The check reruns the scoring code in your browser on every saved price (<a href="/rounds/${esc(data.roundId)}/settled.json">settled.json</a>) and compares the fingerprint with the one stored on-chain. From a terminal: <code>npm run round:verify -- settled.json ${esc(data.settlementHash)}</code> prints MATCH.</p>`;
-    dlg.querySelector(".rp-end").hidden = false;
-    dlg.querySelector(".rp-skip").hidden = true;
-    dlg.querySelector(".rp-again").hidden = false;
+  function stop() { clearTimeout(timer); timer = null; setPlaying(false); }
+  function tick() {
+    if (i >= last) return stop(); // stop condition: the last saved checkpoint
+    show(i + 1);
+    timer = i >= last ? (stop(), null) : setTimeout(tick, STEP);
   }
   function play() {
+    started = true;
+    if (i >= last) show(0);
+    setPlaying(true);
     clearTimeout(timer);
-    dlg.querySelector(".rp-end").hidden = true;
-    dlg.querySelector(".rp-skip").hidden = false;
-    dlg.querySelector(".rp-again").hidden = true;
-    const step = Math.max(600, Math.floor(26000 / data.frames.length)); // about 30 seconds in all
-    let i = -1;
-    frame(i);
-    const next = () => { i++; if (i >= data.frames.length) return result(); frame(i); timer = setTimeout(next, i === data.frames.length - 1 ? 1500 : step); };
-    timer = setTimeout(next, 2000);
+    timer = setTimeout(tick, STEP);
   }
-  function shell() {
-    dlg.innerHTML = `
-<div class="rp-head"><h2>Race replay <span class="when">Round ${esc(data.roundId)}, ${utc(data.startTs)} to ${utc(data.endTs)}</span></h2></div>
-<p class="rp-when muted"></p>
-<p class="fine">Score if the race ended here. Small number: each team's price move since the start (Fade the Crowd counts falls as gains).</p>
-<table class="standings rp-live"><tbody></tbody></table>
-<div class="rp-end" hidden></div>
-<p class="rp-actions"><button class="rp-skip ghost">Skip to result</button><button class="rp-again ghost" hidden>Watch again</button><button class="rp-close">Close replay</button></p>`;
-    dlg.querySelector(".rp-skip").onclick = result;
-    dlg.querySelector(".rp-again").onclick = play;
-    dlg.querySelector(".rp-close").onclick = () => dlg.close();
-  }
-  dlg.addEventListener("close", () => clearTimeout(timer));
-  open.onclick = async () => {
-    open.disabled = true;
-    try {
-      if (!data || data.roundId !== open.dataset.round) {
-        const r = await fetch("/api/replay");
-        if (!r.ok) throw new Error("Replay is not available right now.");
-        data = await r.json();
+
+  playBtn.addEventListener("click", () => (playing ? stop() : play()));
+  box.querySelector('[data-act="restart"]').addEventListener("click", () => { stop(); show(0); play(); });
+  box.querySelector('[data-act="end"]').addEventListener("click", () => { stop(); show(last); });
+  range.addEventListener("input", () => { stop(); started = true; show(Number(range.value)); });
+
+  // play once when the chart is first seen, pause while it is off screen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          if (!started && !reduce.matches) play();
+          else if (autoPaused) { autoPaused = false; play(); }
+        } else if (playing) { autoPaused = true; stop(); }
       }
-      shell();
-      dlg.showModal();
-      play();
-    } catch (e) {
-      const m = document.getElementById("msg"); m.hidden = false; m.className = "msg err"; m.textContent = e.message;
-    } finally { open.disabled = false; }
-  };
+    }, { threshold: 0.5 }).observe(svg);
+  }
+
+  // tap tooltip: team, checkpoint and score of the nearest saved point already shown
+  let tipTimer = null;
+  hit.addEventListener("click", (ev) => {
+    const r = svg.getBoundingClientRect(), k = geo.width / r.width;
+    const px = (ev.clientX - r.left) * k, py = (ev.clientY - r.top) * k;
+    let j = 0;
+    for (let q = 0; q <= i; q++) if (Math.abs(geo.x[q] - px) < Math.abs(geo.x[j] - px)) j = q;
+    let t = 0;
+    geo.y[j].forEach((y, q) => { if (Math.abs(y - py) < Math.abs(geo.y[j][t] - py)) t = q; });
+    const f = data.frames[j];
+    tip.textContent = `${data.teams[t]}, checkpoint ${f.k}: score ${f.s[t]}`;
+    tip.hidden = false;
+    const bw = fig.querySelector(".chart-box").clientWidth, tw = tip.offsetWidth;
+    const left = Math.min(Math.max(0, geo.x[j] / k - tw / 2), bw - tw), top = Math.max(0, geo.y[j][t] / k - 40);
+    tip.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => { tip.hidden = true; }, 4000);
+  });
+
+  show(last);
 })();

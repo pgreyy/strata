@@ -25,7 +25,7 @@ the race replay and the result check all work without one. A wallet (set to devn
 | :--- | :--- | :--- |
 | **[SCREENSHOT SLOT 1]** | Pick a team (open round, phone) | `docs/screenshots/1-pick-a-team.png` |
 | **[SCREENSHOT SLOT 2]** | Racing now (provisional standings) | `docs/screenshots/2-racing-now.png` |
-| **[SCREENSHOT SLOT 3]** | Race replay final screen with "Check this result" showing MATCH | `docs/screenshots/3-replay-check.png` |
+| **[SCREENSHOT SLOT 3]** | Race chart, final breakdown and "Check this result" showing MATCH | `docs/screenshots/3-replay-check.png` |
 
 <!-- <img src="docs/screenshots/1-pick-a-team.png" width="260"> <img src="docs/screenshots/2-racing-now.png" width="260"> <img src="docs/screenshots/3-replay-check.png" width="260"> -->
 
@@ -109,13 +109,16 @@ fallback (see Limits).
 
 ## Race replay and result check
 
-"Watch last race" replays the most recent settled round with a winner in about 30 seconds. At each saved checkpoint the
-bars show "score if the race ended here", computed from the prices in `settled.json` with the same scoring code that
-settled the round, plus each team's price move since the start. Nothing is interpolated. The final screen shows each
-team's return, max drawdown, risk scale, bonus and score, copied from the settlement; the server refuses to offer a
-replay whose last frame differs from the settled scores.
+The home page opens on the most recent settled round with a winner. Its race chart draws one line per team over the
+24 checkpoints, "score if the race ended here", computed from the prices in `settled.json` with the same scoring code
+that settled the round. Nothing is interpolated: scores start at checkpoint 3, where the 3-checkpoint average first
+exists. The replay plays once in about 30 seconds when the chart comes into view, with play, pause, restart, a scrubber
+and jump to end; under reduced motion it stays on the final frame. Teams differ by colour, dash pattern, end marker and
+icon. Below it, the final breakdown shows each team's settled return, max drawdown, risk scale and final score, and
+the settlement check shows the last replay score next to the settled score for every team; the server refuses to
+offer a replay whose last frame differs from the settled scores.
 
-"Check this result" (on the final replay screen and under Last result) loads the engine's own modules into the browser,
+"Check this result" (in the settlement check) loads the engine's own modules into the browser,
 rescores every team from `settled.json` and the draft in `snapshot.json`, and compares the recomputed fingerprint with
 the one stored on-chain, linking to the settlement transaction.
 
@@ -214,7 +217,7 @@ flowchart LR
   RUN["packages/oracle: round runner (tick: draft, create, house entries, settle)"] --> DATA
   RUN --> FILES[("round files: snapshot.json, settled.json")]
   RUN -->|create_round, settle_round| PROG["strata_arena program (Solana devnet)"]
-  WEB["apps/web: page, replay, free-play API"] --> FILES
+  WEB["apps/web: home and method pages, replay, free-play API"] --> FILES
   WEB --> ENG
   WEB -->|reads rounds and entries; sponsor countersigns joins and collects| PROG
   WALLET["Player wallet"] -->|signs join or collect| WEB
@@ -287,7 +290,8 @@ services for the website, the round runner and a Cloudflare tunnel, all restarti
 | `packages/engine` | Scoring, risk weights, guards, canonical JSON and fingerprints (`parimutuel.ts` is the earlier boost and pivot model, kept for its tests and not used by the program) |
 | `packages/data` | CoinGecko client, screening, drafting and settlement from history |
 | `packages/oracle` | Program client, round runner, free play, operator CLI |
-| `apps/web` | Server-rendered page, race replay, in-browser result check and free-play API |
+| `apps/web` | Server-rendered home and method pages (UI units in `apps/web/src/ui`), race replay, in-browser result check and free-play API |
+| `DESIGN.md` | The visual design system (tokens in `apps/web/public/tokens.css`, components in `components.css` and `site.css`) |
 | `spikes/` | Early experiments, kept for reference |
 | `STRATA_SPEC.md`, `SPIKE_NOTES.md` | The original design and spike notes; where they differ from this README, the code and this README are current |
 

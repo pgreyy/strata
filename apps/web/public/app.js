@@ -42,7 +42,9 @@
     if (!provider) return openInWallet(), null;
     const r = await provider.connect();
     wallet = (r?.publicKey || provider.publicKey).toString();
-    const b = $("#wallet"); b.textContent = wallet.slice(0, 4) + "…" + wallet.slice(-4); b.classList.add("on");
+    const b = $("#wallet"); b.textContent = `Connected ${wallet.slice(0, 4)}…${wallet.slice(-4)}`; b.classList.remove("btn-primary"); b.disabled = true;
+    document.body.classList.add("connected"); // step 2: the join buttons appear
+    msg("Wallet connected. Pick a team below.");
     await loadMine();
     return wallet;
   }
@@ -56,11 +58,11 @@
       const state = e.claimed ? "collected" : e.status === "open" ? "in play" : e.status === "cancelledRefundable" ? "refund ready" : e.won ? "won" : "lost";
       li.innerHTML = `<span>Round ${e.id}: ${names[e.team]}, ${e.amount} points, ${state}</span>`;
       if (e.collectable) {
-        const b = document.createElement("button"); b.textContent = e.status === "cancelledRefundable" ? "Collect refund" : "Collect win";
+        const b = document.createElement("button"); b.className = "btn btn-primary"; b.textContent = e.status === "cancelledRefundable" ? "Collect refund" : "Collect win";
         b.onclick = () => run(b, async () => { const { tx } = await post("/api/collect", { wallet, round: e.id }); const s = await signAndSubmit(tx); msg(`Collected. Transaction ${s.signature.slice(0, 12)}…`); await loadMine(); });
         li.appendChild(b);
       }
-      if (e.id === S.open) document.querySelectorAll(".join").forEach((b) => { b.disabled = true; if (Number(b.dataset.team) === e.team) { b.textContent = "Joined"; b.closest(".team").classList.add("picked"); } });
+      if (e.id === S.open) document.querySelectorAll(".join").forEach((b) => { b.disabled = true; if (Number(b.dataset.team) === e.team) { b.textContent = "Joined"; b.closest(".lane").classList.add("picked"); } });
       list.appendChild(li);
     }
     $("#mine").hidden = !(r.entries || []).length;

@@ -6,11 +6,14 @@ import { D, applyBasisGuard, configFromRecord, guardedReturns, liquidityCheck, s
 /** scores: scaled (1e8) score if the race ended at checkpoint k. moves: each team's return since the start on the
  *  scoring path (weights applied, guards applied, Fade the Crowd reversed), as a decimal fraction. */
 export type ReplayFrame = { k: number; t: number; scores: string[]; moves: string[] };
+/** One team in the replayed round: its assets with their raw price change over the race (first to last saved price),
+ *  entries (house counted out), points staked, house points, and how many saved checkpoint prices were missing. */
+export type ReplayLane = { assets: { symbol: string; name: string; change: string; frozen: boolean }[]; entries: number; pool: number; house: number; missing: number };
 /** Settled breakdown per team, copied from the published payload (not recomputed for display). */
 export type ReplayTeamResult = { twapReturn: string; mdd: string; kappa: string; bonus: string; score: string; scoreScaled: string };
 export type Replay = {
   roundId: string; startTs: number; endTs: number; checkpoints: number; firstScored: number;
-  teams: string[]; frames: ReplayFrame[]; finalScores: string[]; results: ReplayTeamResult[]; lambdaDd: string; winners: number[];
+  teams: string[]; cadenceSec: number; lanes: ReplayLane[]; frames: ReplayFrame[]; finalScores: string[]; results: ReplayTeamResult[]; lambdaDd: string; winners: number[];
   prize: number; winningPool: number; perPoint: number; winnerPlayers: number; houseOnWinners: boolean;
   settlementHash: string; settleSig?: string; cluster: string;
 };
@@ -43,6 +46,7 @@ export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPay
 export function buildReplay(o: {
   snapshot: RoundSnapshot; payload: SettlementPayload; settlementHash: string; settleSig?: string; cluster: string; teamNames: string[];
   winners: number[]; prize: number; winningPool: number; winnerPlayers: number; houseOnWinners: boolean;
+  entries: { entries: number; pool: number; house: number }[];
 }): Replay {
   const frames = checkpointScores(o.snapshot, o.payload);
   const last = frames[frames.length - 1];
@@ -59,7 +63,17 @@ export function buildReplay(o: {
     frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String), moves: f.moves })),
     finalScores: settled,
     results: o.payload.squads.map((sq) => ({ twapReturn: sq.twapReturn, mdd: sq.mdd, kappa: sq.kappa, bonus: sq.bonus, score: sq.score, scoreScaled: sq.scoreScaled })),
-    lambdaDd: String(o.snapshot.config.lambdaDd), winners: o.winners, prize: o.prize, winningPool: o.winningPool, perPoint: o.prize / o.winningPool,
+    lambdaDd: String(o.snapshot.config.lambdaDd),
+    cadenceSec: o.snapshot.cadenceSec,
+    lanes: o.snapshot.squads.map((sq, i) => {
+      const settledSq = o.payload.squads[i];
+      const assets = sq.assets.map((a) => {
+        const s = settledSq.assets.find((x) => x.id === a.id)!;
+        return { symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], change: D(s.prices[s.prices.length - 1]).div(D(s.prices[0])).sub(1).toString(), frozen: s.frozenAll };
+      });
+      const missing = settledSq.assets.reduce((n, a) => n + a.filled.filter(Boolean).length, 0);
+      return { assets, missing, ...(o.entries[i] ?? { entries: 0, pool: 0, house: 0 }) };
+    }), winners: o.winners, prize: o.prize, winningPool: o.winningPool, perPoint: o.prize / o.winningPool,
     winnerPlayers: o.winnerPlayers, houseOnWinners: o.houseOnWinners, settlementHash: o.settlementHash, settleSig: o.settleSig, cluster: o.cluster,
   };
 }

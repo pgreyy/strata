@@ -1,0 +1,69 @@
+/* Strata tokens: primitive -> semantic -> component. Components read only --st-* and component names. */
+
+:root {
+  /* 1. Primitive */
+  --p-paper-50: #FAF8F4;
+  --p-paper-100: #F3F0E9;
+  --p-paper-200: #DDD8CC;
+  --p-stone-500: #8C8678;
+  --p-ink-900: #15181C;
+  --p-ink-700: #3A4048;
+  --p-ink-500: #5A626C;
+  --p-blue-600: #1D5FA6;
+  --p-vermillion-600: #B04410;
+  --p-ochre-700: #7A5C00;
+  --p-slate-700: #45505E;
+  --p-green-700: #1A7F37;
+  --p-red-700: #B42318;
+  --p-font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --p-space-1: 4px; --p-space-2: 8px; --p-space-3: 12px; --p-space-4: 16px; --p-space-6: 24px; --p-space-10: 40px;
+  --p-radius-1: 6px; --p-radius-2: 10px;
+  --p-dur-fast: 120ms;
+
+  /* 2. Semantic */
+  --st-paper: var(--p-paper-50);
+  --st-surface: var(--p-paper-100);
+  --st-line: var(--p-paper-200);
+  --st-line-strong: var(--p-stone-500);
+  --st-ink: var(--p-ink-900);
+  --st-ink-soft: var(--p-ink-700);
+  --st-muted: var(--p-ink-500);
+  --st-focus: var(--p-blue-600);
+  --st-positive: var(--p-green-700);
+  --st-danger: var(--p-red-700);
+  --st-team-vault: var(--p-blue-600);
+  --st-team-trend: var(--p-vermillion-600);
+  --st-team-micro: var(--p-ochre-700);
+  --st-team-fade: var(--p-slate-700);
+  --st-font-sans: var(--p-font-sans);
+  --st-font-data: var(--p-font-mono);
+  --st-gap: var(--p-space-2);
+  --st-pad-row: var(--p-space-3);
+  --st-pad-panel: var(--p-space-4);
+  --st-gap-section: var(--p-space-10);
+  --st-radius-control: var(--p-radius-1);
+  --st-radius-panel: var(--p-radius-2);
+
+  /* 3. Component */
+  --lane-bg: var(--st-surface);
+  --lane-edge-width: 4px;
+  --btn-bg: var(--st-ink);
+  --btn-fg: var(--st-paper);
+  --field-border: var(--st-line-strong);
+  --chart-grid: var(--st-line);
+  --chart-zero: var(--st-ink-soft);
+  --chart-w-vault: 2.5px;  /* line widths and dash patterns are set per team in components.css */
+}
+
+*,*::before,*::after { box-sizing: border-box; }
+html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--st-paper); color: var(--st-ink); font: 400 1rem/1.5 var(--st-font-sans); min-height: 100vh; }
+@supports (min-height: 100dvh) { body { min-height: 100dvh; } }
+h1,h2,h3 { text-wrap: balance; margin: 0; }
+p { text-wrap: pretty; }
+a { color: var(--st-focus); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--st-focus); outline-offset: 2px; }
+.num { font-family: var(--st-font-data); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

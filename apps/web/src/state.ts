@@ -8,20 +8,20 @@ import type { CoinGeckoClient } from "@strata/data";
 import { buildReplay, type Replay } from "./replay.ts";
 
 export const TEAMS = [
-  { name: "Wall Street Vault", blurb: "Tokenized stocks, ETFs and gold." },
-  { name: "Trend Leaders", blurb: "Mid-cap Solana tokens with the strongest momentum over the last 6 hours." },
-  { name: "Micro-Cap Pack", blurb: "Busy small-cap Solana tokens that pass depth and wash-trading checks." },
-  { name: "Fade the Crowd", blurb: "Today's hottest gainers, scored in reverse. Wins if the hype cools." },
+  { key: "vault", short: "Vault", icon: "fa-building-columns", name: "Wall Street Vault", blurb: "Tokenized stocks, ETFs and gold." },
+  { key: "trend", short: "Trend", icon: "fa-arrow-trend-up", name: "Trend Leaders", blurb: "Mid-cap Solana tokens with the strongest momentum over the last 6 hours." },
+  { key: "micro", short: "Micro", icon: "fa-coins", name: "Micro-Cap Pack", blurb: "Busy small-cap Solana tokens that pass depth and wash-trading checks." },
+  { key: "fade", short: "Fade", icon: "fa-arrow-trend-down", name: "Fade the Crowd", blurb: "Today's hottest gainers, scored in reverse. Wins if the hype cools." },
 ];
 
-export type AssetView = { symbol: string; name: string; weightPct: number };
+export type AssetView = { id: string; symbol: string; name: string; weightPct: number; change?: number | null };
 /** entries and pool include every entry; `house` is the house entry's points on this team (0 if none), counted out of `entries`. */
-export type TeamView = { idx: number; name: string; blurb: string; assets: AssetView[]; entries: number; pool: number; house: number; provisionalPct?: number | null };
+export type TeamView = { idx: number; key: string; short: string; icon: string; name: string; blurb: string; assets: AssetView[]; entries: number; pool: number; house: number; provisionalPct?: number | null };
 export type RoundView = {
   id: string; openTs: number; startTs: number; endTs: number; status: string; snapshotHash: string; teams: TeamView[];
   createSig?: string; settleSig?: string; winners?: number[]; scores?: number[]; settlementHash?: string; refund?: boolean; prize?: number;
 };
-export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null; replayRound: string | null };
+export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null; replayRound: string | null; replay: Replay | null };
 
 const pts = (x: bigint) => Number(x) / 1e6;
 
@@ -29,7 +29,7 @@ function view(id: string, r: RoundAccount, store: RoundStore): RoundView {
   const d = store.draft(id), ch = store.chain(id);
   const teams = (d?.snapshot.squads ?? []).map((sq, i) => ({
     idx: i, ...TEAMS[i],
-    assets: sq.assets.map((a) => ({ symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], weightPct: Math.round(Number(a.weight) / 1e7) })),
+    assets: sq.assets.map((a) => ({ id: a.id, symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], weightPct: Math.round(Number(a.weight) / 1e7) })),
     entries: r.entries[i], pool: pts(r.factionPools[i]), house: 0,
   }));
   const v: RoundView = { id, openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, snapshotHash: r.snapshotHash, teams, createSig: ch?.createSig, settleSig: ch?.settleSig };
@@ -67,7 +67,7 @@ export class StateSource {
   readonly cluster: string;
   readonly ttlMs: number;
   private cached: { at: number; s: PageState } | null = null;
-  private prov: { id: string; at: number; from: number; pct: Map<number, number | null> } | null = null;
+  private prov: { id: string; at: number; from: number; pct: Map<number, number | null>; asset: Map<string, number | null> } | null = null;
   constructor(o: { arena: ArenaClient; store: RoundStore; cg: CoinGeckoClient | null; cluster: string; ttlMs?: number }) {
     this.arena = o.arena; this.store = o.store; this.cg = o.cg; this.cluster = o.cluster; this.ttlMs = o.ttlMs ?? 10_000;
   }
@@ -88,10 +88,10 @@ export class StateSource {
     let provisionalAt: number | null = null, provisionalFrom: number | null = null;
     if (racing) {
       const p = await this.provisional(racing.id).catch(() => null);
-      if (p) { provisionalAt = p.at; provisionalFrom = p.from; for (const t of racing.teams) t.provisionalPct = p.pct.get(t.idx) ?? null; }
+      if (p) { provisionalAt = p.at; provisionalFrom = p.from; for (const t of racing.teams) { t.provisionalPct = p.pct.get(t.idx) ?? null; for (const a of t.assets) a.change = p.asset.get(a.id) ?? null; } }
     }
     const replay = await this.replay().catch((e) => { console.error(`replay unavailable: ${e.message}`); return null; });
-    const s: PageState = { cluster: this.cluster, programId: this.arena.programId.toBase58(), mint: cfg?.stakeMint.toBase58() ?? "", now, open, racing, last, provisionalAt, provisionalFrom, replayRound: replay?.roundId ?? null };
+    const s: PageState = { cluster: this.cluster, programId: this.arena.programId.toBase58(), mint: cfg?.stakeMint.toBase58() ?? "", now, open, racing, last, provisionalAt, provisionalFrom, replayRound: replay?.roundId ?? null, replay };
     this.cached = { at: Date.now(), s };
     return s;
   }
@@ -113,6 +113,8 @@ export class StateSource {
     const base = new Map(Object.entries(saved.prices));
     const snap = this.store.draft(id)!.snapshot;
     const pct = new Map<number, number | null>();
+    const asset = new Map<string, number | null>();
+    for (const sq of snap.squads) for (const a of sq.assets) { const p0 = base.get(a.id), p1 = prices.get(a.id); asset.set(a.id, p0 && p1 ? p1 / p0 - 1 : null); }
     snap.squads.forEach((sq, i) => {
       let acc = 0, ok = true;
       for (const a of sq.assets) {
@@ -122,7 +124,7 @@ export class StateSource {
       }
       pct.set(i, ok ? (sq.archetype === "FADE" ? -acc : acc) * Number(sq.kappa) * 100 : null);
     });
-    this.prov = { id, at: Date.now(), from: saved.from, pct };
+    this.prov = { id, at: Date.now(), from: saved.from, pct, asset };
     return this.prov;
   }
 
@@ -142,6 +144,7 @@ export class StateSource {
         snapshot: settled.snapshot, payload: settled.payload, settlementHash: settled.hash, settleSig: this.store.chain(id)?.settleSig, cluster: this.cluster,
         teamNames: TEAMS.map((t) => t.name), winners, prize: pts(r.prize), winningPool: pts(r.winningPool),
         winnerPlayers: winners.reduce((a, i) => a + v.teams[i].entries, 0), houseOnWinners: winners.some((i) => v.teams[i].house > 0),
+        entries: v.teams.map((t) => ({ entries: t.entries, pool: t.pool, house: t.house })),
       });
       return this.replayCache;
     }
