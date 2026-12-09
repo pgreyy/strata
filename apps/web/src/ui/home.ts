@@ -22,7 +22,7 @@ function liveEdges(s: PageState) {
     const age = s.provisionalAt ? Math.floor((Date.now() - s.provisionalAt) / 1000) : null;
     if (age === null) out.push(EdgeState("stale", "Live prices are not available right now, so the provisional standings are empty. The final result does not depend on them.", { label: "Reload the page", href: "/", icon: "fa-rotate-right" }));
     else if (age > STALE_SEC) out.push(EdgeState("stale", `Live prices are ${Math.round(age / 60)} minutes old.`, { label: "Reload the page", href: "/", icon: "fa-rotate-right" }));
-    const gone = s.racing.teams.flatMap((t) => t.assets.filter((a) => a.change === null).map((a) => a.symbol));
+    const gone = s.racing.teams.flatMap((t) => t.assets.filter((a) => a.change === null && !a.excluded).map((a) => a.symbol));
     if (age !== null && gone.length) out.push(EdgeState("missing", `No live price for ${gone.join(", ")} right now. At settlement a missing checkpoint price is carried forward and counts as no change.`, { label: "Read the missing price rule", href: "/method#missing", icon: "fa-book" }));
   }
   return out.join("");
@@ -75,9 +75,10 @@ function racingSection(s: PageState) {
 ${RoundHeader({ id: r.id, state: "running", startTs: r.startTs, endTs: r.endTs, now: s.now, level: 3 })}
 ${Lanes(rows.map((t) => TeamLane({
     key: t.key, icon: t.icon, name: t.name, idx: t.idx, assetsLabel: `${t.name} live price change`,
-    assets: t.assets.map((a) => ({ symbol: a.symbol, name: a.name, value: a.change == null ? "no price" : pct1(a.change) })),
+    assets: t.assets.map((a) => ({ symbol: a.symbol, name: a.name, value: a.excluded ? "excluded: drained pool" : a.change == null ? "no price" : pct1(a.change), cls: a.excluded ? "muted" : "" })),
     entries: t.entries, pool: t.pool, house: t.house,
     score: { label: "Provisional", value: t.provisionalPct == null ? "n/a" : pct1(t.provisionalPct / 100) },
+    note: t.assets.some((a) => a.excluded) ? "Drained pool: its reserve is missing or down more than 35% since the draft. Settlement counts it as no change, so it adds nothing here." : undefined,
   })), "Teams racing now")}
 <p class="fine">Provisional, from live CoinGecko prices since the first reading after the start, scaled for each team's risk. The final score also subtracts drawdown and uses every 5-minute checkpoint.</p>
 </section>`;

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { PublicKey } from "@solana/web3.js";
 import type { ArenaClient, RoundAccount, RoundStore } from "@strata/oracle";
 import type { CoinGeckoClient } from "@strata/data";
+import { configFromRecord, liquidityCheck } from "@strata/engine";
 import { buildReplay, type Replay } from "./replay.ts";
 
 export const TEAMS = [
@@ -14,7 +15,9 @@ export const TEAMS = [
   { key: "fade", short: "Fade", icon: "fa-arrow-trend-down", name: "Fade the Crowd", blurb: "Today's hottest gainers, scored in reverse. Wins if the hype cools." },
 ];
 
-export type AssetView = { id: string; symbol: string; name: string; weightPct: number; change?: number | null };
+/** excluded: the pool's live reserve is missing or down more than the settlement limit since the draft, so settlement
+ *  would count the asset as no change (display only; the same liquidityCheck rule settlement uses). */
+export type AssetView = { id: string; symbol: string; name: string; weightPct: number; change?: number | null; excluded?: boolean };
 /** entries and pool include every entry; `house` is the house entry's points on this team (0 if none), counted out of `entries`. */
 export type TeamView = { idx: number; key: string; short: string; icon: string; name: string; blurb: string; assets: AssetView[]; entries: number; pool: number; house: number; provisionalPct?: number | null };
 export type RoundView = {
@@ -43,21 +46,27 @@ function view(id: string, r: RoundAccount, store: RoundStore): RoundView {
   return v;
 }
 
-/** Live prices for the racing round's assets: one pools/multi call and one simple/price call, cached by the caller. */
-async function livePrices(cg: CoinGeckoClient, store: RoundStore, id: string): Promise<Map<string, number>> {
+/** Live prices for the racing round's assets, plus live pool reserves (USD, as strings; absent when not reported):
+ *  one pools/multi call and one simple/price call, cached by the caller. */
+async function livePrices(cg: CoinGeckoClient, store: RoundStore, id: string): Promise<{ prices: Map<string, number>; reserves: Map<string, string> }> {
   const assets = store.draft(id)!.snapshot.squads.flatMap((s) => s.assets);
   const out = new Map<string, number>();
+  const reserves = new Map<string, string>();
   const pools = assets.filter((a) => a.source === "pool").map((a) => a.poolAddress!);
   if (pools.length) {
     const j = await cg.get(`onchain:/networks/solana/pools/multi/${pools.join(",")}`, { cache: false });
-    for (const p of j.data ?? []) { const px = Number(p.attributes?.base_token_price_usd); if (px > 0) out.set(`pool:solana:${p.attributes.address}`, px); }
+    for (const p of j.data ?? []) {
+      const key = `pool:solana:${p.attributes?.address}`;
+      const px = Number(p.attributes?.base_token_price_usd); if (px > 0) out.set(key, px);
+      const rv = Number(p.attributes?.reserve_in_usd); if (p.attributes?.reserve_in_usd != null && Number.isFinite(rv)) reserves.set(key, String(rv));
+    }
   }
   const coins = assets.filter((a) => a.source === "coin").map((a) => a.coinId!);
   if (coins.length) {
     const j = await cg.get(`/simple/price?ids=${coins.join(",")}&vs_currencies=usd`, { cache: false });
     for (const c of coins) { const px = Number(j[c]?.usd); if (px > 0) out.set(`coin:${c}`, px); }
   }
-  return out;
+  return { prices: out, reserves };
 }
 
 export class StateSource {
@@ -67,7 +76,7 @@ export class StateSource {
   readonly cluster: string;
   readonly ttlMs: number;
   private cached: { at: number; s: PageState } | null = null;
-  private prov: { id: string; at: number; from: number; pct: Map<number, number | null>; asset: Map<string, number | null> } | null = null;
+  private prov: { id: string; at: number; from: number; pct: Map<number, number | null>; asset: Map<string, number | null>; excluded: Set<string> } | null = null;
   constructor(o: { arena: ArenaClient; store: RoundStore; cg: CoinGeckoClient | null; cluster: string; ttlMs?: number }) {
     this.arena = o.arena; this.store = o.store; this.cg = o.cg; this.cluster = o.cluster; this.ttlMs = o.ttlMs ?? 10_000;
   }
@@ -88,7 +97,7 @@ export class StateSource {
     let provisionalAt: number | null = null, provisionalFrom: number | null = null;
     if (racing) {
       const p = await this.provisional(racing.id).catch(() => null);
-      if (p) { provisionalAt = p.at; provisionalFrom = p.from; for (const t of racing.teams) { t.provisionalPct = p.pct.get(t.idx) ?? null; for (const a of t.assets) a.change = p.asset.get(a.id) ?? null; } }
+      if (p) { provisionalAt = p.at; provisionalFrom = p.from; for (const t of racing.teams) { t.provisionalPct = p.pct.get(t.idx) ?? null; for (const a of t.assets) { a.change = p.asset.get(a.id) ?? null; a.excluded = p.excluded.has(a.id); } } }
     }
     const replay = await this.replay().catch((e) => { console.error(`replay unavailable: ${e.message}`); return null; });
     const s: PageState = { cluster: this.cluster, programId: this.arena.programId.toBase58(), mint: cfg?.stakeMint.toBase58() ?? "", now, open, racing, last, provisionalAt, provisionalFrom, replayRound: replay?.roundId ?? null, replay };
@@ -103,7 +112,7 @@ export class StateSource {
   private async provisional(id: string) {
     if (!this.cg) return null;
     if (this.prov && this.prov.id === id && Date.now() - this.prov.at < 60_000) return this.prov;
-    const prices = await livePrices(this.cg, this.store, id);
+    const { prices, reserves } = await livePrices(this.cg, this.store, id);
     // baseline: the first prices seen after the start, saved with the round files so a restart keeps it
     const file = join(this.store.dir, id, "provisional-baseline.json");
     const saved: { from: number; prices: Record<string, number> } = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : { from: Math.floor(Date.now() / 1000), prices: {} };
@@ -114,17 +123,21 @@ export class StateSource {
     const snap = this.store.draft(id)!.snapshot;
     const pct = new Map<number, number | null>();
     const asset = new Map<string, number | null>();
+    // settlement's reserve rule on the live reserve: such an asset counts as no change, so it adds 0 here too
+    const lc = configFromRecord(snap.config);
+    const excluded = new Set(snap.squads.flatMap((sq) => sq.assets).filter((a) => !liquidityCheck(a.reserveUsdAtDraft, reserves.get(a.id) ?? null, a.source === "pool", lc.liquidityDropBps).ok).map((a) => a.id));
     for (const sq of snap.squads) for (const a of sq.assets) { const p0 = base.get(a.id), p1 = prices.get(a.id); asset.set(a.id, p0 && p1 ? p1 / p0 - 1 : null); }
     snap.squads.forEach((sq, i) => {
       let acc = 0, ok = true;
       for (const a of sq.assets) {
         const p0 = base!.get(a.id), p1 = prices.get(a.id);
+        if (excluded.has(a.id)) continue;
         if (!p0 || !p1) { ok = false; break; }
         acc += (Number(a.weight) / 1e9) * (p1 / p0 - 1);
       }
       pct.set(i, ok ? (sq.archetype === "FADE" ? -acc : acc) * Number(sq.kappa) * 100 : null);
     });
-    this.prov = { id, at: Date.now(), from: saved.from, pct, asset };
+    this.prov = { id, at: Date.now(), from: saved.from, pct, asset, excluded };
     return this.prov;
   }
 
