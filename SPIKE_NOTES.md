@@ -1,5 +1,8 @@
 # Spike Notes
 
+> Notes from the early spikes, kept as a record. Rules described here may have changed since: `README.md` describes the
+> game as implemented.
+
 ## Spike 01: CoinGecko data (status: PASS, Analyst key verified 2026-12-06)
 
 Run: `npm run spike:01` (reads `COINGECKO_API_KEY` and `COINGECKO_PLAN` from `.env`).
@@ -282,7 +285,7 @@ Authorization, Content-Encoding, Accept-Encoding, X-Accept-Action-Version, X-Acc
 6. `@solana/web3.js` `confirmTransaction` leaves a websocket open, so `node --test` never exits after passing. The suite
    uses `--test-force-exit`.
 7. `@anchor-lang/core` is CommonJS: from ES modules use the default import (`import anchor from ...`), not named imports.
-8. The spec's title `Strata — 24h Squad Arena` contains an em dash, which the copy rules forbid: it is `Strata: 24h Squad Arena`.
+8. The spec's title used an em dash, which the copy rules forbid: it is `Strata: 24h Squad Arena`.
 9. Deferred to Phase 3: `/api/actions/pivot/{id}` and `/api/actions/claim/{id}` (the spec lists them; this spike covers
    stake), a PNG card image (X link previews may not render SVG), and response caching for bursty GETs.
 

@@ -66,3 +66,12 @@ footer .cg{color:var(--ink);font-weight:600}
 .rp-end{margin-top:10px}
 .rp-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 @media (max-width:480px){.replay{width:100vw;height:100dvh;margin:0;border:0}}
+.replay .rp-table{overflow-x:auto;margin-top:8px}
+.breakdown{font-size:12px}
+.breakdown th{font-weight:600;white-space:normal;padding-right:6px}
+.breakdown td.num{padding-left:6px}
+.breakdown th,.breakdown td{padding:6px 4px 6px 0}
+.breakdown thead td{color:var(--mid);font-weight:400}
+.check{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0 0}
+.check-out{font-size:13px}
+.check-out.ok b{color:var(--pos)}.check-out.err b,.check-out.err{color:var(--neg)}

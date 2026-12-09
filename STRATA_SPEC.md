@@ -1,7 +1,11 @@
-# STRATA (`STRATA_SPEC.md`) — Build-Ready Technical & Game Specification
+# STRATA (`STRATA_SPEC.md`): Build-Ready Technical & Game Specification
+
+> **Status:** this is the original design. The shipped game differs: 2-hour rounds (24 checkpoints, 5 minutes apart),
+> free-play points instead of USDC, entries open until the start, no boost, no pivot, no fees, one entry per wallet, no
+> Blinks or cNFTs (badges are an on-chain win counter). See `README.md` for the rules as implemented.
 
 > **Product Name:** **Strata** (evolved from the AlphaArena concept)  
-> **Target Hackathon:** Long Tail Hackathon (CoinGecko API × Superteam × Solana Mobile) — **Track 3: Consumer Apps**  
+> **Target Hackathon:** Long Tail Hackathon (CoinGecko API × Superteam × Solana Mobile): **Track 3: Consumer Apps**  
 > **Target Audience:** the build team (executing against this spec in a phased spike-first build)
 
 ---
@@ -9,7 +13,7 @@
 ## 1. Core Game-Market Thesis & Human-First UX Layer
 
 ### 1.1 Core Game-Market Thesis
-**Strata** is a 24-hour, multi-phase, risk-budgeted faction arena on Solana where players draft and back **Equal Risk Contribution (ERC) Asset Squads**—pitting tokenized Wall Street stocks, ETFs, and commodities against volatility-normalized Solana long-tail sector cohorts—using real-time CoinGecko market and onchain pool data. Instead of settling on noisy 24-hour spot percentage jumps that invite last-minute "painting the tape" on thin pools, Strata scores **Volatility-Scaled TWAP Alpha** penalized by **Intraday Max Drawdown (MDD)** across a structured 24-hour round lifecycle. Players enter, pivot mid-round, and claim USDC parimutuel payouts directly inside X and Telegram via **Solana Actions & Blinks**, while earning **non-transferable cNFT Tactical Doctrines** across seasonal leagues.
+**Strata** is a 24-hour, multi-phase, risk-budgeted faction arena on Solana where players draft and back **Equal Risk Contribution (ERC) Asset Squads**, pitting tokenized Wall Street stocks, ETFs, and commodities against volatility-normalized Solana long-tail sector cohorts, using real-time CoinGecko market and onchain pool data. Instead of settling on noisy 24-hour spot percentage jumps that invite last-minute "painting the tape" on thin pools, Strata scores **Volatility-Scaled TWAP Alpha** penalized by **Intraday Max Drawdown (MDD)** across a structured 24-hour round lifecycle. Players enter, pivot mid-round, and claim USDC parimutuel payouts directly inside X and Telegram via **Solana Actions & Blinks**, while earning **non-transferable cNFT Tactical Doctrines** across seasonal leagues.
 
 ### 1.2 Human-First Naming, Callsigns & Blink Copy Layer
 Regular users should never have to decode quant jargon or internal archetype names before placing a stake. Every faction exposes a **human-readable display name**, a **short tactical callsign**, a **plain-English squad summary**, and **action-verb Blink buttons** ($\le 5$ words starting with a verb, as required by the Solana Actions spec).
@@ -19,13 +23,13 @@ Regular users should never have to decode quant jargon or internal archetype nam
 | **Citadel** | **Wall Street Vault** | `VAULT` | 3 tokenized stocks, ETFs, or gold assets screened for liquidity & steady price action. | `Back Wall Street Vault` · `Stake 10 USDC on Vault` |
 | **Vanguard** | **Trend Leaders** | `TREND` | 3 mid-cap Solana narrative leaders with strong multi-day momentum. | `Back Trend Leaders` · `Stake 10 USDC on Trend` |
 | **Swarm** | **Micro-Cap Pack** | `PACK` | 3 high-activity Solana long-tail DEX tokens with strict pool-depth & wash filters. | `Back Micro-Cap Pack` · `Stake 10 USDC on Pack` |
-| **Contrarian** | **Fade the Crowd** | `FADE` | 3 overheated top gainers scored inversely—wins if hype cools off. | `Back Fade the Crowd` · `Stake 10 USDC on Fade` |
+| **Contrarian** | **Fade the Crowd** | `FADE` | 3 overheated top gainers scored inversely, wins if hype cools off. | `Back Fade the Crowd` · `Stake 10 USDC on Fade` |
 
 **Plain-English Round Phase Labels (Shown in UI & Blinks):**
-* **Hours 0–6 — `Early Lock (1.25x–1.00x Boost)`:** "Early entries get a bigger share of the prize pool if your squad wins."
-* **Hours 6–18 — `Mid-Round Pivot (1.00x Shares)`:** "Squads are live. You can stake at 1x or shift up to 50% of a stake to another squad (4% switch fee)."
-* **Hours 18–24 — `Final Stretch (Locked)`:** "Stakes & pivots locked. Final hourly averages decide the winner."
-* **Settled — `Round Complete (Claim Ready)`:** "Scores finalized onchain. Winners can claim USDC and track streaks."
+* **Hours 0 to 6: `Early Lock (1.25x to 1.00x Boost)`:** "Early entries get a bigger share of the prize pool if your squad wins."
+* **Hours 6 to 18: `Mid-Round Pivot (1.00x Shares)`:** "Squads are live. You can stake at 1x or shift up to 50% of a stake to another squad (4% switch fee)."
+* **Hours 18 to 24: `Final Stretch (Locked)`:** "Stakes & pivots locked. Final hourly averages decide the winner."
+* **Settled: `Round Complete (Claim Ready)`:** "Scores finalized onchain. Winners can claim USDC and track streaks."
 
 ---
 
@@ -107,15 +111,15 @@ To keep low-volatility RWA squads and higher-volatility Solana squads competitiv
 
 #### D. Parimutuel Pool, Early Boost & Tactical Pivot Math
 * **Round Timeline (24h total, configurable in tests):**
-  * `Phase 1 (0h – 6h)`: Early conviction window. Share weight multiplier decays linearly from `12500` ($1.25\times$) at $t=0$ to `10000` ($1.00\times$) at $t=6\text{h}$ (basis points, `BPS_SCALE = 10_000`).
-  * `Phase 2 (6h – 18h)`: Active skirmish & pivot window. New stakes get `10000` ($1.00\times$) share weight. A user may perform **at most 1 Tactical Pivot** per round, moving up to `50%` (`5000` bps) of their current stake on Squad $A$ to Squad $B$ ($B \ne A$). A `4%` (`400` bps) pivot fee is deducted from the pivoted amount and retained in the round's distributable/fee accounting (specify exact routing in Anchor and test thoroughly).
-  * `Phase 3 (18h – 24h)`: Locked window. No new stakes or pivots; settlement oracle runs after `24h`.
+  * `Phase 1 (0h to 6h)`: Early conviction window. Share weight multiplier decays linearly from `12500` ($1.25\times$) at $t=0$ to `10000` ($1.00\times$) at $t=6\text{h}$ (basis points, `BPS_SCALE = 10_000`).
+  * `Phase 2 (6h to 18h)`: Active skirmish & pivot window. New stakes get `10000` ($1.00\times$) share weight. A user may perform **at most 1 Tactical Pivot** per round, moving up to `50%` (`5000` bps) of their current stake on Squad $A$ to Squad $B$ ($B \ne A$). A `4%` (`400` bps) pivot fee is deducted from the pivoted amount and retained in the round's distributable/fee accounting (specify exact routing in Anchor and test thoroughly).
+  * `Phase 3 (18h to 24h)`: Locked window. No new stakes or pivots; settlement oracle runs after `24h`.
 * **Payout & Edge Cases:**
   * **Protocol Fee:** Deduct `fee_bps` (e.g., `200` bps = `2%`) from the total distributable pool at settlement (or on claim) and send to `treasury_ata`.
   * **Winning Squad Shares:** Each user's effective shares on Squad $S$ are $\text{shares} = \sum \frac{\text{amount}_k \times \text{weight\_bps}_k}{10\_000}$. Winning squad users split the net prize pool pro-rata by their winning squad share balance.
-  * **Edge Case 1 — Zero or Single-Squad Stakes:** If total round pool is `0`, or if only 1 squad received stakes (no opposing pool), allow `refund` of original staked USDC with `0` penalty.
-  * **Edge Case 2 — Tie / All-Negative Scores:** Define deterministic tie-breaking (e.g., highest $\text{Score}_S$ wins; if exact tie, highest `total_pool_usd` or split evenly among tied squads). If all squads have negative scores, the highest (least-negative) score wins—never leave funds permanently stuck.
-  * **Edge Case 3 — Rounding Dust:** Use floor division in integer math (`checked_mul` / `checked_div`) and let any sub-lamport rounding dust remain safely in the vault (or sweepable only after claim window expiry).
+  * **Edge Case 1: Zero or Single-Squad Stakes:** If total round pool is `0`, or if only 1 squad received stakes (no opposing pool), allow `refund` of original staked USDC with `0` penalty.
+  * **Edge Case 2: Tie / All-Negative Scores:** Define deterministic tie-breaking (e.g., highest $\text{Score}_S$ wins; if exact tie, highest `total_pool_usd` or split evenly among tied squads). If all squads have negative scores, the highest (least-negative) score wins, never leave funds permanently stuck.
+  * **Edge Case 3: Rounding Dust:** Use floor division in integer math (`checked_mul` / `checked_div`) and let any sub-lamport rounding dust remain safely in the vault (or sweepable only after claim window expiry).
 
 ### 2.4 Solana Anchor Program Design (`programs/strata_core`)
 
@@ -136,7 +140,7 @@ To keep low-volatility RWA squads and higher-volatility Solana squads competitiv
    * `start_ts: i64`
    * `early_boost_end_ts: i64` (`start_ts + 6h`)
    * `pivot_end_ts: i64` (`start_ts + 18h`)
-   * `lock_ts: i64` (`start_ts + 18h`, or `start_ts + 24h` for final settlement—keep timestamps explicit and unambiguous)
+   * `lock_ts: i64` (`start_ts + 18h`, or `start_ts + 24h` for final settlement, keep timestamps explicit and unambiguous)
    * `end_ts: i64` (`start_ts + 24h`)
    * `faction_count: u8` (`3` or `4`)
    * `faction_pools: [u64; 4]` (raw USDC staked per faction)
@@ -159,11 +163,11 @@ To keep low-volatility RWA squads and higher-volatility Solana squads competitiv
 #### Instructions
 * `initialize_config(oracle_authority, treasury_ata, protocol_fee_bps, pivot_fee_bps, max_pivot_bps)`
 * `create_round(round_id, start_ts, early_boost_end_ts, pivot_end_ts, end_ts, faction_count)`
-* `place_stake(round_id, faction_idx, amount)` — transfers `amount` USDC from `user_ata` to `usdc_vault`; computes early-window share multiplier (`10000..12500` bps) on-chain from `Clock::get()?.unix_timestamp`; updates `Round` and `UserPosition`.
-* `pivot_stake(round_id, from_faction, to_faction, amount)` — valid only during `[early_boost_end_ts, pivot_end_ts)` with `pivots_used < 1` and `amount <= faction_stakes[from_faction] * max_pivot_bps / 10000`; applies `pivot_fee_bps` and moves remaining stake & shares to `to_faction`.
-* `settle_round(round_id, faction_scores, winning_faction, settlement_hash)` — restricted to `oracle_authority` after `end_ts`; finalizes scores and winner.
-* `claim_payout(round_id)` — transfers pro-rata winning USDC share (minus `protocol_fee_bps`) from `usdc_vault` to `user_ata` once; marks `claimed = true`.
-* `claim_refund(round_id)` — available if `status == RoundStatus::CancelledRefundable` or single-faction/zero-opposing-pool refund condition applies.
+* `place_stake(round_id, faction_idx, amount)`: transfers `amount` USDC from `user_ata` to `usdc_vault`; computes early-window share multiplier (`10000..12500` bps) on-chain from `Clock::get()?.unix_timestamp`; updates `Round` and `UserPosition`.
+* `pivot_stake(round_id, from_faction, to_faction, amount)`: valid only during `[early_boost_end_ts, pivot_end_ts)` with `pivots_used < 1` and `amount <= faction_stakes[from_faction] * max_pivot_bps / 10000`; applies `pivot_fee_bps` and moves remaining stake & shares to `to_faction`.
+* `settle_round(round_id, faction_scores, winning_faction, settlement_hash)`: restricted to `oracle_authority` after `end_ts`; finalizes scores and winner.
+* `claim_payout(round_id)`: transfers pro-rata winning USDC share (minus `protocol_fee_bps`) from `usdc_vault` to `user_ata` once; marks `claimed = true`.
+* `claim_refund(round_id)`: available if `status == RoundStatus::CancelledRefundable` or single-faction/zero-opposing-pool refund condition applies.
 
 #### Events & Error Codes
 * **Events:** `RoundCreated`, `StakePlaced`, `StakePivoted`, `RoundSettled`, `PayoutClaimed`, `RoundRefunded`.
@@ -178,8 +182,8 @@ To ensure Blinks render reliably across X, Telegram bots/mini-views, and Solana 
    * `OPTIONS`: Returns `204` or `200` with `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Methods: GET, POST, OPTIONS`, and `Access-Control-Allow-Headers: Content-Type, Authorization, Accept-Encoding`.
    * `GET`: Returns `ActionGetResponse` with:
      * `icon`: Absolute HTTPS URL to a PNG/SVG/WebP card image (generated dynamically or cached per round/hour).
-     * `title`: `"Strata — 24h Squad Arena"`
-     * `description`: Clear human-readable summary of the 3–4 squads, active phase, and payout odds.
+     * `title`: `"Strata: 24h Squad Arena"`
+     * `description`: Clear human-readable summary of the 3 to 4 squads, active phase, and payout odds.
      * `label`: Primary CTA ($\le 5$ words, starting with a verb, e.g., `"Stake 10 USDC"`), plus `links.actions` buttons for each squad (`Vault`, `Trend`, `Pack`, `Fade`) and optional USDC amount parameter input.
    * `POST`: Accepts `{ "account": "<base58_pubkey>" }` (plus query/body params like `faction` and `amount`). Validates account & round state, builds an **unsigned** `VersionedTransaction` (with fresh blockhash and compute budget instructions), serializes to base64, and returns `ActionPostResponse` (`{ transaction, message, links: { next: ... } }`).
    * **`NextAction` Chaining:** After signing and confirmation, return a `NextAction` pointing to a post-stake status/share action (`type: "post"` or inline `Action`) so the user sees confirmation and a one-click share/pivot option without leaving the Blink flow.
@@ -188,7 +192,7 @@ To ensure Blinks render reliably across X, Telegram bots/mini-views, and Solana 
    * Telegram may unfurl links as standard link previews rather than executing wallet signing inline; therefore, every Blink URL must resolve to a real, fast web page showing the live round state and a direct wallet connect/stake UI.
 
 ### 2.6 Progression Layer (Non-Transferable cNFT Tactical Doctrines)
-* Use **Metaplex Bubblegum (cNFTs)** with a non-transferable policy (or soulbound/restricted transfer enforcement per collection/asset rules—verify exact Bubblegum v2 / Token-2022 non-transferable behavior in **Spike 05**).
+* Use **Metaplex Bubblegum (cNFTs)** with a non-transferable policy (or soulbound/restricted transfer enforcement per collection/asset rules, verify exact Bubblegum v2 / Token-2022 non-transferable behavior in **Spike 05**).
 * **Progression Tracks (Earned via Verifiable Round Wins):**
   * `Vault Tactician` (wins backing `Wall Street Vault`)
   * `Trend Rider` (wins backing `Trend Leaders`)
@@ -202,54 +206,54 @@ To ensure Blinks render reliably across X, Telegram bots/mini-views, and Solana 
 
 Do **not** build the full app until these 5 isolated spikes pass. Keep each spike self-contained under `spikes/` and delete or archive throwaway scripts once verified.
 
-### Spike 01: `spikes/01-coingecko-data/` — CoinGecko API & Data Sanity Check
+### Spike 01: `spikes/01-coingecko-data/`: CoinGecko API & Data Sanity Check
 * **Goal:** Confirm live CoinGecko Analyst API connectivity, exact response shapes, and data availability for tokenized RWAs, Solana DEX pools, and hourly OHLCV before writing ingestion code.
 * **What to Test:**
   * Authenticate with your CoinGecko Analyst API key and test RWA endpoints, Solana onchain pool/token endpoints, and hourly OHLCV endpoints.
   * Inspect real payloads for missing fields, nulls, rate-limit headers, and weekend/off-hours behavior on tokenized stocks/commodities.
 * **Pass/Fail Exit Criteria:**
   * **Pass:** Script fetches real data for at least 3 tokenized RWAs and $\ge 10$ Solana tokens/pools with hourly OHLCV without schema surprises, and logs exact field paths into a fixture file.
-  * **Fail:** Auth errors, missing historical bars on candidate assets, or undocumented field shapes—adjust query/filter rules before Phase 1.
-* **Estimated Scope:** ~1–2 hours.
+  * **Fail:** Auth errors, missing historical bars on candidate assets, or undocumented field shapes, adjust query/filter rules before Phase 1.
+* **Estimated Scope:** ~1 to 2 hours.
 
-### Spike 02: `spikes/02-scoring-engine/` — Volatility, TWAP, Drawdown & Parimutuel Math
+### Spike 02: `spikes/02-scoring-engine/`: Volatility, TWAP, Drawdown & Parimutuel Math
 * **Goal:** Validate the mathematical fairness, numerical stability, and edge-case behavior of ERC weighting, volatility scaling, TWAP/MDD scoring, and parimutuel share/pivot math using real fixture data from Spike 01.
 * **What to Test:**
   * Run inverse-volatility weights, $\sigma_{\text{target}}$ scaling, 24-hour TWAP end return, MDD penalty, and off-hours/return clamps against fixture series and synthetic spike/crash scenarios.
   * Test early-conviction share multipliers (`1.25x` decaying to `1.0x`), single mid-round pivot (`<=50%`, `4%` fee), and edge cases (0 stakers, 1 faction only, ties, all-negative scores).
 * **Pass/Fail Exit Criteria:**
   * **Pass:** All invariants hold (`sum(weights) == 1`, zero `NaN`/`Infinity`, bounded returns under extreme spikes, exact conservation of vault USDC minus fees, clean handling of zero/tie edge cases).
-  * **Fail:** Extreme weights on near-zero-vol assets or unclear payout math on edge cases—tune clamps/formulas and lock the exact math spec.
+  * **Fail:** Extreme weights on near-zero-vol assets or unclear payout math on edge cases, tune clamps/formulas and lock the exact math spec.
 * **Estimated Scope:** ~2 hours.
 
-### Spike 03: `spikes/03-anchor-parimutuel/` — Anchor Escrow, Pivot & Settlement on Localnet/Devnet
+### Spike 03: `spikes/03-anchor-parimutuel/`: Anchor Escrow, Pivot & Settlement on Localnet/Devnet
 * **Goal:** Prove that the core Anchor state machine (`create_round`, `place_stake`, `pivot_stake`, `settle_round`, `claim_payout`, `claim_refund`) compiles cleanly, enforces time windows and authority checks, and settles USDC accurately.
 * **What to Test:**
   * Initialize USDC mint and test accounts on `solana-test-validator` (or devnet).
   * Execute happy-path stake -> pivot -> settle -> claim, plus negative tests (pivot after window closes, second pivot attempt, unauthorized `settle_round`, double claim).
 * **Pass/Fail Exit Criteria:**
   * **Pass:** `anchor test` passes 100% of happy and rejection cases with exact token balance deltas and emitted events.
-  * **Fail:** Account sizing, signer/PDA constraint, or arithmetic errors—fix in isolation before wiring frontend/Blinks.
-* **Estimated Scope:** ~3–4 hours.
+  * **Fail:** Account sizing, signer/PDA constraint, or arithmetic errors, fix in isolation before wiring frontend/Blinks.
+* **Estimated Scope:** ~3 to 4 hours.
 
-### Spike 04: `spikes/04-blinks-actions/` — Solana Actions, `actions.json`, CORS & Blink Inspector
+### Spike 04: `spikes/04-blinks-actions/`: Solana Actions, `actions.json`, CORS & Blink Inspector
 * **Goal:** Verify that `GET`, `POST`, and `OPTIONS` handlers, `actions.json`, CORS headers, unsigned transaction serialization, and `NextAction` chaining pass Solana Blink validation tools and sign in a wallet.
 * **What to Test:**
   * Serve local/tunnelled Action endpoints and `/.well-known/actions.json` or `/actions.json` (verify exact path expected by your Blink client/inspector).
   * Test with Solana Blinks Inspector / Dialect Blink tooling and a real Solana wallet adapter (`Phantom` / `Solflare` on devnet) to confirm transaction deserialization and signing.
 * **Pass/Fail Exit Criteria:**
   * **Pass:** Zero CORS errors, valid `ActionGetResponse` and `ActionPostResponse` payloads, and a wallet signs and confirms the built `place_stake` transaction cleanly.
-  * **Fail:** Malformed base64 tx, wrong blockhash/feePayer handling, or CORS blocks—resolve before building full UI.
+  * **Fail:** Malformed base64 tx, wrong blockhash/feePayer handling, or CORS blocks, resolve before building full UI.
 * **Estimated Scope:** ~2 hours.
 
-### Spike 05: `spikes/05-cnft-progression/` — Non-Transferable cNFT Minting & Progression Check
+### Spike 05: `spikes/05-cnft-progression/`: Non-Transferable cNFT Minting & Progression Check
 * **Goal:** Verify how non-transferable cNFTs (or progression badges) are minted and queried on Solana devnet with minimal dependency overhead.
 * **What to Test:**
   * Mint a test progression cNFT on devnet and verify ownership lookup + transfer restriction behavior.
 * **Pass/Fail Exit Criteria:**
   * **Pass:** Repeatable devnet mint script succeeds and returns asset ID/owner cleanly; if Bubblegum setup adds excessive friction for the sprint, fall back to a clean onchain/signed progression attestation or lightweight badge account without blocking Phase 3/4.
-  * **Fail:** Tree authority/RPC issues—isolate or switch to fallback badge mechanic so core round + Blink gameplay is never delayed.
-* **Estimated Scope:** ~1–2 hours.
+  * **Fail:** Tree authority/RPC issues, isolate or switch to fallback badge mechanic so core round + Blink gameplay is never delayed.
+* **Estimated Scope:** ~1 to 2 hours.
 
 ---
 
@@ -274,7 +278,7 @@ Do **not** build the full app until these 5 isolated spikes pass. Keep each spik
 * [ ] **Caching & Rate Limits:** CoinGecko responses cached with sensible TTLs and backoff/retry logic so bursty Blink `GET` requests never exhaust API rate limits.
 * [ ] **Fallback Behavior:** If a CoinGecko endpoint times out or returns thin/incomplete data for a candidate token, the screener skips/falls back gracefully instead of crashing round creation or settlement.
 * [ ] **CORS & Blink Inspector:** `Access-Control-Allow-Origin: *` and `OPTIONS` handling verified on `/actions.json` and all `/api/actions/**` routes; tested in Blink Inspector.
-* [ ] **Hackathon Compliance:** Built cleanly within the Dec 1–15 window (or new work explicitly documented in `README.md`), clean public repo, and working demo link ready.
+* [ ] **Hackathon Compliance:** Built cleanly within the Dec 1 to 15 window (or new work explicitly documented in `README.md`), clean public repo, and working demo link ready.
 
 ---
 
@@ -288,7 +292,7 @@ Follow this exact phased sequence. **Do not skip ahead or mix spike throwaway co
 3. Run **Spikes 02, 03, 04, and 05** in order. Record any API quirks, program IDs, or fallback decisions in a brief `SPIKE_NOTES.md` (or summarize in your working notes) before starting Phase 1.
 
 ### Phase 1: Core Math & Data Layer
-1. Implement the pure, deterministic scoring, ERC weighting, guardrail/clamp, and parimutuel payout modules using exact verified types from Spikes 01–02.
+1. Implement the pure, deterministic scoring, ERC weighting, guardrail/clamp, and parimutuel payout modules using exact verified types from Spikes 01 to 02.
 2. Write comprehensive unit tests covering all normal paths and edge cases from Section 4.1 and run them to 100% pass before touching UI or deployment scripts.
 3. Build the CoinGecko ingestion & squad-builder service with caching, retries, and liquidity/wash/off-hours filters.
 

@@ -9,7 +9,7 @@ import { buildReplay, type Replay } from "./replay.ts";
 
 export const TEAMS = [
   { name: "Wall Street Vault", blurb: "Tokenized stocks, ETFs and gold." },
-  { name: "Trend Leaders", blurb: "Mid-cap Solana tokens with multi-day momentum." },
+  { name: "Trend Leaders", blurb: "Mid-cap Solana tokens with the strongest momentum over the last 6 hours." },
   { name: "Micro-Cap Pack", blurb: "Busy small-cap Solana tokens that pass depth and wash-trading checks." },
   { name: "Fade the Crowd", blurb: "Today's hottest gainers, scored in reverse. Wins if the hype cools." },
 ];

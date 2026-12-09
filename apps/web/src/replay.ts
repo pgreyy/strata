@@ -3,16 +3,20 @@
 // must equal the settled scores exactly, or no replay is offered.
 import { D, applyBasisGuard, configFromRecord, guardedReturns, liquidityCheck, scoreSquad, type Dec, type RoundSnapshot, type SettlementPayload } from "@strata/engine";
 
-export type ReplayFrame = { k: number; t: number; scores: string[] };
+/** scores: scaled (1e8) score if the race ended at checkpoint k. moves: each team's return since the start on the
+ *  scoring path (weights applied, guards applied, Fade the Crowd reversed), as a decimal fraction. */
+export type ReplayFrame = { k: number; t: number; scores: string[]; moves: string[] };
+/** Settled breakdown per team, copied from the published payload (not recomputed for display). */
+export type ReplayTeamResult = { twapReturn: string; mdd: string; kappa: string; bonus: string; score: string; scoreScaled: string };
 export type Replay = {
   roundId: string; startTs: number; endTs: number; checkpoints: number; firstScored: number;
-  teams: string[]; frames: ReplayFrame[]; finalScores: string[]; winners: number[];
+  teams: string[]; frames: ReplayFrame[]; finalScores: string[]; results: ReplayTeamResult[]; lambdaDd: string; winners: number[];
   prize: number; winningPool: number; perPoint: number; winnerPlayers: number; houseOnWinners: boolean;
   settlementHash: string; settleSig?: string; cluster: string;
 };
 
 /** Scaled (1e8) score of every team after the first k intervals, for k = twapCheckpoints..roundCheckpoints. */
-export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPayload): { k: number; scores: bigint[] }[] {
+export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPayload): { k: number; scores: bigint[]; moves: string[]; twap: string[]; mdd: string[] }[] {
   const c = configFromRecord(snapshot.config);
   const n = payload.checkpoints.length - 1;
   const perSquad = snapshot.squads.map((sq, si) => {
@@ -28,12 +32,10 @@ export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPay
     });
     return { sq, returns };
   });
-  const out: { k: number; scores: bigint[] }[] = [];
+  const out: { k: number; scores: bigint[]; moves: string[]; twap: string[]; mdd: string[] }[] = [];
   for (let k = c.twapCheckpoints; k <= n; k++) {
-    out.push({
-      k,
-      scores: perSquad.map(({ sq, returns }) => scoreSquad({ archetype: sq.archetype, weights: sq.assets.map((a) => BigInt(a.weight)), kappa: D(sq.kappa), assetReturns: returns.map((r) => r.slice(0, k)) }, c).scoreScaled),
-    });
+    const s = perSquad.map(({ sq, returns }) => scoreSquad({ archetype: sq.archetype, weights: sq.assets.map((a) => BigInt(a.weight)), kappa: D(sq.kappa), assetReturns: returns.map((r) => r.slice(0, k)) }, c));
+    out.push({ k, scores: s.map((x) => x.scoreScaled), moves: s.map((x) => x.path[k].sub(1).toString()), twap: s.map((x) => x.twapReturn.toString()), mdd: s.map((x) => x.mdd.toString()) });
   }
   return out;
 }
@@ -48,11 +50,16 @@ export function buildReplay(o: {
   if (!last || last.k !== o.payload.checkpoints.length - 1 || last.scores.some((s, i) => s.toString() !== settled[i])) {
     throw new Error(`replay final scores ${last?.scores.join(",")} differ from settled ${settled.join(",")}`);
   }
+  o.payload.squads.forEach((sq, i) => {
+    if (last.twap[i] !== sq.twapReturn || last.mdd[i] !== sq.mdd) throw new Error(`replay breakdown for team ${i} differs from the settlement`);
+  });
   return {
     roundId: o.payload.roundId, startTs: o.snapshot.startTs, endTs: o.snapshot.endTs, checkpoints: o.payload.checkpoints.length - 1,
     firstScored: frames[0].k, teams: o.teamNames.slice(0, o.snapshot.squads.length),
-    frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String) })),
-    finalScores: settled, winners: o.winners, prize: o.prize, winningPool: o.winningPool, perPoint: o.prize / o.winningPool,
+    frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String), moves: f.moves })),
+    finalScores: settled,
+    results: o.payload.squads.map((sq) => ({ twapReturn: sq.twapReturn, mdd: sq.mdd, kappa: sq.kappa, bonus: sq.bonus, score: sq.score, scoreScaled: sq.scoreScaled })),
+    lambdaDd: String(o.snapshot.config.lambdaDd), winners: o.winners, prize: o.prize, winningPool: o.winningPool, perPoint: o.prize / o.winningPool,
     winnerPlayers: o.winnerPlayers, houseOnWinners: o.houseOnWinners, settlementHash: o.settlementHash, settleSig: o.settleSig, cluster: o.cluster,
   };
 }

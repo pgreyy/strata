@@ -2,9 +2,10 @@
 //   node apps/web/src/server.ts [--mainnet]
 // Env (or .env): STRATA_RPC_URL / STRATA_MAINNET_RPC_URL, STRATA_SPONSOR_KEYPAIR, STRATA_ROUNDS_DIR (shared with the
 // round runner), STRATA_DAILY_SOL_CAP (default 0.5), STRATA_SITE_URL, PORT (default 8787), COINGECKO_API_KEY.
+import { createHash } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { existsSync, readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createRequire, stripTypeScriptTypes } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PublicKey } from "@solana/web3.js";
@@ -33,8 +34,14 @@ const state = new StateSource({ arena, store, cg, cluster });
 const site: Site = {
   url: (process.env.STRATA_SITE_URL ?? "http://localhost:8787").replace(/\/$/, ""),
   title: "Strata: four teams, two hours, winners take the points",
+  v: Object.fromEntries(["style.css", "app.js", "replay.js", "check.js"].map((f) => [f, createHash("sha256").update(readFileSync(join(PUB, f))).digest("hex").slice(0, 10)])),
   description: "Pick one of four risk-balanced teams of Solana tokens and tokenized stocks. After two hours the best risk-adjusted return wins and its players split the points. Free play on Solana, priced by CoinGecko, verifiable by anyone.",
 };
+// The scoring engine's own modules, served to the browser with type annotations removed (no other change), so the
+// page can recompute a settlement fingerprint with the same code that settled the round.
+const ENGINE_SRC = join(ROOT, "packages", "engine", "src");
+const engineJs = new Map(readdirSync(ENGINE_SRC).filter((f) => f.endsWith(".ts")).map((f) => [f, stripTypeScriptTypes(readFileSync(join(ENGINE_SRC, f), "utf8"))]));
+const decimalMjs = join(dirname(createRequire(import.meta.url).resolve("decimal.js")), "decimal.mjs");
 const web3Path = (() => { const d = dirname(createRequire(import.meta.url).resolve("@solana/web3.js/package.json")); return [join(d, "lib", "index.iife.min.js"), join(d, "lib", "index.iife.js")].find(existsSync)!; })();
 
 // per-IP limit on transaction building and submission
@@ -62,6 +69,8 @@ const STATIC: Record<string, [string, string, string]> = {
   "/style.css": ["style.css", "text/css; charset=utf-8", "public, max-age=300"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8", "public, max-age=300"],
   "/replay.js": ["replay.js", "text/javascript; charset=utf-8", "public, max-age=300"],
+  "/check.js": ["check.js", "text/javascript; charset=utf-8", "public, max-age=300"],
+  "/engine/node-crypto.js": ["sha256.js", "text/javascript; charset=utf-8", "public, max-age=3600"],
   "/og.png": ["og.png", "image/png", "public, max-age=86400"],
   "/favicon.svg": ["favicon.svg", "image/svg+xml", "public, max-age=86400"],
 };
@@ -76,6 +85,9 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (p === "/api/replay") { const r = await state.replay(); return r ? json(res, 200, r) : json(res, 404, { error: "no settled round with a winner yet" }); }
     if (p === "/api/me") return json(res, 200, { entries: await state.me(pubkey(url.searchParams.get("wallet"))) });
     if (p === "/vendor/web3.js") return send(res, 200, readFileSync(web3Path), "text/javascript; charset=utf-8", "public, max-age=86400");
+    if (p === "/vendor/decimal.mjs") return send(res, 200, readFileSync(decimalMjs), "text/javascript; charset=utf-8", "public, max-age=86400");
+    const em = /^\/engine\/([a-z]+\.ts)$/.exec(p);
+    if (em && engineJs.has(em[1])) return send(res, 200, engineJs.get(em[1])!, "text/javascript; charset=utf-8", "public, max-age=300");
     if (STATIC[p]) { const [f, t, c] = STATIC[p]; return send(res, 200, readFileSync(join(PUB, f)), t, c); }
     const m = /^\/rounds\/(\d{1,20})\/(snapshot|settled)\.json$/.exec(p);
     if (m) {
