@@ -9,7 +9,7 @@ import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, createMintToInstructio
 import { sha256Hex, type RoundSnapshot, type SettlementPayload } from "@strata/engine";
 import { pda, roundIdFor, type ArenaClient } from "../src/arena.ts";
 import type { ChainError } from "../src/chain.ts";
-import { FreePlay, FREE_POINTS, SpendLedger, SpendCapError, UnknownTransactionError } from "../src/freeplay.ts";
+import { FreePlay, FREE_POINTS, FEE_TOO_HIGH, SpendLedger, SpendCapError, UnknownTransactionError } from "../src/freeplay.ts";
 import { setup, USDC as P } from "./svm.ts";
 
 const { BN } = anchor as any;
@@ -154,15 +154,17 @@ test("free play: one server-built transaction (account + 100 points + join); ins
     tx.partialSign(player);
     return tx.serialize({ requireAllSignatures: false }).toString("base64");
   };
-  const limit = ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 });
+  const limit = ComputeBudgetProgram.setComputeUnitLimit({ units: 200_000 });
   // an extra instruction from any other program is refused
   const memo = new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("hi") });
   await assert.rejects(fp.submit(rebuild([limit], [memo])), UnknownTransactionError);
-  // a priority fee above the cap is refused (300,000 units x 1,000,000 micro-lamports = 300,000 lamports)
-  await assert.rejects(fp.submit(rebuild([limit, ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1_000_000 })])), UnknownTransactionError);
-  // within the cap (300,000 units x 10,000 micro-lamports = 3,000 lamports): accepted, and the fee is counted
-  const res = await fp.submit(rebuild([limit, ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 })]));
+  // a priority fee above the 100,000-lamport cap is refused with its own message (200,000 units x 600,000 micro-lamports = 120,000 lamports)
+  await assert.rejects(fp.submit(rebuild([limit, ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 600_000 })])),
+    (e: UnknownTransactionError) => e instanceof UnknownTransactionError && e.message === FEE_TOO_HIGH && /120000 lamports above the cap/.test(e.reason));
+  // the fee a phone wallet was seen adding (200,000 units x 200,000 micro-lamports = 40,000 lamports): accepted, and counted
+  const res = await fp.submit(rebuild([limit, ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 200_000 })]));
   assert.equal(res.kind, "join");
+  assert.ok(res.lamports >= 40_000 + 10_000, "the priority fee is part of the recorded cost");
   assert.equal(s.chain.balance(player.publicKey), 0n);
   assert.equal((await s.arena.position(id, player.publicKey))!.amount, FREE_POINTS);
   assert.equal(ledger.spent(), res.lamports);

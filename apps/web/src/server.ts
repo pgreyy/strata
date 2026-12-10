@@ -133,25 +133,37 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     const b = await body(req);
     if (p === "/api/claim") {
       const user = pubkey(b.wallet);
-      const who = `${user.toBase58().slice(0, 4)}...${user.toBase58().slice(-4)}`;
+      const who = short(user);
       if (await arena.playClaim(user)) { console.log(`${new Date().toISOString()} claim request ${who}: already claimed`); return json(res, 409, { error: COPY.points.already }); }
       const tx = await freeplay.buildClaim(user);
       console.log(`${new Date().toISOString()} claim request ${who}: built`);
       return json(res, 200, { tx });
     }
     if (p === "/api/stake") {
-      const s = await state.get();
-      if (!s.open || String(b.round) !== s.open.id) return json(res, 409, { error: "Entries for that round are closed. Reload for the next one." });
-      if (!s.open.custom) return json(res, 409, { error: "This round opened before custom stakes. Wait for the next round." });
-      const team = Number(b.team);
-      if (!Number.isInteger(team) || team < 0 || team >= s.open.teams.length) return json(res, 400, { error: "unknown team" });
-      const amount = Number(b.amount);
-      if (!Number.isSafeInteger(amount) || amount < 1) return json(res, 400, { error: "Stake at least 1 point, in whole points." });
       const user = pubkey(b.wallet);
-      if (await arena.position(BigInt(s.open.id), user)) return json(res, 409, { error: "This wallet already staked in this round." });
+      const tag = `${new Date().toISOString()} stake request ${short(user)} team ${b.team} amount ${b.amount}`;
+      const refuse = (code: number, error: string) => { console.log(`${tag}: refused, ${error}`); return json(res, code, { error }); };
+      const s = await state.get();
+      if (!s.open || String(b.round) !== s.open.id) return refuse(409, "Entries for that round are closed. Reload for the next one.");
+      if (!s.open.custom) return refuse(409, "This round opened before custom stakes. Wait for the next round.");
+      const team = Number(b.team);
+      if (!Number.isInteger(team) || team < 0 || team >= s.open.teams.length) return refuse(400, "unknown team");
+      const amount = Number(b.amount);
+      if (!Number.isSafeInteger(amount) || amount < 1) return refuse(400, "Stake at least 1 point, in whole points.");
+      if (await arena.position(BigInt(s.open.id), user)) return refuse(409, "This wallet already staked in this round.");
       const bal = await pointsOf(user);
-      if (BigInt(amount) * POINT > bal.raw) return json(res, 400, { error: `You have ${Number(bal.raw / POINT)} whole points; stake at most that.` });
-      return json(res, 200, { tx: await freeplay.buildStake(user, BigInt(s.open.id), team, BigInt(amount) * POINT) });
+      if (BigInt(amount) * POINT > bal.raw) return refuse(400, `You have ${Number(bal.raw / POINT)} whole points; stake at most that.`);
+      const tx = await freeplay.buildStake(user, BigInt(s.open.id), team, BigInt(amount) * POINT);
+      console.log(`${tag}: built`);
+      return json(res, 200, { tx });
+    }
+    if (p === "/api/log") {
+      // a failure raised inside the wallet (the server never saw the transaction): one short, cleaned line
+      const kind = b.kind === "claim" ? "claim" : "join";
+      const reason = String(b.reason ?? "").replace(/[^\x20-\x7e]/g, "?").slice(0, 160);
+      const code = /^-?\d{1,6}$/.test(String(b.code)) ? ` (code ${b.code})` : "";
+      console.log(`${new Date().toISOString()} ${kind} failed in wallet ${short(pubkey(b.wallet))}: ${reason}${code}`);
+      return json(res, 200, { ok: true });
     }
     if (p === "/api/collect") {
       if (!/^\d{1,20}$/.test(String(b.round))) return json(res, 400, { error: "bad round" });
@@ -175,6 +187,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
 /** Points (the arena's token) held by a wallet, summed over its token accounts for the points mint. Only the
  *  associated account can be staked, so `raw` counts that one; `ui` is the total for display. */
 const POINT = 1_000_000n;
+const short = (k: PublicKey) => `${k.toBase58().slice(0, 4)}...${k.toBase58().slice(-4)}`;
 const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const getAssociatedTokenAddressSync = (mint: PublicKey, owner: PublicKey) => PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
 async function pointsOf(w: PublicKey): Promise<{ ui: number; raw: bigint }> {

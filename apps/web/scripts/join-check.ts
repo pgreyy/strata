@@ -3,7 +3,9 @@
 // can stake with the same wallet.
 //   node apps/web/scripts/join-check.ts claim [base url]
 //   node apps/web/scripts/join-check.ts stake <wallet address> <amount> <team> [base url]
-import { Keypair, Transaction } from "@solana/web3.js";
+// WALLET_FEE=40000 makes the stand-in wallet add a compute-unit limit and price worth that many lamports before it
+// signs, as phone wallets do.
+import { ComputeBudgetProgram, Keypair, Transaction } from "@solana/web3.js";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const [mode, ...rest] = process.argv.slice(2);
 const DIR = ".rounds/devnet/players";
@@ -13,7 +15,14 @@ const post = async (base: string, p: string, b: unknown) => {
   return { ok: r.ok, status: r.status, ...j };
 };
 async function signSubmit(base: string, kp: Keypair, tx: string) {
-  const t = Transaction.from(Buffer.from(tx, "base64")); t.partialSign(kp);
+  let t = Transaction.from(Buffer.from(tx, "base64"));
+  const fee = Number(process.env.WALLET_FEE ?? 0);
+  if (fee > 0) {
+    const units = 200_000;
+    t = new Transaction({ feePayer: t.feePayer, recentBlockhash: t.recentBlockhash }).add(
+      ComputeBudgetProgram.setComputeUnitLimit({ units }), ComputeBudgetProgram.setComputeUnitPrice({ microLamports: Math.round((fee * 1e6) / units) }), ...t.instructions);
+  }
+  t.partialSign(kp);
   const r = await post(base, "/api/submit", { tx: t.serialize({ requireAllSignatures: false }).toString("base64") });
   if (!r.ok) throw new Error(`submit: ${r.error}`);
   return r.signature as string;

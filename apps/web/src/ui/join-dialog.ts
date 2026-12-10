@@ -33,7 +33,7 @@ export function JoinDialog(r: RoundView) {
 </div>
 <p class="fine" id="stake-help"></p>
 </div>
-<p class="no-cash">${icon("fa-circle-info")} <b>${COPY.noCash}.</b> ${COPY.sponsorNote}</p>
+<p class="no-cash">${icon("fa-circle-info")} <b>${COPY.noCash}.</b> ${COPY.feeNote}</p>
 <p class="msg" id="join-msg" role="status" hidden></p>
 <div class="sheet-actions" id="join-actions"><button type="button" class="btn btn-primary" id="join-go">${icon("fa-check")} <span id="join-go-label">${P.stakeEmpty}</span></button></div>
 <script type="application/json" id="join-data">${JSON.stringify({ round: r.id, no: r.no, teams, poolFmt: teams.map((t) => `${num(t.pool)} pts`) }).replace(/</g, "\\u003c")}</script>

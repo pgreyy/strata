@@ -198,9 +198,21 @@
   async function signAndSubmit(b64) {
     // Phantom documents switchNetwork for its browser SDK; try it only if this provider has it, never depend on it.
     try { if (conn.provider && typeof conn.provider.switchNetwork === "function") await conn.provider.switchNetwork("devnet"); } catch {}
+    // Some phone wallets throw a generic "Internal error" before showing anything (nothing was signed); ask once more.
+    const ask = async () => { try { return await conn.sign(b64ToBytes(b64)); } catch (e) { const w = e instanceof Error ? e : new Error(String(e?.message || e)); w.wallet = true; throw w; } };
     let signed;
-    try { signed = await conn.sign(b64ToBytes(b64)); } catch (e) { const w = e instanceof Error ? e : new Error(String(e?.message || e)); w.wallet = true; throw w; }
+    try { signed = await ask(); } catch (e) {
+      if (!walletGlitch(e)) throw e;
+      await new Promise((r) => setTimeout(r, 1500));
+      signed = await ask();
+    }
     return post("/api/submit", { tx: bytesToB64(signed) });
+  }
+  const walletGlitch = (e) => !!e?.wallet && /internal error|unexpected error|-32603/i.test(String(e.message) + " " + String(e.code ?? ""));
+  // a failure the server never sees (raised in the wallet) goes to the server log too, as one short line
+  function report(kind, e) {
+    if (!e?.wallet || !conn) return;
+    fetch("/api/log", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind, wallet: conn.address, reason: String(e.message || e).slice(0, 160), code: e.code ?? null }) }).catch(() => {});
   }
   // only errors raised by the wallet itself, e.g. Solflare's "Your current network is set to ... but this transaction is for ..."
   const isNetworkError = (e) => !!e?.wallet && /network|cluster|mainnet|testnet|devnet/i.test(String(e.message));
@@ -284,6 +296,7 @@
     if (/reject|denied|cancel|declin/i.test(m)) return T.reasonDeclined;
     if (isNetworkError(e)) return T.reasonNetwork;
     if (/expired/i.test(m)) return T.reasonExpired;
+    if (walletGlitch(e)) return T.reasonWallet;
     const t = m.replace(/\.$/, "").trim();
     return t ? (t[0].toLowerCase() + t.slice(1)).slice(0, 90) : T.reasonUnknown;
   }
@@ -305,6 +318,7 @@
       await loadMine();
     } catch (e) {
       line(out, fill(T.claimFailed, { reason: reasonOf(e) }), true);
+      report("claim", e);
       if (isNetworkError(e)) openDialog("network-dialog");
     } finally { busy = false; btn.disabled = false; }
   }
@@ -389,13 +403,21 @@
     if (me && !me.claimed) return $("#join-dialog").close();
     const v = amount();
     if (!(v >= 1 && v <= maxStake())) return joinView();
-    run(goBtn, async () => {
-      const { tx } = await post("/api/stake", { wallet: conn.address, team: joinTeam, round: joinData.round, amount: v });
-      const s = await signAndSubmit(tx);
-      $("#join-dialog").close();
-      say(fill(T.staked, { n: fmt(v), team: S.teams[joinTeam], sig: s.signature.slice(0, 12) }), false, "#arena-msg");
-      await loadMine();
-    });
+    // every failure shows as "Join failed: <reason>. Try again." in the sheet
+    if (busy) return; busy = true; goBtn.disabled = true; say(T.claimWorking);
+    (async () => {
+      try {
+        const { tx } = await post("/api/stake", { wallet: conn.address, team: joinTeam, round: joinData.round, amount: v });
+        const s = await signAndSubmit(tx);
+        $("#join-dialog").close();
+        say(fill(T.staked, { n: fmt(v), team: S.teams[joinTeam], sig: s.signature.slice(0, 12) }), false, "#arena-msg");
+        busy = false;
+        await loadMine();
+      } catch (e) {
+        say(fill(T.joinFailed, { reason: reasonOf(e) }), true);
+        report("join", e);
+      } finally { busy = false; joinView(); }
+    })();
   });
 
   // ---- Copy the full round id ----
