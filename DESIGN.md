@@ -72,7 +72,13 @@ The teal accent is for actions only and is never a team colour. Copy lives in `a
 
 ## Layout
 
-Full-width shell with clamp(16px, 2.5vw, 42px) side padding from 600px, 12px below. Navbar card: logo left, pill nav in the middle (current page is a solid dark pill), network pill, theme toggle and wallet right. Below 1024px the four pages become a second row of equal tabs, icon above short label. KPI cards: four in a row from 1180px, 2 by 2 below, one column under 360px. Team cards: two columns from 760px. Replay: 8 + 4 of 12 columns from 1180px, stacked below. Tables become labelled blocks below 768px. Pop-ups are native `<dialog>` elements: centred cards on wide screens, bottom sheets with safe-area padding on phones.
+**Standing rule: every page must work and look right from 320px to 3440px wide. Never design for one width.** Check every change at 320, 390, 1366, 1920, 2560 and 3440px: no sideways scroll, no large empty side margins on wide screens, readable text.
+
+Fluid shell: the root font size is 16px up to about 1366px wide and rises smoothly to about 20px at 2560px (`clamp` on `html`, capped at 24px), so all rem text and spacing scale together. The container is 112.5rem wide at most (1800px at a 16px root), with fluid side padding (12px on phones, `clamp(16px, 2.5vw, 72px)` from 600px). Header and footer are full width and flat, their content aligned to the same container.
+
+Header from 768px: a three-column grid with equal side columns. Logo left (three bars in currentColor, black in light mode and white in dark, on the bare header; wordmark and subtitle beside it), the three page tabs in the exact middle of the viewport, and Claim or Deposit, wallet and help on the right. The tabs never sit next to the controls. Between 768px and 1279px the tabs use short labels and the controls are compact. Under 768px the tabs move to a fixed bottom bar.
+
+KPI cards: four in a row from 1180px, 2 by 2 below, one column under 360px. Team cards: two columns from 760px, four in a row from 1500px. Replay: chart 8 and inspector 4 of 12 columns from 1180px, stacked below; the chart fills its card. The Proofs table uses the full container. Rules: docs layout with a sidebar and a reading column capped at 48rem, centred in the remaining space. Tables become labelled blocks below 768px. Pop-ups are native `<dialog>` elements: centred cards on wide screens, bottom sheets with safe-area padding on phones.
 
 ## Components
 

@@ -31,6 +31,7 @@ function example(r: Replay | null) {
 </div>`;
 }
 
+const cmd = (c: string) => `<div class="cmd-row"><code class="cmd">${esc(c)}</code><button type="button" class="mini-btn cmd-copy" data-copy="${esc(c)}" aria-label="${esc(RULES_DOC.copyCmd)}" title="${esc(RULES_DOC.copyCmd)}">${icon("fa-copy")}</button></div>`;
 const tag = (k: string) => (k ? `<span class="doc-tag">${esc((RULES_DOC.label as Record<string, string>)[k])}</span>` : "");
 
 function Toc(cls: string) {
@@ -69,8 +70,7 @@ ${sec("missing", ["offchain"], R.missing(d).map((x) => p(esc(x))).join(""))}
 ${sec("settlement", ["oracle", "chain"], `${R.settlement.map((x) => p(esc(x))).join("")}
 <div class="table-wrap scroll-x" tabindex="0" role="region" aria-label="${esc(R.sections[5].title)}"><table class="tbl who"><thead><tr>${R.whoHead.map((h) => `<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${R.who.map((x) => `<tr><th scope="row">${esc(x.what)}</th><td>${esc(x.who)}</td><td>${tag(x.label)}</td></tr>`).join("")}</tbody></table></div>
 <p class="prose" id="ties">${esc(R.ties)}</p>`)}
-${sec("verify", ["offchain"], `<code class="cmd">curl -O ${esc(site.url)}/rounds/&lt;round id&gt;/settled.json</code>
-<code class="cmd">npm run round:verify -- settled.json &lt;settlement hash&gt;</code>${R.verify.map(p).join("")}`)}
+${sec("verify", ["offchain"], `${p(esc(R.verifyIds))}${[`curl -O ${site.url}/rounds/<round id>/settled.json`, "npm run round:verify -- settled.json <settlement hash>"].map(cmd).join("")}${R.verify.map(p).join("")}`)}
 ${sec("points", ["chain"], `<ul class="prose-list">${R.points.map((x) => `<li>${x.t} ${tag(x.label)}</li>`).join("")}</ul>`)}
 ${sec("limits", [], `<ul class="prose-list">${R.limits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}
 </article>

@@ -60,7 +60,9 @@
 [data-team="fade"] { --team: var(--team-fade); --dash: 9 3 2 3; }
 
 /* Base */
-html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+/* Fluid root size: 16px up to about 1366px wide, rising smoothly to about 20px at 2560px (capped at 24px), so every
+   rem of text and spacing scales together. Works from 320px to 3440px; never design for one width. */
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; font-size: clamp(100%, 0.714rem + 0.335vw, 150%); }
 body { overflow-x: clip; }
 a { color: var(--accent); text-underline-offset: 3px; }
 p { margin: 0; }
@@ -79,8 +81,8 @@ code { font: 500 .8125rem var(--font-mono); background: var(--bg-subtle); paddin
 [hidden] { display: none !important; }
 
 /* Shell */
-:root { --page-max: 1440px; --gutter: max(12px, env(safe-area-inset-left)); }
-@media (min-width: 600px) { :root { --gutter: clamp(16px, 2.5vw, 42px); } }
+:root { --page-max: 112.5rem; --gutter: max(12px, env(safe-area-inset-left)); }
+@media (min-width: 600px) { :root { --gutter: clamp(16px, 2.5vw, 72px); } }
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
 .bar-in, .foot-in, .page { width: 100%; max-width: calc(var(--page-max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .page { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-block: 16px 32px; }
@@ -101,8 +103,8 @@ code { font: 500 .8125rem var(--font-mono); background: var(--bg-subtle); paddin
 .bar-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding-block: 8px; }
 @media (min-width: 600px) { .bar-in { padding-block: 10px; } }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-primary); text-decoration: none; min-height: 44px; min-width: 0; }
-.brand-mark { width: 36px; height: 36px; border-radius: 9px; flex: none; }
-[data-theme="dark"] .brand-mark { outline: 1px solid var(--border-strong); }
+.brand-mark { width: 1.75rem; height: 1.375rem; flex: none; color: #000; }
+[data-theme="dark"] .brand-mark { color: #fff; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand-name { font: 600 1.375rem/1 var(--font-body); letter-spacing: -.01em; }
 .brand-tag { font-size: .7rem; color: var(--ink-muted); font-weight: 500; margin-top: 3px; white-space: nowrap; }
@@ -125,11 +127,7 @@ a.net-pill:hover { color: var(--ink-primary); }
 .wallet-btn { appearance: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 8px 14px; border-radius: var(--radius-pill); border: 1px solid var(--pill-border); background: var(--pill-bg); color: var(--ink-primary); font: 600 .8125rem/1 var(--font-display); cursor: pointer; white-space: nowrap; }
 .wallet-btn.connected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .wallet-btn .wallet-label { font-variant-numeric: tabular-nums; }
-@media (max-width: 1023px) {
-  .nav-links { order: 3; flex-basis: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: var(--radius-md); }
-  .nav-btn { flex-direction: column; gap: 3px; padding: 6px 2px; min-height: 48px; border-radius: var(--radius-sm); font-size: .75rem; justify-content: center; text-align: center; }
-  .nav-long { display: none; } .nav-short { display: inline; }
-}
+@media (max-width: 1279px) { .nav-long { display: none; } .nav-short { display: inline; } .nav-btn { padding-inline: 12px; } }
 @media (max-width: 599px) { .navbar .net-pill { display: none; } }
 @media (max-width: 359px) { .wallet-btn { padding: 8px 11px; } .wallet-btn .wallet-label { font-size: .75rem; } }
 
@@ -213,6 +211,7 @@ a.net-pill:hover { color: var(--ink-primary); }
 /* Team cards */
 .team-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @media (min-width: 760px) { .team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
+@media (min-width: 1500px) { .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .team-grid > div { min-width: 0; display: flex; }
 .team-card { flex: 1; display: flex; flex-direction: column; gap: 12px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-card); min-width: 0; }
 @media (min-width: 600px) { .team-card { padding: 20px; gap: 14px; } }
@@ -269,8 +268,8 @@ a.net-pill:hover { color: var(--ink-primary); }
 .race-edges:empty { display: none; }
 .chart-stage { background: var(--chart-stage); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 8px 6px 4px; margin-top: 12px; overflow: hidden; }
 @media (min-width: 600px) { .chart-stage { padding: 14px 16px 10px; } }
-.chart-box { position: relative; container-type: inline-size; max-width: 900px; margin-inline: auto; }
-.chart { display: none; width: 100%; height: auto; max-height: 400px; overflow: hidden; }
+.chart-box { position: relative; container-type: inline-size; }
+.chart { display: none; width: 100%; height: auto; max-height: min(62vh, 36rem); overflow: hidden; }
 @container (max-width: 379px) { .chart[data-w="300"] { display: block; } }
 @container (min-width: 380px) and (max-width: 539px) { .chart[data-w="420"] { display: block; } }
 @container (min-width: 540px) and (max-width: 759px) { .chart[data-w="600"] { display: block; } }
@@ -391,7 +390,7 @@ a.net-pill:hover { color: var(--ink-primary); }
 .docs-mobile summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; padding: 0 14px; font: 600 .85rem/1 var(--font-mono); }
 .docs-mobile nav { padding: 0 6px 8px; }
 @media (min-width: 900px) { .docs-mobile { display: none; } }
-.docs-main { min-width: 0; max-width: 920px; display: flex; flex-direction: column; gap: 0; }
+.docs-main { min-width: 0; width: 100%; max-width: 48rem; margin-inline: auto; display: flex; flex-direction: column; gap: 0; }
 .doc-title { font: 700 clamp(1.75rem, 4vw, 2.6rem)/1.15 var(--font-display); letter-spacing: -.02em; margin: 4px 0 12px; }
 .doc-lead { font-size: 1rem; line-height: 1.6; color: var(--ink-secondary); max-width: 70ch; margin-bottom: 18px; }
 .doc-sec { display: flex; flex-direction: column; gap: 12px; padding-block: 28px; border-top: 1px solid var(--card-border); scroll-margin-top: 90px; }
@@ -559,7 +558,7 @@ dialog.sheet > * + * { margin-top: 14px; }
   .header-claim-line { right: var(--gutter); top: calc(100% - 2px); }
   body.claimed .primary-btn { display: none; }
   body.claimed .drop-deposit { display: flex; }
-  .brand-mark { width: 32px; height: 32px; }
+  .brand-mark { width: 1.5rem; height: 1.2rem; }
 }
 @media (min-width: 768px) { .primary-btn .pb-short { display: none; } .primary-btn .pb-long { display: inline; } }
 @media (min-width: 600px) and (max-width: 767px) { .wallet-btn.connected .wallet-label { display: inline; } }
@@ -584,3 +583,24 @@ dialog.sheet > * + * { margin-top: 14px; }
   .wallet-btn, .wallet-btn.connected { padding: 0 8px; }
   .wallet-btn.connected .chev { display: none; }
 }
+
+/* Header: from 768px a three-column grid. The side columns are equal, so the tabs sit in the exact middle of the
+   viewport, and the controls never touch them. Narrower desktops use short tab labels and compact controls. */
+@media (min-width: 768px) {
+  .bar-in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: 16px; }
+  .bar-in > .brand { margin-right: 0; justify-self: start; }
+  .navbar .nav-links { grid-column: 2; justify-self: center; }
+  .nav-right { grid-column: 3; justify-self: end; min-width: 0; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .primary-btn .pb-long { display: none; } .primary-btn .pb-short { display: inline; }
+  .brand-tag { display: none; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wallet-btn.connected .wallet-label { display: none; }
+  .nav-btn { gap: 6px; padding-inline: 10px; }
+}
+/* Wide screens: the rules commands with a copy button */
+.cmd-row { display: flex; align-items: flex-start; gap: 6px; }
+.cmd-row .cmd { flex: 1 1 auto; min-width: 0; }
+.cmd-copy { flex: none; }

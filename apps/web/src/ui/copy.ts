@@ -86,6 +86,7 @@ export const COPY = {
   oneEntry: "One stake per round, no top-ups.",
   roundNo: (n: number) => `Round #${n}`,
   copyId: "Copy the full round id",
+  copyHash: "Copy the full settlement fingerprint",
   copied: "Copied",
   open: {
     title: (n: number) => `Pick a ${TERM.one} for Round #${n}`,
@@ -266,6 +267,8 @@ export const RULES_DOC = {
   ],
   whoHead: ["What", "Who can set or change it", ""],
   ties: `Ties and refunds: scores are compared as whole numbers in units of 0.00000001. Every top-scoring ${TERM.one} with entries wins and they share the points pro rata. If no top-scoring ${TERM.one} has entries, or fewer than two ${TERM.many} have entries, everyone is refunded.`,
+  verifyIds: "Settled Proofs shows each round's id and its fingerprint (the settlement hash), each with a copy button. Put them in place of <round id> and <settlement hash> below.",
+  copyCmd: "Copy command",
   verify: [
     "Download the round's settled.json and recompute its fingerprint in a copy of the Strata source. It prints MATCH and needs no API key.",
     `Or press Check on the <a href="/proofs">Settled Proofs</a> page, or "Check this result" under a replay: your browser rebuilds the fingerprint from the same files with the scoring engine's own code.`,

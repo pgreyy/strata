@@ -1,4 +1,4 @@
-// Settlement check: the last replay score against the settled score for every team, the verify command, the
+// Settlement check: the last replay score against the settled score for every team, the fingerprint, the
 // settled.json link, the settlement transaction, and the in-browser "Check this result" button (check.js).
 import type { Replay } from "../replay.ts";
 import { COPY, TEAMS } from "./copy.ts";
@@ -14,6 +14,9 @@ export const CheckOut = () => `<div class="check-out" role="status" aria-live="p
 /** The full round id as a small copy button. */
 export const CopyId = (id: string) =>
   `<button type="button" class="copy-id num" data-copy="${esc(id)}" title="${esc(COPY.copyId)}" aria-label="${esc(COPY.copyId)}: ${esc(id)}">${esc(id)} ${icon("fa-copy")}</button>`;
+/** The settlement fingerprint, shortened, as a small copy button that copies the full value. */
+export const CopyHash = (hash: string) =>
+  `<button type="button" class="copy-id num" data-copy="${esc(hash)}" title="${esc(COPY.copyHash)}" aria-label="${esc(COPY.copyHash)}: ${esc(hash)}">${icon("fa-fingerprint")} ${esc(short(hash, 8, 6))} ${icon("fa-copy")}</button>`;
 
 export function SettlementCheck(p: CheckProps) {
   const tx = p.settleSig ? explorer(p.cluster, "tx", p.settleSig) : "";
@@ -21,16 +24,13 @@ export function SettlementCheck(p: CheckProps) {
   if (p.replay) {
     const last = p.replay.frames[p.replay.frames.length - 1];
     const same = last.scores.every((s, i) => s === p.replay!.finalScores[i]);
-    equal = `<p class="check-line">${same ? icon("fa-circle-check") : icon("fa-circle-xmark")} ${same ? "<b>Replay matches the settlement</b>: the last replay score equals the settled score for every team." : "<b>Replay differs from the settlement.</b> Do not trust this replay; use the verify command below."}</p>
+    equal = `<p class="check-line">${same ? icon("fa-circle-check") : icon("fa-circle-xmark")} ${same ? "<b>Replay matches the settlement</b>: the last replay score equals the settled score for every team." : "<b>Replay differs from the settlement.</b> Do not trust this replay; use the commands on the Rules page."}</p>
 <ul class="eq">${p.replay.teams.map((_, i) => `<li><span class="team-name" data-team="${TEAMS[i].key}">${icon(TEAMS[i].icon)} ${esc(TEAMS[i].short)}</span><span class="num">${score2(last.scores[i])} = ${score2(p.replay!.finalScores[i])}</span></li>`).join("")}</ul>`;
   }
   return `<section class="settle" aria-labelledby="settle-h">
 <h3 id="settle-h" class="sub-title">Check the result</h3>
 ${equal}
 <p>Settlement fingerprint on-chain: <code class="num">${esc(short(p.settlementHash, 10, 6))}</code>${tx ? `, <a href="${tx}">settlement transaction</a>` : ""}. Every price used: <a href="/rounds/${esc(p.roundId)}/settled.json">settled.json</a>.</p>
-<p class="fine">Verify from a terminal in a copy of the source, no API key needed. Round id ${CopyId(p.roundId)}</p>
-<code class="cmd">curl -O ${esc(p.site ?? "")}/rounds/${esc(p.roundId)}/settled.json</code>
-<code class="cmd">npm run round:verify -- settled.json ${esc(p.settlementHash)}</code>
 <div class="check-run">${CheckButton({ roundId: p.roundId, settlementHash: p.settlementHash, tx })}${CheckOut()}</div>
 </section>`;
 }

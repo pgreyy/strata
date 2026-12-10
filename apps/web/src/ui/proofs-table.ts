@@ -5,7 +5,7 @@ import type { ProofRow } from "../state.ts";
 import { COPY, PAGES, TEAMS, TERM } from "./copy.ts";
 import { esc, explorer, icon, netName, pct, pctAbs, score2, short, utc, type Site } from "./format.ts";
 import { Layout } from "./layout.ts";
-import { CheckButton, CheckOut, CopyId } from "./settlement-check.ts";
+import { CheckButton, CheckOut, CopyHash, CopyId } from "./settlement-check.ts";
 import { EdgeState } from "./edge-state.ts";
 
 export function ProofsTable(rows: ProofRow[], cluster: string) {
@@ -16,7 +16,7 @@ export function ProofsTable(rows: ProofRow[], cluster: string) {
       : r.winners.map((w) => `<span class="team-name" data-team="${TEAMS[w.idx].key}">${icon(TEAMS[w.idx].icon)} ${esc(TEAMS[w.idx].short)}</span> <span class="muted num">(${esc(w.assets.join(" · "))})</span>`).join("<br>");
     const w = r.winners;
     return `<tr>
-<th scope="row" class="sticky-col"><b>${esc(COPY.roundNo(r.no))}</b><br><span class="muted fine-inline">ended ${new Date(r.endTs * 1000).toUTCString().slice(5, 11)}, ${utc(r.endTs)}</span><br>${CopyId(r.id)}</th>
+<th scope="row" class="sticky-col"><b>${esc(COPY.roundNo(r.no))}</b><br><span class="muted fine-inline">ended ${new Date(r.endTs * 1000).toUTCString().slice(5, 11)}, ${utc(r.endTs)}</span><br>${CopyId(r.id)}<br>${CopyHash(r.settlementHash)}</th>
 <td>${win}</td>
 <td class="num">${w.length ? w.map((x) => score2(x.score)).join(", ") : "n/a"}</td>
 <td class="num">${w.length ? w.map((x) => `${pct(x.twapReturn)} / ${pctAbs(x.mdd)}`).join(", ") : "n/a"}</td>

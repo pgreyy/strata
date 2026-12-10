@@ -1,11 +1,12 @@
-// Navbar: logo and subtitle; three page tabs (Live Arena, Race Replay, Settled Proofs); a help icon to the Rules page; the
+// Navbar: three-column grid from 768px (logo left, tabs in the exact middle, controls right). Logo: three bars in
+// currentColor (black in light mode, white in dark), wordmark and subtitle; three page tabs (Live Arena, Race Replay, Settled Proofs); a help icon to the Rules page; the
 // wallet control. Not connected: one "Connect wallet" button. Connected (app.js): the primary button (claim, or a grey
 // Deposit that is not live yet) and the address button with a chevron that opens the wallet dropdown.
 // Under 768px the tabs move to a fixed bottom bar (TabBar); the header keeps the logo, the help icon and the wallet.
 import { BRAND, COPY, HEADER, NAV } from "./copy.ts";
 import { esc, icon } from "./format.ts";
 
-export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, home"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt=""><span class="brand-text"><span class="brand-name">${BRAND.name}</span><span class="brand-tag">${esc(BRAND.tag)}</span></span></a>`;
+export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, home"><svg class="brand-mark" viewBox="6 8 20 16" width="28" height="22" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="3" fill="currentColor"/><rect x="6" y="14.5" width="14" height="3" fill="currentColor"/><rect x="6" y="21" width="8" height="3" fill="currentColor"/></svg><span class="brand-text"><span class="brand-name">${BRAND.name}</span><span class="brand-tag">${esc(BRAND.tag)}</span></span></a>`;
 
 const TABS = NAV.filter((n) => n.key !== "rules");
 const tabLinks = (active: string | undefined, cls: string) =>
