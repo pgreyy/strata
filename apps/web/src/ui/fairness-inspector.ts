@@ -3,7 +3,7 @@
 // in-browser check, and a full-width link to the settlement transaction. replay.js updates it per checkpoint.
 import type { Replay } from "../replay.ts";
 import { COPY, TEAMS, TERM } from "./copy.ts";
-import { esc, explorer, icon, pct, pctAbs, score2 } from "./format.ts";
+import { esc, explorer, icon, pct, pctAbs, score2, scoreLine } from "./format.ts";
 import { scoreRange } from "./race-chart.ts";
 
 const ARC = 267; // length of the r=85 semicircle
@@ -13,6 +13,7 @@ export function FairnessInspector(r: Replay, o: { inspected: number; assets: str
   const { min, max } = scoreRange(r);
   const s = Number(last.scores[i]) / 1e6, norm = max > min ? (s - min) / (max - min) : 0.5;
   const leader = last.scores.map(Number).indexOf(Math.max(...last.scores.map(Number)));
+  const line = scoreLine(last.kappa[i], last.core[i], last.bonus[i], last.scores[i]);
   const tx = r.settleSig ? explorer(r.cluster, "tx", r.settleSig) : "";
   return `<aside class="card inspector" aria-labelledby="insp-h">
 <div>
@@ -28,7 +29,7 @@ export function FairnessInspector(r: Replay, o: { inspected: number; assets: str
 <p class="readout-row"><span>Inspected ${TERM.one}</span><b id="insp-team">${icon(TEAMS[i].icon)} ${esc(TEAMS[i].short)}</b></p>
 <p class="readout-row"><span>Assets</span><span class="num" id="insp-assets">${esc(o.assets[i].join(" · "))}</span></p>
 <p class="readout-row"><span>Risk scale</span><span class="num" id="insp-kappa">x${Number(x.kappa).toFixed(2)}</span></p>
-<p class="readout-row"><span>Score</span><span class="num" id="insp-formula"></span></p>
+<p class="readout-row score-row"><span>${COPY.inspector.score}</span><span class="score-line num" id="insp-formula">${esc(line ?? score2(last.scores[i]))}</span><a class="how-link" id="insp-how" href="/rules#scoring"${line ? " hidden" : ""}>${COPY.inspector.howScores}</a></p>
 <p class="readout-row"><span>On-chain parity</span><span class="badge" data-parity="${esc(r.roundId)}" data-state="idle">${COPY.inspector.parity.idle}</span></p>
 </div>
 </div>

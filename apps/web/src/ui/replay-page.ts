@@ -3,7 +3,7 @@
 // the latest round; the picker lists only rounds whose last checkpoint equals the settled score.
 import type { Replay } from "../replay.ts";
 import { COPY, PAGES, TERM } from "./copy.ts";
-import { dayTime, esc, icon, json, score2, utc, type Site } from "./format.ts";
+import { dayTime, esc, icon, json, score2, scoreLine, utc, type Site } from "./format.ts";
 import { Layout } from "./layout.ts";
 import { Legend, RaceChart } from "./race-chart.ts";
 import { ReplayTransport } from "./replay-transport.ts";
@@ -32,7 +32,7 @@ ${EdgeState("no-replay", "No race with a winner has settled yet. The replay appe
   const last = r.frames[r.frames.length - 1];
   const edges: string[] = [];
   if (r.winners.length > 1) edges.push(EdgeState("tie", `Tie: ${r.winners.map((i) => r.teams[i]).join(" and ")} had exactly the same top score and share the points pro rata.`, { label: "Read the tie rule", href: "/rules#ties", icon: "fa-book-open" }));
-  const data = { n: r.checkpoints, first: r.firstScored, teams: r.teams, frames: r.frames.map((f) => ({ k: f.k, t: f.t, s: f.scores.map(score2), tw: f.twap.map(Number), dd: f.mdd.map(Number), sc: f.scores.map((x) => Number(x) / 1e6) })), autoplay: o.autoplay };
+  const data = { n: r.checkpoints, first: r.firstScored, teams: r.teams, frames: r.frames.map((f) => ({ k: f.k, t: f.t, s: f.scores.map(score2), tw: f.twap.map(Number), dd: f.mdd.map(Number), sc: f.scores.map((x) => Number(x) / 1e6), fx: f.scores.map((x, i) => scoreLine(f.kappa[i], f.core[i], f.bonus[i], x)) })), autoplay: o.autoplay };
   const no = r.no ?? 0;
   const body = `<h1 class="sr-only">Race replay, ${esc(COPY.roundNo(no))}</h1>
 <div class="grid-12">

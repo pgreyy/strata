@@ -32,16 +32,16 @@
     if (j < 0) {
       $("#insp-score").textContent = "n/a";
       $("#insp-sub").textContent = `Each score averages the last ${first} checkpoints`;
-      $("#insp-formula").textContent = "";
+      $("#insp-formula").textContent = "n/a";
+      $("#insp-how").hidden = false;
       arc.setAttribute("stroke-dashoffset", String(I.arc));
     } else {
       const sc = f.sc[t], tw = f.tw[t] * 100, dd = f.dd[t] * 100, k = I.kappa[t];
       $("#insp-score").textContent = f.s[t];
       $("#insp-sub").textContent = `Return ${sign(tw)}% · Max drawdown ${dd.toFixed(2)}%`;
-      const core = I.mddMode === "raw" ? k * tw - I.lambda * dd : k * (tw - I.lambda * dd);
-      const bonus = sc - core;
-      const expr = I.mddMode === "raw" ? `x${k.toFixed(2)} x ${sign(tw)}% - ${I.lambda} x ${dd.toFixed(2)}%` : `x${k.toFixed(2)} x (${sign(tw)}% - ${I.lambda} x ${dd.toFixed(2)}%)`;
-      $("#insp-formula").textContent = `${expr}${Math.abs(bonus) > 0.0005 ? ` + ${bonus.toFixed(3)} bonus` : ""} = ${f.s[t]}`;
+      // the line is built on the server from the engine's own values; when it does not add up, only the score shows
+      $("#insp-formula").textContent = f.fx[t] || f.s[t];
+      $("#insp-how").hidden = !!f.fx[t];
       const norm = I.max > I.min ? (sc - I.min) / (I.max - I.min) : 0.5;
       arc.setAttribute("stroke-dashoffset", String(Math.round(I.arc * (1 - norm))));
       const lead = f.sc.indexOf(Math.max(...f.sc));

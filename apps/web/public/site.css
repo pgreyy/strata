@@ -464,3 +464,8 @@ dialog.sheet > * + * { margin-top: 14px; }
   dialog.sheet { width: 100%; max-width: none; margin: auto 0 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 18px max(16px, env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); max-height: 92dvh; }
 }
 @media (min-width: 900px) and (max-width: 1023px) { .docs-side { top: 140px; max-height: calc(100dvh - 160px); } .doc-sec { scroll-margin-top: 140px; } }
+/* Inspector score: one line that never wraps; shrinks on narrow screens */
+.readout-row.score-row { flex-wrap: nowrap; gap: 8px; }
+.score-row > span:first-child { flex: none; }
+.score-line { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: clamp(9.5px, 3vw, .8125rem); margin-left: auto; min-width: 0; }
+.how-link { flex: none; font-size: .72rem; white-space: nowrap; }

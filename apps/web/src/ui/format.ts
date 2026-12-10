@@ -44,3 +44,16 @@ export const netName = (cluster: string) => (cluster === "mainnet" ? "Solana Mai
 
 /** Short date and time of a round, for the replay picker: "Dec 10, 01:45 UTC". */
 export const dayTime = (t: number) => `${new Date(t * 1000).toUTCString().slice(8, 11)} ${new Date(t * 1000).getUTCDate()}, ${utc(t)}`;
+
+/** The inspector's one-line score: "x4.00 x +0.46% + 0.07 = +1.87" from the engine's own values (risk scale, combined
+ *  return minus drawdown term, bonus, score). Returns null when the rounded pieces do not add up to the shown score
+ *  within rounding, so the page shows only the score. */
+export function scoreLine(kappa: string, core: string | null, bonus: string, scoreScaled: string): string | null {
+  if (core === null) return null;
+  const k = Number(kappa), c = Number(core) * 100, b = Number(bonus) * 100, sc = Number(scoreScaled) / 1e6;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const kD = r2(k), cD = r2(c), bD = r2(b), sD = r2(sc);
+  const slack = 0.005 * (Math.abs(cD) + Math.abs(kD) + 2) + 1e-9;
+  if (Math.abs(kD * cD + bD - sD) > slack) return null;
+  return `x${kD.toFixed(2)} x ${signed2(cD)}% + ${bD.toFixed(2)} = ${score2(scoreScaled)}`;
+}

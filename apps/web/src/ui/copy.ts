@@ -122,6 +122,8 @@ export const COPY = {
   },
   inspector: {
     title: "Checkpoint inspector",
+    score: "Score",
+    howScores: "How scores work",
     gaugeTip: "The gauge spans this round's lowest to highest score over all checkpoints and teams.",
     parity: { idle: "Not checked", running: "Checking", ok: "MATCH", bad: "Mismatch" },
   },

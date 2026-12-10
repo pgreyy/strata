@@ -6,7 +6,9 @@ import { D, applyBasisGuard, configFromRecord, guardedReturns, liquidityCheck, s
 /** scores: scaled (1e8) score if the race ended at checkpoint k; twap and mdd: the engine's return and max drawdown so
  *  far at k (decimal fractions). moves: each team's return since the start on the
  *  scoring path (weights applied, guards applied, Fade the Crowd reversed), as a decimal fraction. */
-export type ReplayFrame = { k: number; t: number; scores: string[]; moves: string[]; twap: string[]; mdd: string[] };
+/** core: the engine's average return minus lambda x max drawdown, combined in Decimal from scoreSquad's own outputs, or
+ *  null when risk scale x core + bonus does not reproduce the engine's score to 1e-12 (or the config is "raw"). */
+export type ReplayFrame = { k: number; t: number; scores: string[]; moves: string[]; twap: string[]; mdd: string[]; core: (string | null)[]; bonus: string[]; kappa: string[] };
 /** One team in the replayed round: its assets with their raw price change over the race (first to last saved price),
  *  entries (house counted out), points staked, house points, and how many saved checkpoint prices were missing. */
 export type ReplayLane = { assets: { symbol: string; name: string; change: string; frozen: boolean }[]; entries: number; pool: number; house: number; missing: number };
@@ -22,7 +24,7 @@ export type Replay = {
 };
 
 /** Scaled (1e8) score of every team after the first k intervals, for k = twapCheckpoints..roundCheckpoints. */
-export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPayload): { k: number; scores: bigint[]; moves: string[]; twap: string[]; mdd: string[] }[] {
+export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPayload): { k: number; scores: bigint[]; moves: string[]; twap: string[]; mdd: string[]; core: (string | null)[]; bonus: string[]; kappa: string[] }[] {
   const c = configFromRecord(snapshot.config);
   const n = payload.checkpoints.length - 1;
   const perSquad = snapshot.squads.map((sq, si) => {
@@ -38,10 +40,17 @@ export function checkpointScores(snapshot: RoundSnapshot, payload: SettlementPay
     });
     return { sq, returns };
   });
-  const out: { k: number; scores: bigint[]; moves: string[]; twap: string[]; mdd: string[] }[] = [];
+  const out: { k: number; scores: bigint[]; moves: string[]; twap: string[]; mdd: string[]; core: (string | null)[]; bonus: string[]; kappa: string[] }[] = [];
   for (let k = c.twapCheckpoints; k <= n; k++) {
     const s = perSquad.map(({ sq, returns }) => scoreSquad({ archetype: sq.archetype, weights: sq.assets.map((a) => BigInt(a.weight)), kappa: D(sq.kappa), assetReturns: returns.map((r) => r.slice(0, k)) }, c));
-    out.push({ k, scores: s.map((x) => x.scoreScaled), moves: s.map((x) => x.path[k].sub(1).toString()), twap: s.map((x) => x.twapReturn.toString()), mdd: s.map((x) => x.mdd.toString()) });
+    const core = s.map((x, i) => {
+      if (c.mddMode !== "scaled") return null;
+      const v = x.twapReturn.sub(c.lambdaDd.mul(x.mdd));
+      // same value up to decimal precision: far below the 1e-8 unit the settled score is stored in
+      return D(perSquad[i].sq.kappa).mul(v).add(x.bonus).sub(x.score).abs().lt(1e-12) ? v.toString() : null;
+    });
+    out.push({ k, scores: s.map((x) => x.scoreScaled), moves: s.map((x) => x.path[k].sub(1).toString()), twap: s.map((x) => x.twapReturn.toString()), mdd: s.map((x) => x.mdd.toString()),
+      core, bonus: s.map((x) => x.bonus.toString()), kappa: perSquad.map(({ sq }) => String(sq.kappa)) });
   }
   return out;
 }
@@ -63,7 +72,7 @@ export function buildReplay(o: {
   return {
     roundId: o.payload.roundId, startTs: o.snapshot.startTs, endTs: o.snapshot.endTs, checkpoints: o.payload.checkpoints.length - 1,
     firstScored: frames[0].k, teams: o.teamNames.slice(0, o.snapshot.squads.length),
-    frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String), moves: f.moves, twap: f.twap, mdd: f.mdd })),
+    frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String), moves: f.moves, twap: f.twap, mdd: f.mdd, core: f.core, bonus: f.bonus, kappa: f.kappa })),
     finalScores: settled,
     results: o.payload.squads.map((sq) => ({ twapReturn: sq.twapReturn, mdd: sq.mdd, kappa: sq.kappa, bonus: sq.bonus, score: sq.score, scoreScaled: sq.scoreScaled })),
     lambdaDd: String(o.snapshot.config.lambdaDd),
