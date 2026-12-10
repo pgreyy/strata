@@ -12,7 +12,7 @@ const GLYPH: Record<string, string> = { vault: "", trend: "", micro: ""
 const LABEL_W = 124, LABEL_GAP = 17;
 
 export const VARIANTS = [
-  { w: 300, h: 270 }, { w: 420, h: 300 }, { w: 600, h: 330 }, { w: 840, h: 370 },
+  { w: 300, h: 270 }, { w: 420, h: 300 }, { w: 600, h: 330 }, { w: 840, h: 370 }, { w: 1200, h: 400 }, { w: 1600, h: 440 },
 ];
 
 function niceStep(span: number, target = 5) {

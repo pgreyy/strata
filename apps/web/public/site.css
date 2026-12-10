@@ -60,9 +60,9 @@
 [data-team="fade"] { --team: var(--team-fade); --dash: 9 3 2 3; }
 
 /* Base */
-/* Fluid root size: 16px up to about 1366px wide, rising smoothly to about 20px at 2560px (capped at 24px), so every
-   rem of text and spacing scales together. Works from 320px to 3440px; never design for one width. */
-html { overflow-x: clip; -webkit-text-size-adjust: 100%; font-size: clamp(100%, 0.714rem + 0.335vw, 150%); }
+/* Text size stays fixed; wide screens get more columns and wider parts, not bigger letters. Works from 320px to
+   3440px; never design for one width. Smallest text anywhere: 11px. */
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
 body { overflow-x: clip; }
 a { color: var(--accent); text-underline-offset: 3px; }
 p { margin: 0; }
@@ -81,8 +81,10 @@ code { font: 500 .8125rem var(--font-mono); background: var(--bg-subtle); paddin
 [hidden] { display: none !important; }
 
 /* Shell */
-:root { --page-max: 112.5rem; --gutter: max(12px, env(safe-area-inset-left)); }
-@media (min-width: 600px) { :root { --gutter: clamp(16px, 2.5vw, 72px); } }
+/* Container in px (2464px of content: at 2560px only the 48px gutters remain; at 3440px each margin is 488px).
+   Gutters 32px on phones rising to 48px on desktop. */
+:root { --page-max: 2464px; --gutter: max(32px, env(safe-area-inset-left)); }
+@media (min-width: 1280px) { :root { --gutter: clamp(32px, 2.5vw, 48px); } }
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
 .bar-in, .foot-in, .page { width: 100%; max-width: calc(var(--page-max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
 .page { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding-block: 16px 32px; }
@@ -160,7 +162,7 @@ a.net-pill:hover { color: var(--ink-primary); }
 .collects:empty { display: none; }
 .collects { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .menu-soon { padding-top: 4px; }
-.copy-id { appearance: none; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 6px; min-height: 24px; border: 1px solid var(--card-border); border-radius: 6px; background: transparent; color: var(--ink-muted); font-size: .68rem; cursor: pointer; white-space: nowrap; }
+.copy-id { appearance: none; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 6px; min-height: 24px; border: 1px solid var(--card-border); border-radius: 6px; background: transparent; color: var(--ink-muted); font-size: 11px; cursor: pointer; white-space: nowrap; }
 .copy-id:hover { color: var(--ink-primary); }
 .copy-id.done { color: var(--positive); border-color: var(--positive); }
 .link-btn { appearance: none; border: 0; background: none; padding: 0 2px; min-height: 32px; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font: inherit; }
@@ -269,11 +271,13 @@ a.net-pill:hover { color: var(--ink-primary); }
 .chart-stage { background: var(--chart-stage); border: 1px solid var(--card-border); border-radius: var(--radius-md); padding: 8px 6px 4px; margin-top: 12px; overflow: hidden; }
 @media (min-width: 600px) { .chart-stage { padding: 14px 16px 10px; } }
 .chart-box { position: relative; container-type: inline-size; }
-.chart { display: none; width: 100%; height: auto; max-height: min(62vh, 36rem); overflow: hidden; }
+.chart { display: none; width: 100%; height: auto; overflow: hidden; }
 @container (max-width: 379px) { .chart[data-w="300"] { display: block; } }
 @container (min-width: 380px) and (max-width: 539px) { .chart[data-w="420"] { display: block; } }
 @container (min-width: 540px) and (max-width: 759px) { .chart[data-w="600"] { display: block; } }
-@container (min-width: 760px) { .chart[data-w="840"] { display: block; } }
+@container (min-width: 760px) and (max-width: 1019px) { .chart[data-w="840"] { display: block; } }
+@container (min-width: 1020px) and (max-width: 1399px) { .chart[data-w="1200"] { display: block; } }
+@container (min-width: 1400px) { .chart[data-w="1600"] { display: block; } }
 .chart .grid { stroke: var(--chart-grid); stroke-width: 1; }
 .chart .zero { stroke: var(--chart-zero); stroke-width: 1.6; }
 .chart .tick { font: 500 13px var(--font-mono); fill: var(--ink-muted); }
@@ -397,7 +401,7 @@ a.net-pill:hover { color: var(--ink-primary); }
 .doc-h2 { font: 700 clamp(1.25rem, 2.4vw, 1.6rem)/1.25 var(--font-display); letter-spacing: -.015em; margin: 0; display: flex; align-items: baseline; gap: 12px; }
 .doc-num { font-size: .8rem; color: var(--ink-muted); font-weight: 500; }
 .doc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.doc-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font: 500 .66rem/1 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-secondary); white-space: nowrap; vertical-align: middle; }
+.doc-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); font: 500 11px/1 var(--font-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--ink-secondary); white-space: nowrap; vertical-align: middle; }
 .doc-toc { padding-left: 24px; display: flex; flex-direction: column; gap: 6px; font-size: .95rem; }
 .doc-toc a { color: var(--ink-primary); text-decoration: none; }
 .doc-toc a:hover { text-decoration: underline; }
@@ -466,7 +470,13 @@ dialog.sheet > * + * { margin-top: 14px; }
 /* Inspector score: one line that never wraps; shrinks on narrow screens */
 .readout-row.score-row { flex-wrap: nowrap; gap: 8px; }
 .score-row > span:first-child { flex: none; }
-.score-line { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: clamp(9.5px, 3vw, .8125rem); margin-left: auto; min-width: 0; }
+.score-line { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: clamp(11px, 3vw, .8125rem); margin-left: auto; min-width: 0; }
+.score-row .sl-short { display: none; }
+/* Under 360px: "Score +1.87" and the "How scores work" link instead of the long formula */
+@media (max-width: 359px) {
+  .score-row .sl-long { display: none; } .score-row .sl-short { display: inline; }
+  .score-row .how-link[hidden] { display: inline !important; }
+}
 .how-link { flex: none; font-size: .72rem; white-space: nowrap; }
 
 /* Header rework: help icon, wallet control with primary button and dropdown */
@@ -639,4 +649,14 @@ dialog.sheet > * + * { margin-top: 14px; }
   .kpi-dots { display: flex; justify-content: center; gap: 6px; }
   .kpi-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); transition: background var(--dur) ease; }
   .kpi-dots i.on { background: var(--accent); }
+}
+
+/* Race Replay from 1500px: the inspector keeps a fixed column and the chart takes the extra width */
+@media (min-width: 1500px) {
+  .replay-grid { grid-template-columns: minmax(0, 1fr) 460px; }
+  .replay-grid > .col-8, .replay-grid > .col-4 { grid-column: auto; }
+}
+@media (max-width: 599px) {
+  /* phones: the chart runs into the card's side padding, so its 13px labels never draw below 11px at 320px */
+  .replay-grid .chart-stage { margin-inline: -14px; padding-inline: 0; border-inline: 0; border-radius: 0; }
 }

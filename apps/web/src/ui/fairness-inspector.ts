@@ -29,7 +29,7 @@ export function FairnessInspector(r: Replay, o: { inspected: number; assets: str
 <p class="readout-row"><span>Inspected ${TERM.one}</span><b id="insp-team">${icon(TEAMS[i].icon)} ${esc(TEAMS[i].short)}</b></p>
 <p class="readout-row"><span>Assets</span><span class="num" id="insp-assets">${esc(o.assets[i].join(" · "))}</span></p>
 <p class="readout-row"><span>Risk scale</span><span class="num" id="insp-kappa">x${Number(x.kappa).toFixed(2)}</span></p>
-<p class="readout-row score-row"><span>${COPY.inspector.score}</span><span class="score-line num" id="insp-formula">${esc(line ?? score2(last.scores[i]))}</span><a class="how-link" id="insp-how" href="/rules#scoring"${line ? " hidden" : ""}>${COPY.inspector.howScores}</a></p>
+<p class="readout-row score-row"><span>${COPY.inspector.score}</span><span class="score-line num"><span class="sl-long" id="insp-formula">${esc(line ?? score2(last.scores[i]))}</span><span class="sl-short" id="insp-score-short">${esc(score2(last.scores[i]))}</span></span><a class="how-link" id="insp-how" href="/rules#scoring"${line ? " hidden" : ""}>${COPY.inspector.howScores}</a></p>
 <p class="readout-row"><span>On-chain parity</span><span class="badge" data-parity="${esc(r.roundId)}" data-state="idle">${COPY.inspector.parity.idle}</span></p>
 </div>
 </div>

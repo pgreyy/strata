@@ -51,7 +51,7 @@ ${EdgeState("no-replay", "No race with a winner has settled yet. The replay appe
   const data = { n: r.checkpoints, first: r.firstScored, teams: r.teams, frames: r.frames.map((f) => ({ k: f.k, t: f.t, s: f.scores.map(score2), tw: f.twap.map(Number), dd: f.mdd.map(Number), sc: f.scores.map((x) => Number(x) / 1e6), fx: f.scores.map((x, i) => scoreLine(f.kappa[i], f.core[i], f.bonus[i], x)) })), autoplay: o.autoplay };
   const no = r.no ?? 0;
   const body = `<h1 class="sr-only">Race replay, ${esc(COPY.roundNo(no))}</h1>
-<div class="grid-12">
+<div class="grid-12 replay-grid">
 <section class="card col-8" aria-labelledby="race-h">
 <div class="replay-head">
 <div><h2 id="race-h" class="section-title">${icon("fa-chart-line")} ${esc(COPY.replay.title(no))}</h2>

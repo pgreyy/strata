@@ -33,6 +33,7 @@
       $("#insp-score").textContent = "n/a";
       $("#insp-sub").textContent = `Each score averages the last ${first} checkpoints`;
       $("#insp-formula").textContent = "n/a";
+      $("#insp-score-short").textContent = "n/a";
       $("#insp-how").hidden = false;
       arc.setAttribute("stroke-dashoffset", String(I.arc));
     } else {
@@ -41,6 +42,7 @@
       $("#insp-sub").textContent = `Return ${sign(tw)}% · Max drawdown ${dd.toFixed(2)}%`;
       // the line is built on the server from the engine's own values; when it does not add up, only the score shows
       $("#insp-formula").textContent = f.fx[t] || f.s[t];
+      $("#insp-score-short").textContent = f.s[t];
       $("#insp-how").hidden = !!f.fx[t];
       const norm = I.max > I.min ? (sc - I.min) / (I.max - I.min) : 0.5;
       arc.setAttribute("stroke-dashoffset", String(Math.round(I.arc * (1 - norm))));
