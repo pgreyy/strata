@@ -1,0 +1,52 @@
+// Team card: name with icon, tagline, asset chips, score, return and max drawdown, a pool bar (filled by scaleX) and the
+// join button, which is the card's only action. The team's colour always comes with its icon and name.
+import type { TeamView } from "../state.ts";
+import { COPY, TERM } from "./copy.ts";
+import { esc, icon, num, pct, signed2, tone } from "./format.ts";
+
+export type CardMode = "open" | "racing";
+
+function chip(a: TeamView["assets"][number], mode: CardMode) {
+  let val = "", cls = "";
+  if (mode === "open") val = `${a.weightPct}%`;
+  else if (a.excluded) { val = COPY.card.excluded; cls = "muted"; }
+  else if (a.change == null) { val = COPY.card.noPrice; cls = "muted"; }
+  else { val = pct(a.change); cls = tone(a.change); }
+  return `<li class="token-chip" title="${esc(a.name)} (${esc(a.symbol)})"><span class="sym">${esc(a.symbol)}</span><span class="num ${cls}">${esc(val)}</span></li>`;
+}
+
+export function TeamCard(t: TeamView, o: { mode: CardMode; roundId: string; total: number }) {
+  const share = o.total > 0 ? t.pool / o.total : 0;
+  const players = `${num(t.entries)} ${t.entries === 1 ? "player" : "players"}${t.house ? ` + house ${num(t.house)} pt` : ""}`;
+  const head = o.mode === "racing"
+    ? t.provisionalPct == null
+      ? `<span class="card-score num muted" title="No live price">n/a</span>`
+      : `<span class="card-score num ${tone(t.provisionalPct)}" title="${COPY.card.provisional}: live risk-scaled move, no drawdown yet">${signed2(t.provisionalPct)}</span>`
+    : `<span class="card-score muted">${COPY.card.notStarted}</span>`;
+  const stats = o.mode === "racing"
+    ? `<div><p class="stat-k">${COPY.card.return} (live)</p><p class="stat-v num ${tone(t.provisionalReturnPct ?? 0)}">${t.provisionalReturnPct == null ? "n/a" : `${signed2(t.provisionalReturnPct)}%`}</p></div>
+<div><p class="stat-k">${COPY.card.mdd}</p><p class="stat-v muted">${COPY.card.atSettlement}</p></div>`
+    : `<div><p class="stat-k">${COPY.card.riskScale}</p><p class="stat-v num">x${t.kappa.toFixed(2)}</p></div>
+<div><p class="stat-k">${COPY.card.mdd}</p><p class="stat-v muted">${COPY.card.notStarted}</p></div>`;
+  const drained = o.mode === "racing" && t.assets.some((a) => a.excluded)
+    ? `<p class="fine">Drained pool: its reserve is missing or down more than 35% since the draft. Settlement counts it as no change, so it adds nothing here.</p>` : "";
+  const join = o.mode === "open"
+    ? `<button type="button" class="pill-btn join-btn" data-team="${t.idx}" data-round="${esc(o.roundId)}">${icon("fa-ticket")} <span class="join-label">${COPY.card.join} ${esc(t.short)}</span></button>` : "";
+  return `<article class="team-card" data-team="${t.key}" data-idx="${t.idx}" aria-labelledby="tc-${o.mode}-${t.key}">
+<div class="tc-head">
+<div><h3 id="tc-${o.mode}-${t.key}" class="team-name">${icon(t.icon)} ${esc(t.short)}</h3><p class="tagline">${esc(t.tagline)}</p></div>
+${head}
+</div>
+<ul class="token-chips" aria-label="${esc(t.short)} assets${o.mode === "open" ? " and weights" : ", live price change"}">${t.assets.map((a) => chip(a, o.mode)).join("")}</ul>
+${drained}
+<div class="stat-pair">${stats}</div>
+<div class="pool">
+<p class="pool-meta"><span>${COPY.card.pool}: ${players}</span><span class="num">${num(t.pool)} pts (${(share * 100).toFixed(1)}%)</span></p>
+<div class="pool-track"><div class="pool-fill" style="transform:scaleX(${share.toFixed(4)})"></div></div>
+</div>
+${join}
+</article>`;
+}
+
+export const TeamGrid = (cards: string[], label: string) => `<div class="team-grid" role="list" aria-label="${esc(label)}">${cards.map((c) => `<div role="listitem">${c}</div>`).join("")}</div>`;
+export { TERM };

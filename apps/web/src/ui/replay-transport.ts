@@ -1,15 +1,16 @@
-// Replay transport: play and pause, restart, a scrubber with its label, jump to end. One row, 44px targets.
-// The scrubber starts on the last frame (the settled state), which is also what reduced motion and no script show.
+// Replay transport: play and pause, restart, 1x 2x 4x, and a scrubber over checkpoints 1 to 24. 44px targets; wraps on
+// phones. Opens on the last checkpoint (the settled state), which is also what reduced motion and no script show.
 import type { Replay } from "../replay.ts";
-import { icon, utc } from "./format.ts";
+import { icon } from "./format.ts";
 
 export function ReplayTransport(r: Replay) {
-  const last = r.frames.length - 1, f = r.frames[last];
-  return `<div class="transport" role="group" aria-label="Replay controls">
-<button class="btn btn-primary" data-act="play" aria-label="Play replay">${icon("fa-play")}</button>
-<button class="btn" data-act="restart" aria-label="Restart replay">${icon("fa-rotate-left")}</button>
-<input type="range" min="0" max="${last}" value="${last}" step="1" aria-label="Replay checkpoint" aria-describedby="scrub-label">
-<button class="btn" data-act="end" aria-label="Jump to end">${icon("fa-forward-step")}</button>
+  const n = r.checkpoints;
+  return `<div class="race-controls" role="group" aria-label="Replay controls">
+<div class="playback-group">
+<button type="button" class="play-btn" data-act="play" aria-label="Play replay from checkpoint 1">${icon("fa-play")}</button>
+<button type="button" class="pill-btn" data-act="restart">${icon("fa-rotate-left")} Restart</button>
+<span class="speeds" role="group" aria-label="Speed">${[1, 2, 4].map((x) => `<button type="button" class="pill-btn speed" data-speed="${x}" aria-pressed="${x === 1}">${x}x</button>`).join("")}</span>
 </div>
-<p class="scrub-label num" id="scrub-label" aria-live="polite">Checkpoint ${f.k} of ${r.checkpoints}, ${utc(f.t)}: final</p>`;
+<div class="scrubber"><span class="num muted" aria-hidden="true">CP 1</span><input type="range" min="1" max="${n}" value="${n}" step="1" aria-label="Checkpoint" aria-valuetext="Checkpoint ${n} of ${n}"><span class="num muted" aria-hidden="true">CP ${n}</span></div>
+</div>`;
 }

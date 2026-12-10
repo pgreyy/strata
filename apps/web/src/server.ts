@@ -13,8 +13,10 @@ import { clientFromEnv, type CoinGeckoClient } from "@strata/data";
 import { ArenaClient, FreePlay, RpcChain, RoundStore, SpendLedger, SpendCapError, UnknownTransactionError, clusterOf, loadStrataEnv, readKeypair, rpcUrl } from "@strata/oracle";
 import { StateSource } from "./state.ts";
 import type { Site } from "./ui/format.ts";
-import { HomePage } from "./ui/home.ts";
-import { MethodPage, NotFoundPage } from "./ui/method.ts";
+import { ArenaPage } from "./ui/arena.ts";
+import { ReplayPage } from "./ui/replay-page.ts";
+import { ProofsPage } from "./ui/proofs-table.ts";
+import { EXAMPLE_ROUND, NotFoundPage, RulesPage } from "./ui/rules-page.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -35,10 +37,9 @@ const freeplay = new FreePlay({ arena, chain, sponsor, stakeMint: cfg.stakeMint,
 const state = new StateSource({ arena, store, cg, cluster });
 const site: Site = {
   url: (process.env.STRATA_SITE_URL ?? "https://strata.greyy.cc").replace(/\/$/, ""),
-  title: "Strata: four teams, two hours, winners take the points",
-  v: Object.fromEntries(["tokens.css", "components.css", "site.css", "app.js", "replay.js", "check.js"].map((f) => [f, createHash("sha256").update(readFileSync(join(PUB, f))).digest("hex").slice(0, 10)])),
-  description: "Pick one of four risk-balanced teams of Solana tokens and tokenized stocks. After two hours the best risk-adjusted return wins and its players split the points. Free play on Solana, priced by CoinGecko, verifiable by anyone.",
+  v: Object.fromEntries(["tokens.css", "site.css", "app.js", "replay.js", "check.js"].map((f) => [f, createHash("sha256").update(readFileSync(join(PUB, f))).digest("hex").slice(0, 10)])),
 };
+const DESCRIPTION = "Pick one of four risk-balanced teams of Solana tokens and tokenized stocks. After two hours the best risk-adjusted score wins and its players split the points. Free points on Solana devnet, priced by CoinGecko, verifiable by anyone.";
 // The scoring engine's own modules, served to the browser with type annotations removed (no other change), so the
 // page can recompute a settlement fingerprint with the same code that settled the round.
 const ENGINE_SRC = join(ROOT, "packages", "engine", "src");
@@ -69,12 +70,13 @@ const pubkey = (s: unknown) => { try { return new PublicKey(String(s)); } catch 
 
 const STATIC: Record<string, [string, string, string]> = {
   "/tokens.css": ["tokens.css", "text/css; charset=utf-8", "public, max-age=300"],
-  "/components.css": ["components.css", "text/css; charset=utf-8", "public, max-age=300"],
   "/site.css": ["site.css", "text/css; charset=utf-8", "public, max-age=300"],
   "/vendor/fa/css/fontawesome.min.css": ["vendor/fa/css/fontawesome.min.css", "text/css; charset=utf-8", "public, max-age=86400"],
   "/vendor/fa/css/solid.min.css": ["vendor/fa/css/solid.min.css", "text/css; charset=utf-8", "public, max-age=86400"],
   "/vendor/fa/webfonts/fa-solid-900.woff2": ["vendor/fa/webfonts/fa-solid-900.woff2", "font/woff2", "public, max-age=604800"],
   "/vendor/fa/webfonts/fa-solid-900.ttf": ["vendor/fa/webfonts/fa-solid-900.ttf", "font/ttf", "public, max-age=604800"],
+  "/vendor/fa/webfonts/fa-brands-400.woff2": ["vendor/fa/webfonts/fa-brands-400.woff2", "font/woff2", "public, max-age=604800"],
+  ...Object.fromEntries(readdirSync(join(PUB, "vendor", "fonts")).filter((f) => f.endsWith(".woff2")).map((f) => [`/vendor/fonts/${f}`, [`vendor/fonts/${f}`, "font/woff2", "public, max-age=604800"]])),
   "/app.js": ["app.js", "text/javascript; charset=utf-8", "public, max-age=300"],
   "/replay.js": ["replay.js", "text/javascript; charset=utf-8", "public, max-age=300"],
   "/check.js": ["check.js", "text/javascript; charset=utf-8", "public, max-age=300"],
@@ -88,11 +90,27 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   const url = new URL(req.url ?? "/", "http://x");
   const p = url.pathname;
   if (req.method === "GET") {
-    if (p === "/") return send(res, 200, HomePage(await state.get(), site), "text/html; charset=utf-8", "public, max-age=10");
-    if (p === "/method") { const st = await state.get(); return send(res, 200, MethodPage(site, { cluster, programId: st.programId, replay: st.replay }), "text/html; charset=utf-8", "public, max-age=60"); }
+    const html = (body: string, cache = "public, max-age=10", code = 200) => send(res, code, body, "text/html; charset=utf-8", cache);
+    const programId = arena.programId.toBase58();
+    if (p === "/") return html(ArenaPage(await state.get(), site));
+    if (p === "/replay") {
+      const want = url.searchParams.get("round");
+      const latest = await state.replay();
+      const r = want && /^\d{1,20}$/.test(want) && want !== latest?.roundId ? await state.replayFor(want) : latest;
+      if (want && !r) return html(NotFoundPage(site, { cluster, programId }), "no-store", 404);
+      const assets = r ? (store.draft(r.roundId)?.snapshot.squads ?? []).map((sq) => sq.assets.map((a) => a.symbol.split("/")[0])) : [];
+      return html(ReplayPage(site, { cluster, programId, replay: r, latest: !!r && r.roundId === latest?.roundId, assets, mddMode: state.config()?.mddMode ?? "scaled", autoplay: url.searchParams.get("play") === "1" }), "public, max-age=30");
+    }
+    if (p === "/proofs") return html(ProofsPage(site, { cluster, programId, rows: await state.proofs() }), "public, max-age=30");
+    if (p === "/rules") return html(RulesPage(site, { cluster, programId, config: state.config(), example: (await state.replayFor(EXAMPLE_ROUND).catch(() => null)) ?? (await state.replay()) }), "public, max-age=60");
+    if (p === "/method") { res.writeHead(301, { location: "/rules" }); return res.end(); }
     if (p === "/api/state") return json(res, 200, await state.get());
     if (p === "/api/replay") { const r = await state.replay(); return r ? json(res, 200, r) : json(res, 404, { error: "no settled round with a winner yet" }); }
-    if (p === "/api/me") return json(res, 200, { entries: await state.me(pubkey(url.searchParams.get("wallet"))) });
+    if (p === "/api/me") {
+      const w = pubkey(url.searchParams.get("wallet"));
+      const [entries, points] = await Promise.all([state.me(w), pointsOf(w)]);
+      return json(res, 200, { entries, points });
+    }
     if (p === "/vendor/web3.js") return send(res, 200, readFileSync(web3Path), "text/javascript; charset=utf-8", "public, max-age=86400");
     if (p === "/vendor/decimal.mjs") return send(res, 200, readFileSync(decimalMjs), "text/javascript; charset=utf-8", "public, max-age=86400");
     const em = /^\/engine\/([a-z]+\.ts)$/.exec(p);
@@ -104,10 +122,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return existsSync(f) ? send(res, 200, readFileSync(f), "application/json; charset=utf-8", "public, max-age=60") : json(res, 404, { error: "not published" });
     }
     if (p === "/robots.txt") return send(res, 200, ["User-agent: *", "Allow: /", "", ...AI_BOTS.flatMap((b) => [`User-agent: ${b}`, "Allow: /", ""]), `Sitemap: ${site.url}/sitemap.xml`].join("\n"), "text/plain; charset=utf-8", "public, max-age=3600");
-    if (p === "/sitemap.xml") return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/method</loc><changefreq>weekly</changefreq></url></urlset>\n`, "application/xml", "public, max-age=3600");
+    if (p === "/sitemap.xml") return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/replay</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/proofs</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/rules</loc><changefreq>weekly</changefreq></url></urlset>\n`, "application/xml", "public, max-age=3600");
     if (p === "/llms.txt") return send(res, 200, llms(), "text/plain; charset=utf-8", "public, max-age=3600");
     if (p === "/healthz") return json(res, 200, { ok: true, cluster });
-    return send(res, 404, NotFoundPage(site, { cluster, programId: arena.programId.toBase58() }), "text/html; charset=utf-8");
+    return html(NotFoundPage(site, { cluster, programId }), "no-store", 404);
   }
   if (req.method === "POST" && p.startsWith("/api/")) {
     if (limited(ipOf(req))) return json(res, 429, { error: "Too many requests. Try again in a few minutes." });
@@ -140,14 +158,20 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   return send(res, 405, "Method not allowed", "text/plain; charset=utf-8");
 }
 
+/** Points (the arena's token) held by a wallet, summed over its token accounts for the points mint. */
+async function pointsOf(w: PublicKey): Promise<number> {
+  const r = await chain.connection.getParsedTokenAccountsByOwner(w, { mint: cfg!.stakeMint });
+  return r.value.reduce((a, x) => a + Number(x.account.data.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0);
+}
+
 function llms() {
   return `# Strata
 
-> ${site.description}
+> ${DESCRIPTION}
 
-Strata runs back-to-back two-hour rounds on Solana. Each round has four teams of three assets drafted from CoinGecko data:
-Wall Street Vault (tokenized stocks, ETFs, gold), Trend Leaders (mid-cap Solana momentum), Micro-Cap Pack (busy small-cap
-Solana tokens) and Fade the Crowd (top gainers, scored in reverse). Asset weights equalize risk inside a team, and each
+Strata runs back-to-back two-hour rounds on Solana. Each round has four teams of up to three assets drafted from CoinGecko
+data: Vault (tokenized stocks, ETFs, gold), Trend (mid-cap Solana momentum), Micro (busy small-cap Solana tokens) and Fade
+(top gainers, scored in reverse). Asset weights equalize risk inside a team, and each
 team's score is scaled to the same volatility target, so no team is favored. A player picks one team per round before
 entries close; after two hours the team with the best score (return minus half its drawdown) wins, and its players
 split the points, pro rata. Free play uses points with no cash value; the site pays network fees.
@@ -155,8 +179,10 @@ split the points, pro rata. Free play uses points with no cash value; the site p
 Every round stores two SHA-256 fingerprints on-chain: the draft (teams, weights, risk scales, config) at creation and the
 settlement (every price used, guards, scores) at settlement. Anyone can recompute the scores from the published files.
 
-- Page: ${site.url}/
-- How it works: ${site.url}/method
+- Live arena: ${site.url}/
+- Last race replay: ${site.url}/replay
+- Settled rounds and proofs: ${site.url}/proofs
+- Rules and scoring: ${site.url}/rules
 - Live state (JSON): ${site.url}/api/state
 - Published round files: ${site.url}/rounds/<round id>/snapshot.json and settled.json
 - Program on Solana ${cluster}: ${cfg!.stakeMint ? arena.programId.toBase58() : ""}

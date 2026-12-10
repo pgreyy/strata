@@ -3,9 +3,10 @@
 // must equal the settled scores exactly, or no replay is offered.
 import { D, applyBasisGuard, configFromRecord, guardedReturns, liquidityCheck, scoreSquad, type Dec, type RoundSnapshot, type SettlementPayload } from "@strata/engine";
 
-/** scores: scaled (1e8) score if the race ended at checkpoint k. moves: each team's return since the start on the
+/** scores: scaled (1e8) score if the race ended at checkpoint k; twap and mdd: the engine's return and max drawdown so
+ *  far at k (decimal fractions). moves: each team's return since the start on the
  *  scoring path (weights applied, guards applied, Fade the Crowd reversed), as a decimal fraction. */
-export type ReplayFrame = { k: number; t: number; scores: string[]; moves: string[] };
+export type ReplayFrame = { k: number; t: number; scores: string[]; moves: string[]; twap: string[]; mdd: string[] };
 /** One team in the replayed round: its assets with their raw price change over the race (first to last saved price),
  *  entries (house counted out), points staked, house points, and how many saved checkpoint prices were missing. */
 export type ReplayLane = { assets: { symbol: string; name: string; change: string; frozen: boolean }[]; entries: number; pool: number; house: number; missing: number };
@@ -60,7 +61,7 @@ export function buildReplay(o: {
   return {
     roundId: o.payload.roundId, startTs: o.snapshot.startTs, endTs: o.snapshot.endTs, checkpoints: o.payload.checkpoints.length - 1,
     firstScored: frames[0].k, teams: o.teamNames.slice(0, o.snapshot.squads.length),
-    frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String), moves: f.moves })),
+    frames: frames.map((f) => ({ k: f.k, t: o.payload.checkpoints[f.k], scores: f.scores.map(String), moves: f.moves, twap: f.twap, mdd: f.mdd })),
     finalScores: settled,
     results: o.payload.squads.map((sq) => ({ twapReturn: sq.twapReturn, mdd: sq.mdd, kappa: sq.kappa, bonus: sq.bonus, score: sq.score, scoreScaled: sq.scoreScaled })),
     lambdaDd: String(o.snapshot.config.lambdaDd),

@@ -1,11 +1,25 @@
-// Footer: CoinGecko attribution on every page, program link, points note.
-import { esc, explorer, icon, short } from "./format.ts";
+// Footer: logo and two social buttons, a hairline, then copyright and CoinGecko attribution on the left and two rows of
+// links on the right. Present on every page, including 404.
+import { BRAND, LINKS, NAV } from "./copy.ts";
+import { esc, explorer, icon } from "./format.ts";
+import { Logo } from "./navbar.ts";
 
 export function Footer(o: { cluster: string; programId: string }) {
-  return `<footer class="site-foot"><div class="wrap foot-row">
-<a class="cg" href="https://www.coingecko.com/en/api">${icon("fa-chart-line")} Data provided by CoinGecko</a>
-${o.programId ? `<span>Program <a href="${explorer(o.cluster, "address", o.programId)}"><code class="num">${esc(short(o.programId))}</code></a></span>` : ""}
-<a href="/method">How Strata works</a>
-<span>A free market game on Solana ${esc(o.cluster)}. Points have no cash value.</span>
-</div></footer>`;
+  const year = new Date().getUTCFullYear();
+  return `<footer class="site-foot">
+<div class="foot-top">
+${Logo()}
+<div class="foot-social">
+<a class="icon-btn" href="${LINKS.repo}" aria-label="Strata on GitHub">${icon("fa-github", undefined, "fa-brands")}</a>
+<a class="icon-btn" href="${LINKS.x}" aria-label="Strata on X">${icon("fa-x-twitter", undefined, "fa-brands")}</a>
+</div>
+</div>
+<div class="foot-bottom">
+<p class="foot-legal">&copy; ${year} ${BRAND.name}<br><a href="${LINKS.coingecko}">Data provided by CoinGecko</a></p>
+<nav class="foot-links" aria-label="Footer">
+<p>${NAV.map((n) => `<a href="${n.href}">${esc(n.short === "Arena" ? n.label : n.short)}</a>`).join("")}</p>
+<p class="muted-links"><a href="${LINKS.repo}">Source code</a><a href="/rules#verify">Verify a round</a>${o.programId ? `<a href="${explorer(o.cluster, "address", o.programId)}">Devnet program</a>` : ""}</p>
+</nav>
+</div>
+</footer>`;
 }

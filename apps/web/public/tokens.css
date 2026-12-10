@@ -1,69 +1,107 @@
-/* Strata tokens: primitive -> semantic -> component. Components read only --st-* and component names. */
+/* Strata tokens from the approved prototype. primitive -> semantic -> component.
+   Components use only semantic and component names. Light is the default, dark via [data-theme="dark"]. */
 
 :root {
   /* 1. Primitive */
-  --p-paper-50: #FAF8F4;
-  --p-paper-100: #F3F0E9;
-  --p-paper-200: #DDD8CC;
-  --p-stone-500: #8C8678;
-  --p-ink-900: #15181C;
-  --p-ink-700: #3A4048;
-  --p-ink-500: #5A626C;
-  --p-blue-600: #1D5FA6;
-  --p-vermillion-600: #B04410;
-  --p-ochre-700: #7A5C00;
-  --p-slate-700: #45505E;
-  --p-green-700: #1A7F37;
-  --p-red-700: #B42318;
-  --p-font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --p-space-1: 4px; --p-space-2: 8px; --p-space-3: 12px; --p-space-4: 16px; --p-space-6: 24px; --p-space-10: 40px;
-  --p-radius-1: 6px; --p-radius-2: 10px;
-  --p-dur-fast: 120ms;
+  --p-white: #FFFFFF;
+  --p-gray-50: #F3F5F7;
+  --p-gray-100: #EEF1F4;
+  --p-ink-900: #101317;
+  --p-ink-600: #4A5565;
+  --p-ink-500: #5F6B7B;            /* fixed: prototype #768294 was 3.9:1 */
+  --p-teal-700: #0F766E;
+  --p-teal-300: #2DD4BF;
+  --p-teal-950: #06201D;
+  --p-blue-700: #1D4ED8;  --p-blue-300: #7BA7FF;
+  --p-amber-800: #A34A0A; --p-amber-400: #F5A524;
+  --p-slate-700: #334155; --p-slate-300: #B4C0D0;
+  --p-plum-700: #7E3A8A;  --p-plum-300: #D29BE0;   /* Micro: distinct from the teal accent */
+  --p-green-700: #15803D; --p-green-300: #4ADE80;
+  --p-red-700: #B91C1C;   --p-red-300: #F87171;
 
-  /* 2. Semantic */
-  --st-paper: var(--p-paper-50);
-  --st-surface: var(--p-paper-100);
-  --st-line: var(--p-paper-200);
-  --st-line-strong: var(--p-stone-500);
-  --st-ink: var(--p-ink-900);
-  --st-ink-soft: var(--p-ink-700);
-  --st-muted: var(--p-ink-500);
-  --st-focus: var(--p-blue-600);
-  --st-positive: var(--p-green-700);
-  --st-danger: var(--p-red-700);
-  --st-team-vault: var(--p-blue-600);
-  --st-team-trend: var(--p-vermillion-600);
-  --st-team-micro: var(--p-ochre-700);
-  --st-team-fade: var(--p-slate-700);
-  --st-font-sans: var(--p-font-sans);
-  --st-font-data: var(--p-font-mono);
-  --st-gap: var(--p-space-2);
-  --st-pad-row: var(--p-space-3);
-  --st-pad-panel: var(--p-space-4);
-  --st-gap-section: var(--p-space-10);
-  --st-radius-control: var(--p-radius-1);
-  --st-radius-panel: var(--p-radius-2);
+  --p-font-display: "Archivo", "Inter", system-ui, sans-serif;
+  --p-font-body: "Inter", system-ui, sans-serif;
+  --p-font-mono: "Chivo Mono", ui-monospace, monospace;
+  --p-radius-sm: 8px; --p-radius-md: 12px; --p-radius-lg: 16px; --p-radius-pill: 999px;
+  --p-dur-fast: 140ms;
+
+  /* 2. Semantic: light */
+  --bg-canvas: var(--p-gray-50);
+  --bg-surface: var(--p-white);
+  --bg-subtle: var(--p-gray-100);
+  --bg-inverse: var(--p-ink-900);          /* the dark KPI card, formula banner, active nav pill */
+  --ink-primary: var(--p-ink-900);
+  --ink-secondary: var(--p-ink-600);
+  --ink-muted: var(--p-ink-500);
+  --ink-inverse: #F7F9FB;
+  --ink-inverse-muted: #9AA5B4;
+  --border-subtle: rgb(16 19 23 / .09);
+  --border-strong: #768091;                /* control borders, 3:1 or better on white and subtle */
+  --accent: var(--p-teal-700);
+  --accent-soft: rgb(15 118 110 / .11);
+  --on-accent: #FFFFFF;
+  --positive: var(--p-green-700);
+  --negative: var(--p-red-700);
+  --focus: var(--p-teal-700);
+  --team-vault: var(--p-blue-700);
+  --team-trend: var(--p-amber-800);
+  --team-micro: var(--p-plum-700);
+  --team-fade: var(--p-slate-700);
+  --shadow-card: 0 1px 2px rgb(16 19 23 / .04), 0 8px 24px rgb(16 19 23 / .03);
+  --chart-stage: #FAFBFC;
+  --chart-grid: rgb(16 19 23 / .10);
+  --chart-zero: var(--p-ink-900);
 
   /* 3. Component */
-  --lane-bg: var(--st-surface);
-  --lane-edge-width: 4px;
-  --btn-bg: var(--st-ink);
-  --btn-fg: var(--st-paper);
-  --field-border: var(--st-line-strong);
-  --chart-grid: var(--st-line);
-  --chart-zero: var(--st-ink-soft);
-  --chart-w-vault: 2.5px;  /* line widths and dash patterns are set per team in components.css */
+  --navbar-bg: var(--bg-surface);
+  --nav-pill-active-bg: var(--bg-inverse);
+  --nav-pill-active-fg: var(--ink-inverse);
+  --kpi-dark-bg: var(--bg-inverse);
+  --btn-primary-bg: var(--accent);
+  --btn-primary-fg: var(--on-accent);
+  --field-bg: var(--bg-subtle);
+  --field-border: var(--border-strong);
+  --footer-icon-bg: var(--bg-subtle);
+  --footer-hairline: var(--border-subtle);
+  --toast-bg: var(--bg-inverse);
+  --toast-fg: var(--ink-inverse);
+
+  color-scheme: light;
 }
 
-*,*::before,*::after { box-sizing: border-box; }
-html { color-scheme: light; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--st-paper); color: var(--st-ink); font: 400 1rem/1.5 var(--st-font-sans); min-height: 100vh; }
-@supports (min-height: 100dvh) { body { min-height: 100dvh; } }
-h1,h2,h3 { text-wrap: balance; margin: 0; }
-p { text-wrap: pretty; }
-a { color: var(--st-focus); text-underline-offset: 3px; }
-:focus-visible { outline: 2px solid var(--st-focus); outline-offset: 2px; }
-.num { font-family: var(--st-font-data); font-variant-numeric: tabular-nums; }
+[data-theme="dark"] {
+  --bg-canvas: #0B0E11;
+  --bg-surface: #141920;
+  --bg-subtle: #1B2027;
+  --bg-inverse: #1B2027;
+  --ink-primary: #F1F4F8;
+  --ink-secondary: #A9B4C3;
+  --ink-muted: #8C98A9;
+  --ink-inverse: #F1F4F8;
+  --ink-inverse-muted: #A9B4C3;
+  --border-subtle: rgb(255 255 255 / .10);
+  --border-strong: #667385;                /* 3:1 or better on the dark surface */
+  --accent: var(--p-teal-300);
+  --accent-soft: rgb(45 212 191 / .14);
+  --on-accent: var(--p-teal-950);
+  --positive: var(--p-green-300);
+  --negative: var(--p-red-300);
+  --focus: var(--p-teal-300);
+  --team-vault: var(--p-blue-300);
+  --team-trend: var(--p-amber-400);
+  --team-micro: var(--p-plum-300);
+  --team-fade: var(--p-slate-300);
+  --shadow-card: none;
+  --chart-stage: #10151B;
+  --chart-grid: rgb(255 255 255 / .10);
+  --chart-zero: #F1F4F8;
+  color-scheme: dark;
+}
 
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-canvas); color: var(--ink-primary); font: 400 15px/1.5 var(--p-font-body); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+h1, h2, h3 { font-family: var(--p-font-display); text-wrap: balance; margin: 0; }
+p { text-wrap: pretty; }
+.num { font-family: var(--p-font-mono); font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
