@@ -10,8 +10,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { PublicKey } from "@solana/web3.js";
 import { clientFromEnv, type CoinGeckoClient } from "@strata/data";
-import { ArenaClient, FreePlay, RpcChain, RoundStore, SpendLedger, SpendCapError, UnknownTransactionError, clusterOf, loadStrataEnv, readKeypair, rpcUrl } from "@strata/oracle";
-import { StateSource } from "./state.ts";
+import { ArenaClient, FreePlay, pda, RpcChain, RoundStore, SpendLedger, SpendCapError, UnknownTransactionError, clusterOf, loadStrataEnv, readKeypair, rpcUrl } from "@strata/oracle";
+import { StateSource, roundNo } from "./state.ts";
 import type { Site } from "./ui/format.ts";
 import { COPY } from "./ui/copy.ts";
 import { ArenaPage } from "./ui/arena.ts";
@@ -109,9 +109,10 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (p === "/api/replay") { const r = await state.replay(); return r ? json(res, 200, r) : json(res, 404, { error: "no settled round with a winner yet" }); }
     if (p === "/api/me") {
       const w = pubkey(url.searchParams.get("wallet"));
-      const [entries, bal, claim] = await Promise.all([state.me(w), pointsOf(w), arena.playClaim(w)]);
-      return json(res, 200, { entries, points: bal.ui, stakeable: Number(bal.raw / POINT), claimed: !!claim });
+      const [entries, bal, claim, prog] = await Promise.all([state.me(w), pointsOf(w), arena.playClaim(w), arena.progression(w)]);
+      return json(res, 200, { entries, points: bal.ui, stakeable: Number(bal.raw / POINT), claimed: !!claim, wins: prog ? prog.totalWins : 0 });
     }
+    if (p === "/api/positions") return json(res, 200, await positions(pubkey(url.searchParams.get("wallet"))));
     if (p === "/vendor/web3.js") return send(res, 200, readFileSync(web3Path), "text/javascript; charset=utf-8", "public, max-age=86400");
     if (p === "/vendor/decimal.mjs") return send(res, 200, readFileSync(decimalMjs), "text/javascript; charset=utf-8", "public, max-age=86400");
     const em = /^\/engine\/([a-z]+\.ts)$/.exec(p);
@@ -197,6 +198,36 @@ async function pointsOf(w: PublicKey): Promise<{ ui: number; raw: bigint }> {
     ui: r.value.reduce((a, x) => a + Number(x.account.data.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0),
     raw: r.value.filter((x) => x.pubkey.toBase58() === ata).reduce((a, x) => a + BigInt(x.account.data.parsed?.info?.tokenAmount?.amount ?? 0), 0n),
   };
+}
+
+/** Every position a wallet holds, newest round first, read in one batch from chain. Stake and team come from the
+ *  position; the result from the round account (which the program fixed from the posted scores); the payout with the
+ *  program's own formula, prize x stake / winning pool rounded down, only once settled. Nothing is estimated. */
+async function positions(w: PublicKey) {
+  const ids = store.ids();
+  const keys = ids.map((id) => pda.position(BigInt(id), w, arena.programId));
+  const infos: (import("@solana/web3.js").AccountInfo<Buffer> | null)[] = [];
+  for (let i = 0; i < keys.length; i += 100) infos.push(...(await chain.connection.getMultipleAccountsInfo(keys.slice(i, i + 100))));
+  const now = Math.floor(Date.now() / 1000);
+  const out = [];
+  for (let i = 0; i < ids.length; i++) {
+    if (!infos[i]) continue;
+    const pos = arena.program.coder.accounts.decode("userPosition", infos[i]!.data);
+    const amount = BigInt(pos.amount.toString()), team = Number(pos.faction), claimed = !!pos.claimed;
+    const r = await arena.round(BigInt(ids[i]));
+    if (!r) continue;
+    let status: "open" | "racing" | "settling" | "won" | "lost" | "refunded", payout: bigint | null = null;
+    if (r.status === "settled") {
+      const won = (r.winningFactionsMask & (1 << team)) !== 0;
+      status = won ? "won" : "lost";
+      payout = won && r.winningPool > 0n ? (r.prize * amount) / r.winningPool : 0n;
+    } else if (r.status === "cancelledRefundable") { status = "refunded"; payout = amount; }
+    else status = now < r.startTs ? "open" : now < r.endTs ? "racing" : "settling";
+    out.push({ id: ids[i], no: roundNo(store, ids[i]), team, stake: Number(amount) / 1e6, status, payout: payout === null ? null : Number(payout) / 1e6, claimed,
+      collectable: !claimed && (status === "won" || status === "refunded") });
+  }
+  const prog = await arena.progression(w);
+  return { positions: out, wins: prog ? prog.totalWins : 0 };
 }
 
 function llms() {

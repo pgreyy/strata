@@ -3,7 +3,7 @@
 // wallet control. Not connected: one "Connect wallet" button. Connected (app.js): the primary button (claim, or a grey
 // Deposit that is not live yet) and the address button with a chevron that opens the wallet dropdown.
 // Under 768px the tabs move to a fixed bottom bar (TabBar); the header keeps the logo, the help icon and the wallet.
-import { BRAND, COPY, HEADER, NAV } from "./copy.ts";
+import { BRAND, COPY, HEADER, NAV, POSITIONS } from "./copy.ts";
 import { esc, icon } from "./format.ts";
 
 export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, home"><svg class="brand-mark" viewBox="6 8 20 16" width="28" height="22" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="3" fill="currentColor"/><rect x="6" y="14.5" width="14" height="3" fill="currentColor"/><rect x="6" y="21" width="8" height="3" fill="currentColor"/></svg><span class="brand-text"><span class="brand-name">${BRAND.name}</span><span class="brand-tag">${esc(BRAND.tag)}</span></span></a>`;
@@ -19,6 +19,8 @@ function WalletDrop() {
   return `<div class="wallet-drop" id="wallet-drop" hidden>
 <p class="drop-head">${icon("fa-coins")} ${P.menuTitle}</p>
 <p class="drop-row"><span>${P.available}</span><b class="num" id="drop-points">0 pts</b></p>
+<p class="drop-row"><span>${POSITIONS.wins}</span><b class="num" id="drop-wins">0</b></p>
+<a class="drop-item" href="/proofs#positions">${icon("fa-list-check")} ${POSITIONS.link}</a>
 <p class="drop-row"><span>${P.address}</span><span class="drop-addr"><code class="num" id="drop-addr"></code><button type="button" class="mini-btn" id="drop-copy" aria-label="${esc(COPY.copyId.replace("round id", "wallet address"))}">${icon("fa-copy")}</button></span></p>
 <button type="button" class="drop-item drop-deposit" aria-disabled="true" aria-label="${esc(P.depositSoon)}">${icon("fa-arrow-down")} ${P.deposit2} <span class="soon-tag">${P.soon}</span></button>
 <button type="button" class="drop-item" aria-disabled="true" aria-label="${esc(P.withdraw)}, ${esc(P.soon.toLowerCase())}">${icon("fa-arrow-up")} ${P.withdraw} <span class="soon-tag">${P.soon}</span></button>

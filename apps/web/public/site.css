@@ -336,7 +336,7 @@ a.net-pill:hover { color: var(--ink-primary); }
 .tbl .num { text-align: right; }
 .tbl tr.win { background: color-mix(in srgb, var(--positive) 6%, transparent); }
 .row-actions { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; }
-.scroll-x { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.scroll-x { position: relative; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; } /* positioned, so screen-reader-only text inside stays inside */
 .scroll-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .proofs { min-width: 860px; }
 .proofs td, .proofs tbody th { white-space: nowrap; }
@@ -693,3 +693,13 @@ html { font-size: 96.875%; }
 
 /* Phones: the bottom bar's tabs sit inside the same gutters as the page */
 @media (max-width: 767px) { .tabbar { padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); } }
+
+/* Positions on Settled Proofs: scrolls sideways inside its own area on phones, like the Proofs table */
+.positions { min-width: 520px; }
+.positions td, .positions th { white-space: nowrap; }
+.pos-status { font-weight: 600; }
+.pos-won { color: var(--positive); }
+.pos-lost, .pos-settling { color: var(--ink-muted); }
+.pos-open { color: var(--badge-open-fg); }
+.pos-racing { color: var(--badge-racing-fg); }
+#pos-msg { margin-top: 8px; }

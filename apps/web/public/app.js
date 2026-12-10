@@ -282,6 +282,8 @@
     const mine = (r.entries || []).find((e) => e.id === S.open);
     if (pts) pts.textContent = `${fmt(r.points)} pts`;
     const dp = $("#drop-points"); if (dp) dp.textContent = `${fmt(r.points)} pts`;
+    const dw = $("#drop-wins"); if (dw) dw.textContent = fmt(r.wins);
+    loadPositions();
     primaryState(r.claimed);
     if (sub && T.subOpen) sub.textContent = mine ? fill(T.onTeam, { amount: fmt(mine.amount), team: S.teams[mine.team], n: mine.no }) : !r.claimed ? T.subClaim : S.open && S.custom ? T.subOpen : T.subNone;
     const box = $(".collects");
@@ -302,6 +304,48 @@
     }
     if (mine) markBacked(mine.team, mine.amount);
     if ($("#join-dialog")?.open) joinView();
+  }
+  // ---- Positions (Settled Proofs): one row per round this wallet staked in, newest first, all figures from chain ----
+  async function loadPositions() {
+    const sec = $("#positions");
+    if (!sec || !conn) return;
+    const P = T.positions;
+    const r = await fetch(`/api/positions?wallet=${conn.address}`).then((x) => x.json()).catch(() => null);
+    if (!r || !Array.isArray(r.positions)) return;
+    sec.hidden = false;
+    $("#pos-empty").hidden = r.positions.length > 0;
+    $("#pos-table").hidden = r.positions.length === 0;
+    const body = $("#pos-body");
+    body.textContent = "";
+    for (const p of r.positions) {
+      const tr = document.createElement("tr");
+      tr.dataset.round = p.id;
+      const cell = (text, cls) => { const td = document.createElement("td"); if (cls) td.className = cls; td.textContent = text; tr.appendChild(td); return td; };
+      const th = document.createElement("th"); th.scope = "row";
+      if (p.status === "won" || p.status === "lost") { const a = document.createElement("a"); a.href = `/replay?round=${p.id}`; a.textContent = `Round #${p.no}`; th.appendChild(a); } else th.textContent = `Round #${p.no}`;
+      tr.appendChild(th);
+      cell(P.teams[p.team] || `#${p.team}`).dataset.team = ["vault", "trend", "micro", "fade"][p.team] || "";
+      cell(`${fmt(p.stake)} pts`, "num");
+      cell(P.status[p.status] || p.status, `pos-status pos-${p.status}`);
+      cell(p.payout === null ? "" : `${fmt(p.payout)} pts`, "num");
+      const act = cell("");
+      if (p.collectable) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mini-btn"; b.textContent = P.collect;
+        b.addEventListener("click", async () => {
+          if (busy) return; busy = true; b.disabled = true; line($("#pos-msg"), T.claimWorking);
+          try {
+            const { tx } = await post("/api/collect", { wallet: conn.address, round: p.id });
+            const s = await signAndSubmit(tx);
+            line($("#pos-msg"), fill(P.collectedOk, { n: fmt(p.payout), sig: s.signature.slice(0, 12) }));
+            busy = false; await loadMine();
+          } catch (e) { line($("#pos-msg"), fill(P.collectFailed, { reason: reasonOf(e) }), true); report("join", e); b.disabled = false; }
+          finally { busy = false; }
+        });
+        act.appendChild(b);
+      } else if (p.claimed) act.textContent = P.collected;
+      body.appendChild(tr);
+    }
   }
   function markBacked(team, amount) {
     $$(".join-btn").forEach((b) => {

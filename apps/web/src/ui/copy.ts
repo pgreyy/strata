@@ -69,6 +69,23 @@ export const SEARCH = {
 
 export const STATE_WORD = { open: "Entries open", racing: "Racing", settling: "Settling", settled: "Settled", refunded: "Refunded" } as const;
 
+/** Positions: the connected wallet's stakes, newest round first (Settled Proofs, and a link in the wallet menu). */
+export const POSITIONS = {
+  title: "Positions",
+  note: "Every figure is read from your on-chain position and the round. Winnings and refunds are not sent automatically: press Collect to receive them.",
+  empty: "No positions yet. Pick a team on the",
+  emptyLink: "Arena",
+  head: ["Round", "Team", "Stake", "Status", "Payout", ""],
+  status: { open: "Entries open", racing: "Racing", settling: "Settling", won: "Won", lost: "Lost", refunded: "Refunded" },
+  collect: "Collect",
+  collected: "Collected",
+  collectFailed: "Collect failed: {reason}. Try again.",
+  collectedOk: "Collected {n} points. Devnet transaction {sig}...",
+  wins: "Wins collected",
+  link: "Positions",
+  teams: ["Vault", "Trend", "Micro", "Fade"],
+};
+
 export const COPY = {
   freeOnly: "Free points only",
   devnet: "Solana Devnet",
@@ -198,6 +215,7 @@ export const CLIENT_TEXT = {
   onTeam: COPY.points.onTeam("{amount}", "{team}", 0).replace("#0", "#{n}"),
   connect: COPY.connect,
   copied: COPY.copied,
+  positions: POSITIONS,
   close: COPY.check.close,
 };
 
