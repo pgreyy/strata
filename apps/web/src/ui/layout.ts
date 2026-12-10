@@ -4,9 +4,8 @@
 import { CLIENT_TEXT, COPY } from "./copy.ts";
 import { esc, icon, type Site } from "./format.ts";
 import { Footer } from "./footer.ts";
-import { Navbar } from "./navbar.ts";
+import { Navbar, TabBar } from "./navbar.ts";
 import { THEME_BOOT } from "./theme-toggle.ts";
-import { SoonButtons } from "./kpis.ts";
 
 export type PageMeta = { path: string; title: string; description: string; active?: string; wide?: boolean };
 
@@ -17,16 +16,6 @@ function SharedDialogs() {
 <p class="note">${COPY.walletNetwork}. ${COPY.sponsorNote}</p>
 <ul class="wallet-list" id="wallet-list"></ul>
 <p class="note" id="wallet-none" hidden>No Solana wallet found in this browser. Open this page in the <a id="open-phantom" href="https://phantom.app/">Phantom</a> or <a id="open-solflare" href="https://solflare.com/">Solflare</a> app, or install Phantom, Solflare or Backpack.</p>
-</dialog>
-<dialog class="sheet" id="wallet-menu" aria-labelledby="wallet-menu-h">
-<div class="sheet-head"><h2 id="wallet-menu-h">${COPY.points.menuTitle}</h2><button type="button" class="icon-btn" data-close aria-label="Close">${icon("fa-xmark")}</button></div>
-<div class="readout">
-<p class="readout-row"><span>Address</span><code class="num" id="menu-addr"></code></p>
-<p class="readout-row"><span>${COPY.points.balance}</span><b class="num" id="menu-points">0 pts</b></p>
-</div>
-<button type="button" class="btn btn-primary claim-btn" hidden>${icon("fa-gift")} ${COPY.points.claim}</button>
-<div class="menu-soon">${SoonButtons()}</div>
-<div class="sheet-actions"><button type="button" class="pill-btn" id="wallet-disconnect">${icon("fa-right-from-bracket")} ${COPY.points.disconnect}</button></div>
 </dialog>
 <dialog class="sheet" id="network-dialog" aria-labelledby="network-dialog-h">
 <div class="sheet-head"><h2 id="network-dialog-h">Switch your wallet to Solana Devnet</h2><button type="button" class="icon-btn" data-close aria-label="Close">${icon("fa-xmark")}</button></div>
@@ -67,6 +56,7 @@ ${o.body}
 </main>
 ${Footer(o)}
 </div>
+${TabBar({ active: page.active })}
 ${SharedDialogs()}${o.dialogs ?? ""}
 <script>window.STRATA_TEXT=${JSON.stringify(CLIENT_TEXT).replace(/</g, "\\u003c")}</script>
 <script src="/vendor/web3.js" defer></script>

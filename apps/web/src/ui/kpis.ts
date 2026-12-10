@@ -4,9 +4,6 @@ import type { PageState } from "../state.ts";
 import { COPY, TEAMS, TERM } from "./copy.ts";
 import { clock, esc, icon, num, plural, signed2 } from "./format.ts";
 
-/** Deposit and Withdraw, both disabled until they are built, with the play-only line. Used on the card and in the wallet menu. */
-export const SoonButtons = () => `<span class="soon-row"><button type="button" class="mini-btn" disabled>${icon("fa-arrow-down")} ${COPY.points.deposit} <span class="soon-tag">${COPY.points.soon}</span></button><button type="button" class="mini-btn" disabled>${icon("fa-arrow-up")} ${COPY.points.withdraw} <span class="soon-tag">${COPY.points.soon}</span></button></span>
-<span class="play-only">${COPY.points.playOnly}</span>`;
 
 function card(label: string, ic: string, value: string, sub: string, dark = false, valueCls = "num", id = "") {
   return `<div class="kpi${dark ? " kpi-dark" : ""}"${id ? ` id="${id}"` : ""}>
@@ -42,7 +39,6 @@ export function Kpis(s: PageState) {
     leader = card(COPY.kpi.leader, "fa-crown", "None yet", "No live scores right now.", false, "kpi-name");
   }
   const you = card(COPY.kpi.you, "fa-wallet", `<span id="my-points">0 pts</span>`, `<span id="my-points-sub">${COPY.watchNoWallet}</span>
-<button type="button" class="btn btn-primary btn-sm claim-btn" hidden>${icon("fa-gift")} ${COPY.points.claim}</button>
-<span class="collects"></span>${SoonButtons()}`);
+<span class="collects"></span>`);
   return `<section class="kpis" aria-label="Round figures">${timer}${pool}${leader}${you}</section>`;
 }

@@ -1,20 +1,49 @@
-// Navbar: logo and wordmark, pill nav (solid dark pill marks the current page), network pill, theme toggle, wallet.
-// Phones: logo, theme and wallet on one row; the four pages as a second row of equal tabs, icon above short label.
-import { BRAND, COPY, NAV } from "./copy.ts";
-import { esc, icon, netName } from "./format.ts";
-import { ThemeToggle } from "./theme-toggle.ts";
+// Navbar: logo and subtitle; three page tabs (Live Arena, Race Replay, Settled Proofs); a help icon to the Rules page; the
+// wallet control. Not connected: one "Connect wallet" button. Connected (app.js): the primary button (claim, or a grey
+// Deposit that is not live yet) and the address button with a chevron that opens the wallet dropdown.
+// Under 768px the tabs move to a fixed bottom bar (TabBar); the header keeps the logo, the help icon and the wallet.
+import { BRAND, COPY, HEADER, NAV } from "./copy.ts";
+import { esc, icon } from "./format.ts";
 
 export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, home"><img class="brand-mark" src="/favicon.svg" width="36" height="36" alt=""><span class="brand-text"><span class="brand-name">${BRAND.name}</span><span class="brand-tag">${esc(BRAND.tag)}</span></span></a>`;
 
+const TABS = NAV.filter((n) => n.key !== "rules");
+const tabLinks = (active: string | undefined, cls: string) =>
+  TABS.map((n) => `<a class="${cls}" href="${n.href}"${active === n.key ? ` aria-current="page"` : ""}>${icon(n.icon)}<span class="nav-long">${esc(n.label)}</span><span class="nav-short">${esc(n.short)}</span></a>`).join("");
+
+/** The wallet dropdown: play points balance, address with copy, Withdraw (not live), the play-only line, Explorer and
+ *  Disconnect. A disclosure: the address button toggles it, Escape and an outside click close it. */
+function WalletDrop() {
+  const P = COPY.points;
+  return `<div class="wallet-drop" id="wallet-drop" hidden>
+<p class="drop-head">${icon("fa-coins")} ${P.menuTitle}</p>
+<p class="drop-row"><span>${P.available}</span><b class="num" id="drop-points">0 pts</b></p>
+<p class="drop-row"><span>${P.address}</span><span class="drop-addr"><code class="num" id="drop-addr"></code><button type="button" class="mini-btn" id="drop-copy" aria-label="${esc(COPY.copyId.replace("round id", "wallet address"))}">${icon("fa-copy")}</button></span></p>
+<button type="button" class="drop-item" aria-disabled="true" aria-label="${esc(P.withdraw)}, ${esc(P.soon.toLowerCase())}">${icon("fa-arrow-up")} ${P.withdraw} <span class="soon-tag">${P.soon}</span></button>
+<p class="drop-note">${P.playOnly}</p>
+<a class="drop-item" id="drop-explorer" href="#" target="_blank" rel="noopener">${icon("fa-up-right-from-square")} ${P.explorer}</a>
+<button type="button" class="drop-item" id="wallet-disconnect">${icon("fa-right-from-bracket")} ${P.disconnect}</button>
+</div>`;
+}
+
 export function Navbar(o: { active?: string; cluster: string }) {
-  const links = NAV.map((n) => `<a class="nav-btn" href="${n.href}"${o.active === n.key ? ` aria-current="page"` : ""}>${icon(n.icon)}<span class="nav-long">${esc(n.label)}</span><span class="nav-short">${esc(n.short)}</span></a>`).join("");
+  const P = COPY.points;
   return `<header class="navbar"><div class="bar-in">
 ${Logo()}
-<nav class="nav-links" aria-label="Pages">${links}</nav>
+<nav class="nav-links" aria-label="Pages">${tabLinks(o.active, "nav-btn")}</nav>
 <div class="nav-right">
-<span class="net-pill">${icon("fa-circle-nodes")} ${esc(netName(o.cluster))}</span>
-${ThemeToggle()}
-<button type="button" class="wallet-btn" id="wallet-btn">${icon("fa-wallet")}<span class="wallet-label">${COPY.connect}</span></button>
+<a class="icon-btn help-btn" href="/rules" aria-label="${HEADER.help}" title="${HEADER.help}"${o.active === "rules" ? ` aria-current="page"` : ""}>${icon("fa-circle-question")}</a>
+<div class="wallet-wrap" data-cluster="${esc(o.cluster)}">
+<button type="button" class="btn btn-primary btn-sm primary-btn" id="primary-btn" hidden><span class="pb-long"></span><span class="pb-short"></span></button>
+<button type="button" class="wallet-btn" id="wallet-btn" aria-haspopup="false">${icon("fa-wallet")}<span class="wallet-label">${COPY.connect}</span><i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i></button>
+${WalletDrop()}
+</div>
 </div>
 </div></header>`;
 }
+
+/** Phones (under 768px): the three page tabs as a fixed bottom bar, icon over label. */
+export function TabBar(o: { active?: string }) {
+  return `<nav class="tabbar" aria-label="Pages">${TABS.map((n) => `<a class="tab" href="${n.href}"${o.active === n.key ? ` aria-current="page"` : ""}>${icon(n.icon)}<span>${esc(n.short)}</span></a>`).join("")}</nav>`;
+}
+export { COPY };

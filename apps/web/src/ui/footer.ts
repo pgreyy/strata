@@ -1,8 +1,9 @@
 // Footer: logo and two social buttons, a hairline, then copyright and CoinGecko attribution on the left and two rows of
 // links on the right. Present on every page, including 404.
 import { BRAND, LINKS, NAV } from "./copy.ts";
-import { esc, explorer, icon } from "./format.ts";
+import { esc, explorer, icon, netName } from "./format.ts";
 import { Logo } from "./navbar.ts";
+import { ThemeToggle } from "./theme-toggle.ts";
 
 export function Footer(o: { cluster: string; programId: string }) {
   const year = new Date().getUTCFullYear();
@@ -21,5 +22,6 @@ ${Logo()}
 <p class="muted-links"><a href="${LINKS.repo}">Source code</a><a href="/rules#verify">Verify a round</a>${o.programId ? `<a href="${explorer(o.cluster, "address", o.programId)}">Devnet program</a>` : ""}</p>
 </nav>
 </div>
+<div class="foot-meta"><span class="net-chip">${icon("fa-circle-nodes")} ${esc(netName(o.cluster))}</span>${ThemeToggle()}</div>
 </div></footer>`;
 }

@@ -21,7 +21,7 @@ export function JoinDialog(r: RoundView) {
 <p class="readout-row"><span>Rule</span><span>${esc(COPY.oneEntry)}</span></p>
 </div>
 <div id="claim-step" hidden>
-<p class="note">${esc(P.claimNote)}</p>
+<p class="msg">${esc(P.claimFirst)}</p>
 </div>
 <div id="stake-step" hidden>
 <label class="field-label" for="stake-amt">${P.amount}</label>

@@ -18,6 +18,9 @@ export const LINKS = {
 
 export const BRAND = { name: "Strata", tag: "Risk-balanced market races" };
 
+/** Header: the help icon links to the Rules page, which is not a tab. */
+export const HEADER = { help: "Rules and scoring" };
+
 export const NAV = [
   { href: "/", key: "arena", icon: "fa-bolt", label: "Live Arena", short: "Arena" },
   { href: "/replay", key: "replay", icon: "fa-chart-line", label: "Race Replay", short: "Replay" },
@@ -89,12 +92,21 @@ export const COPY = {
     withdraw: "Withdraw",
     soon: "Coming soon",
     playOnly: "Free points are play-only and cannot be withdrawn.",
-    subClaim: "Claim your free points to play.",
+    subClaim: "Claim your free points with the button at the top.",
     subOpen: "Pick a team below and stake any amount.",
     subNone: "Devnet points. No round open right now.",
     onTeam: (amount: string, team: string, n: number) => `${amount} pts on ${team} in Round #${n}. Devnet.`,
     disconnect: "Disconnect",
-    menuTitle: "Your wallet",
+    menuTitle: "Play points",
+    available: "Available balance",
+    address: "Address",
+    explorer: "Explorer",
+    claimShort: "Claim 500",
+    depositSoon: "Deposit, coming soon",
+    deposit2: "Deposit",
+    claimFirst: "Claim your 500 free points first, with the Claim button at the top of the page. Then pick a team.",
+    close: "Close",
+    walletOpen: "Wallet menu",
   },
   toast: { title: "Watch the last race in about 30 seconds.", body: `Every checkpoint of the last settled race, with each ${TERM.one}'s score as it stood.`, watch: "Watch", dismiss: "Dismiss" },
   kpi: {

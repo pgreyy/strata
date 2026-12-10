@@ -144,20 +144,38 @@
     const btn = $("#wallet-btn");
     btn.classList.add("connected");
     $(".wallet-label", btn).textContent = shortAddr(conn.address);
-    btn.setAttribute("aria-label", `Wallet ${conn.address}, connected`);
+    btn.setAttribute("aria-label", `${T.walletOpen}, ${shortAddr(conn.address)}`);
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", "wallet-drop");
+    $("#drop-addr").textContent = shortAddr(conn.address);
+    $("#drop-addr").title = conn.address;
+    const cl = $(".wallet-wrap")?.dataset.cluster || "devnet";
+    $("#drop-explorer").href = `https://explorer.solana.com/address/${conn.address}${cl === "mainnet" ? "" : `?cluster=${cl}`}`;
     document.body.classList.add("connected");
     await loadMine();
     const next = afterConnect; afterConnect = null;
     if (next) next();
     return conn;
   }
-  $("#wallet-btn")?.addEventListener("click", (e) => {
+  // wallet dropdown: a disclosure; Escape or a click outside closes it and focus returns to the button
+  const drop = $("#wallet-drop"), wbtn = $("#wallet-btn");
+  function setDrop(open, focusBack) {
+    if (!drop) return;
+    drop.hidden = !open;
+    wbtn.setAttribute("aria-expanded", String(open));
+    if (open) { loadMine(); $("button:not([aria-disabled]), a[href]", drop)?.focus(); } else if (focusBack) wbtn.focus();
+  }
+  wbtn?.addEventListener("click", (e) => {
     if (!conn) { renderWalletList(); openDialog("wallet-dialog", e.currentTarget); return; }
-    $("#menu-addr").textContent = shortAddr(conn.address);
-    $("#menu-addr").title = conn.address;
-    openDialog("wallet-menu", e.currentTarget);
-    loadMine();
+    setDrop(drop.hidden);
   });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drop && !drop.hidden) setDrop(false, true); });
+  document.addEventListener("click", (e) => { if (drop && !drop.hidden && !e.target.closest(".wallet-wrap")) setDrop(false); });
+  $("#drop-copy")?.addEventListener("click", async (e) => {
+    const b = e.currentTarget;
+    try { await navigator.clipboard.writeText(conn.address); b.classList.add("done"); setTimeout(() => b.classList.remove("done"), 1500); } catch {}
+  });
+  $$(".wallet-drop [aria-disabled]").forEach((b) => b.addEventListener("click", (e) => e.preventDefault()));
   $("#wallet-disconnect")?.addEventListener("click", async () => {
     try { const w = allWallets().find((x) => x.name === conn?.name); await w?.wallet?.features?.["standard:disconnect"]?.disconnect?.(); await w?.wallet?.disconnect?.(); } catch {}
     try { localStorage.removeItem("strata-wallet"); } catch {}
@@ -219,8 +237,8 @@
     const pts = $("#my-points"), sub = $("#my-points-sub");
     const mine = (r.entries || []).find((e) => e.id === S.open);
     if (pts) pts.textContent = `${fmt(r.points)} pts`;
-    const mp = $("#menu-points"); if (mp) mp.textContent = `${fmt(r.points)} pts`;
-    $$(".claim-btn").forEach((b) => { b.hidden = !!r.claimed; });
+    const dp = $("#drop-points"); if (dp) dp.textContent = `${fmt(r.points)} pts`;
+    primaryState(r.claimed);
     if (sub && T.subOpen) sub.textContent = mine ? fill(T.onTeam, { amount: fmt(mine.amount), team: S.teams[mine.team], n: mine.no }) : !r.claimed ? T.subClaim : S.open && S.custom ? T.subOpen : T.subNone;
     const box = $(".collects");
     if (box) {
@@ -268,13 +286,24 @@
       await loadMine();
     }, where);
   }
-  $$(".claim-btn").forEach((b) => b.addEventListener("click", () => {
-    const where = b.closest("dialog") ? null : "#arena-msg";
-    if (b.closest("dialog")) b.closest("dialog").close();
-    if (conn) return claim(b, "#arena-msg");
-    afterConnect = () => { if (me && !me.claimed) claim(b, "#arena-msg"); };
-    renderWalletList(); openDialog("wallet-dialog", b);
-  }));
+  // the primary button beside the wallet: "Claim 500 free points" until claimed, then a grey Deposit that is not live
+  const pbtn = $("#primary-btn");
+  function primaryState(claimed) {
+    if (!pbtn) return;
+    pbtn.hidden = false;
+    const long = $(".pb-long", pbtn), shortL = $(".pb-short", pbtn);
+    if (!claimed) {
+      pbtn.dataset.mode = "claim";
+      long.textContent = T.claim; shortL.textContent = T.claimShort;
+      pbtn.setAttribute("aria-label", T.claim);
+      pbtn.removeAttribute("aria-disabled"); pbtn.title = "";
+    } else {
+      pbtn.dataset.mode = "deposit";
+      long.textContent = T.deposit2; shortL.textContent = T.deposit2;
+      pbtn.setAttribute("aria-disabled", "true"); pbtn.title = T.depositSoon; pbtn.setAttribute("aria-label", T.depositSoon);
+    }
+  }
+  pbtn?.addEventListener("click", () => { if (conn && pbtn.dataset.mode === "claim" && !busy) claim(pbtn, "#arena-msg"); });
 
   // ---- Stake ----
   const joinData = $("#join-data") ? JSON.parse($("#join-data").textContent) : null;
@@ -293,7 +322,7 @@
     if (!me) { goBtn.disabled = true; return; }
     if (!me.claimed) {
       claimStep.hidden = false; stakeStep.hidden = true;
-      goLabel.textContent = T.claim; goBtn.disabled = busy; return;
+      goLabel.textContent = T.close; goBtn.disabled = false; return;
     }
     claimStep.hidden = true; stakeStep.hidden = false;
     const max = maxStake();
@@ -334,7 +363,7 @@
       openDialog("wallet-dialog", goBtn);
       return;
     }
-    if (me && !me.claimed) return claim(goBtn, "#join-dialog[open] #join-msg");
+    if (me && !me.claimed) return $("#join-dialog").close();
     const v = amount();
     if (!(v >= 1 && v <= maxStake())) return joinView();
     run(goBtn, async () => {

@@ -469,3 +469,51 @@ dialog.sheet > * + * { margin-top: 14px; }
 .score-row > span:first-child { flex: none; }
 .score-line { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: clamp(9.5px, 3vw, .8125rem); margin-left: auto; min-width: 0; }
 .how-link { flex: none; font-size: .72rem; white-space: nowrap; }
+
+/* Header rework: help icon, wallet control with primary button and dropdown */
+.nav-right { gap: 8px; min-width: 0; }
+.help-btn[aria-current="page"] { border-color: var(--accent); color: var(--accent); }
+.wallet-wrap { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.wallet-btn .chev { font-size: .7rem; color: var(--ink-muted); }
+.wallet-btn:not(.connected) .chev { display: none; }
+.wallet-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.primary-btn { white-space: nowrap; }
+.primary-btn .pb-short { display: none; }
+.primary-btn[data-mode="deposit"] { background: var(--bg-subtle); color: var(--ink-muted); border: 1px solid var(--card-border); cursor: not-allowed; opacity: 1; }
+.primary-btn[data-mode="deposit"]:hover { opacity: 1; }
+@media (max-width: 479px) { .primary-btn .pb-long { display: none; } .primary-btn .pb-short { display: inline; } }
+.wallet-drop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: min(300px, calc(100vw - 24px)); background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 6px; display: flex; flex-direction: column; }
+.drop-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; font: 600 .8rem/1.2 var(--font-display); color: var(--ink-secondary); }
+.drop-head i { color: var(--accent); }
+.drop-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 10px; font-size: .8125rem; }
+.drop-row > span:first-child { color: var(--ink-muted); }
+.drop-addr { display: inline-flex; align-items: center; gap: 6px; }
+.drop-addr code { padding: 2px 6px; }
+#drop-copy.done { color: var(--positive); border-color: var(--positive); }
+.drop-item { appearance: none; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-primary); font: 500 .84rem/1.2 var(--font-body); text-align: left; text-decoration: none; cursor: pointer; }
+.drop-item:hover, .drop-item:focus-visible { background: var(--bg-subtle); }
+.drop-item i { width: 16px; color: var(--ink-muted); }
+.drop-item[aria-disabled="true"] { color: var(--ink-muted); cursor: not-allowed; }
+.drop-item[aria-disabled="true"]:hover { background: transparent; }
+.drop-item .soon-tag { margin-left: auto; white-space: nowrap; }
+.drop-note { font-size: .72rem; color: var(--ink-muted); padding: 2px 10px 8px; border-bottom: 1px solid var(--card-border); margin-bottom: 4px; }
+
+/* Footer: network chip and theme toggle in the bottom row */
+.foot-meta { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 12px; }
+.net-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--bg-subtle); color: var(--ink-secondary); font: 500 .72rem/1.2 var(--font-mono); white-space: nowrap; }
+@media (max-width: 599px) { .foot-meta { justify-content: flex-start; } }
+
+/* Phones: page tabs in a fixed bottom bar */
+.tabbar { display: none; }
+@media (max-width: 767px) {
+  .navbar .nav-links { display: none; }
+  .tabbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: var(--navbar-bg); border-top: 1px solid var(--card-border); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; color: var(--ink-muted); text-decoration: none; font: 600 .72rem/1.1 var(--font-display); }
+  .tab i { font-size: 1rem; }
+  .tab[aria-current="page"] { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+  .app-shell { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .bar-in { flex-wrap: nowrap; }
+}
+@media (max-width: 419px) { .navbar .brand-text { display: none; } }
+@media (max-width: 359px) { .wallet-btn.connected .wallet-label { display: none; } .wallet-btn { padding-inline: 11px; } }
