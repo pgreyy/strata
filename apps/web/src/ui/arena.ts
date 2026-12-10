@@ -26,14 +26,14 @@ function racingEdges(s: PageState, r: RoundView) {
 
 function openSection(s: PageState) {
   const r = s.open;
-  if (!r) return `<section class="section" aria-labelledby="open-h"><div class="section-head"><div><h2 id="open-h" class="section-title">Pick a ${TERM.one}</h2></div></div>
-${EdgeState("no-round", "No round is open for entries right now. The next one opens when the current race starts.", { label: "Watch the last race", href: "/replay", icon: "fa-play" })}</section>`;
+  if (!r) return `<section class="section spaced" aria-labelledby="open-h"><div class="section-head"><h2 id="open-h" class="section-title">Pick a ${TERM.one}</h2></div>
+${EdgeState("no-round", COPY.open.none, { label: "Watch the last race", href: "/replay", icon: "fa-play" })}</section>`;
   const total = r.teams.reduce((a, t) => a + t.pool, 0);
-  return `<section class="section" aria-labelledby="open-h">
-<div class="section-head"><div><h2 id="open-h" class="section-title">Pick a ${TERM.one} for Round <span class="num">${esc(r.id)}</span></h2>
-<p class="section-note">Entries lock when the race starts at ${utc(r.startTs)}. ${esc(COPY.oneEntry)} Assets and their weights were fixed at the draft.</p></div>
-<p class="net-note-inline">${icon("fa-circle-nodes")} ${COPY.walletNetwork}. <button type="button" class="link-btn" data-open="network-dialog">${COPY.networkHow}</button></p></div>
-${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "open", roundId: r.id, total })), `${TERM.Many} in Round ${r.id}`)}
+  return `<section class="section spaced" aria-labelledby="open-h">
+<div class="section-head"><h2 id="open-h" class="section-title">${esc(COPY.open.title(r.no))}</h2>
+<p class="section-note">${esc(COPY.open.note(utc(r.startTs)))}</p></div>
+${r.custom ? "" : `<p class="msg">${esc(COPY.open.legacy(utc(r.startTs)))}</p>`}
+${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "open", roundId: r.id, total, joinable: r.custom })), `${TERM.Many} in ${COPY.roundNo(r.no)}`)}
 <p class="msg" id="arena-msg" role="status" hidden></p>
 </section>`;
 }
@@ -42,11 +42,11 @@ function racingSection(s: PageState) {
   const r = s.racing;
   if (!r) return "";
   const total = r.teams.reduce((a, t) => a + t.pool, 0);
-  return `<section class="section" aria-labelledby="racing-h">
-<div class="section-head"><div><h2 id="racing-h" class="section-title">${icon("fa-stopwatch")} Racing now: Round <span class="num">${esc(r.id)}</span></h2>
-<p class="section-note">Provisional, from live CoinGecko prices since the first reading after the start (${utc(r.startTs)}), scaled by each ${TERM.one}'s risk scale. The settled score also subtracts drawdown and uses all 24 checkpoints. Ends ${utc(r.endTs)}.</p></div></div>
+  return `<section class="section spaced" aria-labelledby="racing-h">
+<div class="section-head"><h2 id="racing-h" class="section-title">${icon("fa-stopwatch")} ${esc(COPY.racing.title(r.no))}</h2>
+<p class="section-note">${esc(COPY.racing.ends(utc(r.endTs)))}</p></div>
 ${racingEdges(s, r)}
-${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "racing", roundId: r.id, total })), `${TERM.Many} racing in Round ${r.id}`)}
+${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "racing", roundId: r.id, total })), `${TERM.Many} racing in ${COPY.roundNo(r.no)}`)}
 </section>`;
 }
 
@@ -60,17 +60,17 @@ function Toast(s: PageState) {
 }
 
 export function ArenaPage(s: PageState, site: Site) {
-  const rounds = [s.open, s.racing, s.settling].filter((r): r is RoundView => !!r).map((r) => ({ id: r.id, phase: r.phase }));
-  if (!rounds.length && s.last) rounds.push({ id: s.last.id, phase: s.last.phase });
+  const rounds = [s.open, s.racing, s.settling].filter((r): r is RoundView => !!r).map((r) => ({ no: r.no, phase: r.phase }));
+  if (!rounds.length && s.last) rounds.push({ no: s.last.no, phase: s.last.phase });
   const body = `<h1 class="sr-only">Strata live arena</h1>
 ${RoundHeader(rounds)}
 ${Kpis(s)}
 ${openSection(s)}
 ${racingSection(s)}
 ${Toast(s)}`;
-  const boot = { cluster: s.cluster, open: s.open?.id ?? null, teams: s.open?.teams.map((t) => t.short) ?? [] };
+  const boot = { cluster: s.cluster, open: s.open?.id ?? null, openNo: s.open?.no ?? null, custom: !!s.open?.custom, teams: s.open?.teams.map((t) => t.short) ?? [] };
   return Layout(site, { path: "/", ...PAGES.arena, active: "arena" }, {
-    cluster: s.cluster, programId: s.programId, body, dialogs: s.open ? JoinDialog(s.open) : "",
+    cluster: s.cluster, programId: s.programId, body, dialogs: s.open?.custom ? JoinDialog(s.open) : "",
     scripts: `<script>window.STRATA=${JSON.stringify(boot).replace(/</g, "\\u003c")}</script>`,
   });
 }

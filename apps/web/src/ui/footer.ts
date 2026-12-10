@@ -6,7 +6,7 @@ import { Logo } from "./navbar.ts";
 
 export function Footer(o: { cluster: string; programId: string }) {
   const year = new Date().getUTCFullYear();
-  return `<footer class="site-foot">
+  return `<footer class="site-foot"><div class="foot-in">
 <div class="foot-top">
 ${Logo()}
 <div class="foot-social">
@@ -21,5 +21,5 @@ ${Logo()}
 <p class="muted-links"><a href="${LINKS.repo}">Source code</a><a href="/rules#verify">Verify a round</a>${o.programId ? `<a href="${explorer(o.cluster, "address", o.programId)}">Devnet program</a>` : ""}</p>
 </nav>
 </div>
-</footer>`;
+</div></footer>`;
 }

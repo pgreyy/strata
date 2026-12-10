@@ -41,3 +41,6 @@ export function clock(t: number, now: number) {
 
 export const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 export const netName = (cluster: string) => (cluster === "mainnet" ? "Solana Mainnet" : `Solana ${cluster[0].toUpperCase()}${cluster.slice(1)}`);
+
+/** Short date and time of a round, for the replay picker: "Dec 10, 01:45 UTC". */
+export const dayTime = (t: number) => `${new Date(t * 1000).toUTCString().slice(8, 11)} ${new Date(t * 1000).getUTCDate()}, ${utc(t)}`;

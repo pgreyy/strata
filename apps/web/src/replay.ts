@@ -17,6 +17,8 @@ export type Replay = {
   teams: string[]; cadenceSec: number; lanes: ReplayLane[]; frames: ReplayFrame[]; finalScores: string[]; results: ReplayTeamResult[]; lambdaDd: string; winners: number[];
   prize: number; winningPool: number; perPoint: number; winnerPlayers: number; houseOnWinners: boolean;
   settlementHash: string; settleSig?: string; cluster: string;
+  /** Round number on the site (set by the page state). */
+  no?: number;
 };
 
 /** Scaled (1e8) score of every team after the first k intervals, for k = twapCheckpoints..roundCheckpoints. */

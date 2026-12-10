@@ -1,4 +1,5 @@
-// Theme toggle, dialogs, toast, countdowns, wallet connection, sponsored join and collect. Every page is readable
+// Theme toggle, dialogs, toast, countdowns, wallet connection and menu, sponsored claim, stake and collect, copy
+// buttons and the rules sidebar. Every page is readable
 // without this script. Wallets are discovered through the wallet standard (Phantom, Solflare and Backpack register
 // themselves); injected providers are a fallback for older wallets.
 (() => {
@@ -150,7 +151,18 @@
     if (next) next();
     return conn;
   }
-  $("#wallet-btn")?.addEventListener("click", (e) => { if (!conn) { renderWalletList(); openDialog("wallet-dialog", e.currentTarget); } });
+  $("#wallet-btn")?.addEventListener("click", (e) => {
+    if (!conn) { renderWalletList(); openDialog("wallet-dialog", e.currentTarget); return; }
+    $("#menu-addr").textContent = shortAddr(conn.address);
+    $("#menu-addr").title = conn.address;
+    openDialog("wallet-menu", e.currentTarget);
+    loadMine();
+  });
+  $("#wallet-disconnect")?.addEventListener("click", async () => {
+    try { const w = allWallets().find((x) => x.name === conn?.name); await w?.wallet?.features?.["standard:disconnect"]?.disconnect?.(); await w?.wallet?.disconnect?.(); } catch {}
+    try { localStorage.removeItem("strata-wallet"); } catch {}
+    location.reload();
+  });
   // silent reconnect to the wallet used last time
   setTimeout(() => {
     const last = store.get("strata-wallet");
@@ -177,7 +189,7 @@
   function capText() {
     const now = new Date(), next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
     const m = Math.max(1, Math.round((next - now) / 60000));
-    return `Free joins are paused: today's network fee budget is used up. It resets at 00:00 UTC, in ${Math.floor(m / 60)} h ${m % 60} min.`;
+    return `Free play is paused: today's network fee budget is used up. It resets at 00:00 UTC, in ${Math.floor(m / 60)} h ${m % 60} min.`;
   }
   function friendly(e) {
     if (e?.status === 503) return capText();
@@ -195,36 +207,46 @@
   }
 
   // ---- Your points and entries ----
+  const T = window.STRATA_TEXT || {};
+  const fill = (t, v) => String(t || "").replace(/\{(\w+)\}/g, (_, k) => (k in v ? v[k] : ""));
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  let me = null; // { points, stakeable, claimed, entries }
   async function loadMine() {
     if (!conn) return;
     const r = await fetch(`/api/me?wallet=${conn.address}`).then((x) => x.json()).catch(() => null);
     if (!r) return;
+    me = r;
     const pts = $("#my-points"), sub = $("#my-points-sub");
     const mine = (r.entries || []).find((e) => e.id === S.open);
-    if (pts) pts.textContent = `${Number(r.points || 0).toLocaleString("en-US")} pts`;
-    if (sub) {
-      sub.textContent = mine ? `${mine.amount} pts on ${S.teams[mine.team]} in Round ${mine.id}. Devnet.` : S.open ? "Join to receive 100 free points" : "Devnet points. No round open right now.";
+    if (pts) pts.textContent = `${fmt(r.points)} pts`;
+    const mp = $("#menu-points"); if (mp) mp.textContent = `${fmt(r.points)} pts`;
+    $$(".claim-btn").forEach((b) => { b.hidden = !!r.claimed; });
+    if (sub && T.subOpen) sub.textContent = mine ? fill(T.onTeam, { amount: fmt(mine.amount), team: S.teams[mine.team], n: mine.no }) : !r.claimed ? T.subClaim : S.open && S.custom ? T.subOpen : T.subNone;
+    const box = $(".collects");
+    if (box) {
+      box.innerHTML = "";
       for (const e of (r.entries || []).filter((x) => x.collectable)) {
         const b = document.createElement("button");
-        b.type = "button"; b.className = "pill-btn"; b.style.marginTop = "8px";
-        b.textContent = e.status === "cancelledRefundable" ? `Collect refund, Round ${e.id}` : `Collect win, Round ${e.id}`;
+        b.type = "button"; b.className = "pill-btn";
+        b.textContent = e.status === "cancelledRefundable" ? `Collect refund, Round #${e.no}` : `Collect win, Round #${e.no}`;
         b.addEventListener("click", () => run(b, async () => {
           const { tx } = await post("/api/collect", { wallet: conn.address, round: e.id });
           const s = await signAndSubmit(tx);
           say(`Collected. Devnet transaction ${s.signature.slice(0, 12)}...`, false, "#arena-msg");
           await loadMine();
         }, "#arena-msg"));
-        sub.appendChild(document.createElement("br")); sub.appendChild(b);
+        box.appendChild(b);
       }
     }
     if (mine) markBacked(mine.team, mine.amount);
+    if ($("#join-dialog")?.open) joinView();
   }
   function markBacked(team, amount) {
     $$(".join-btn").forEach((b) => {
       const card = b.closest(".team-card");
       if (Number(b.dataset.team) === team) {
         card.classList.add("backed");
-        b.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Backed: ${amount} pts`;
+        b.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Backed: ${fmt(amount)} pts`;
         b.disabled = true;
       } else {
         b.disabled = true;
@@ -237,32 +259,120 @@
     try { await fn(); } catch (e) { if (isNetworkError(e)) walletError(e); else say(friendly(e), true, where); btn.disabled = false; } finally { busy = false; }
   }
 
-  // ---- Join ----
+  // ---- Claim (once per wallet) ----
+  async function claim(btn, where) {
+    await run(btn, async () => {
+      const { tx } = await post("/api/claim", { wallet: conn.address });
+      const s = await signAndSubmit(tx);
+      say(fill(T.claimed, { sig: s.signature.slice(0, 12) }), false, where);
+      await loadMine();
+    }, where);
+  }
+  $$(".claim-btn").forEach((b) => b.addEventListener("click", () => {
+    const where = b.closest("dialog") ? null : "#arena-msg";
+    if (b.closest("dialog")) b.closest("dialog").close();
+    if (conn) return claim(b, "#arena-msg");
+    afterConnect = () => { if (me && !me.claimed) claim(b, "#arena-msg"); };
+    renderWalletList(); openDialog("wallet-dialog", b);
+  }));
+
+  // ---- Stake ----
   const joinData = $("#join-data") ? JSON.parse($("#join-data").textContent) : null;
   let joinTeam = null;
+  const amt = $("#stake-amt"), goLabel = $("#join-go-label"), goBtn = $("#join-go");
+  const maxStake = () => Math.max(0, Math.floor(Number(me?.stakeable || 0)));
+  function amount() { const v = Number(amt?.value); return Number.isInteger(v) ? v : NaN; }
+  function joinView() {
+    if (!joinData) return;
+    const claimStep = $("#claim-step"), stakeStep = $("#stake-step");
+    $("#join-bal").textContent = conn && me ? `${fmt(me.points)} pts` : "n/a";
+    if (!conn) {
+      claimStep.hidden = true; stakeStep.hidden = true;
+      goLabel.textContent = T.connect; goBtn.disabled = false; return;
+    }
+    if (!me) { goBtn.disabled = true; return; }
+    if (!me.claimed) {
+      claimStep.hidden = false; stakeStep.hidden = true;
+      goLabel.textContent = T.claim; goBtn.disabled = busy; return;
+    }
+    claimStep.hidden = true; stakeStep.hidden = false;
+    const max = maxStake();
+    amt.max = String(max);
+    $("#stake-help").textContent = max >= 1 ? fill(T.amountHelp, { max: fmt(max) }) : T.noBalance;
+    const v = amount();
+    const ok = max >= 1 && v >= 1 && v <= max;
+    amt.setAttribute("aria-invalid", String(!!amt.value && !ok));
+    goLabel.textContent = ok ? fill(T.stake, { n: fmt(v) }) : T.stakeEmpty;
+    goBtn.disabled = !ok || busy;
+  }
+  amt?.addEventListener("input", joinView);
+  $$(".pct").forEach((b) => b.addEventListener("click", () => {
+    const max = maxStake();
+    if (max < 1) return;
+    amt.value = String(Math.max(1, Math.floor((max * Number(b.dataset.pct)) / 100)));
+    joinView();
+  }));
   $$(".join-btn").forEach((b) => b.addEventListener("click", () => {
     const t = joinData?.teams.find((x) => x.idx === Number(b.dataset.team));
     if (!t) return;
     joinTeam = t.idx;
     $("#join-team").textContent = t.short;
     $("#join-assets").textContent = t.assets.join(" · ");
+    $("#join-pool-k").textContent = fill(T.teamPool, { team: t.short });
+    $("#join-pool").textContent = joinData.poolFmt[t.idx];
+    if (amt) amt.value = "";
     say("");
-    $("#join-go").disabled = false;
+    joinView();
     openDialog("join-dialog", b);
+    if (conn) loadMine();
   }));
-  $("#join-go")?.addEventListener("click", (e) => {
-    const btn = e.currentTarget;
-    const go = () => run(btn, async () => {
-      const { tx } = await post("/api/join", { wallet: conn.address, team: joinTeam, round: joinData.round });
+  goBtn?.addEventListener("click", () => {
+    if (!conn) {
+      afterConnect = () => { openDialog("join-dialog"); joinView(); };
+      $("#join-dialog").close();
+      renderWalletList();
+      openDialog("wallet-dialog", goBtn);
+      return;
+    }
+    if (me && !me.claimed) return claim(goBtn, "#join-dialog[open] #join-msg");
+    const v = amount();
+    if (!(v >= 1 && v <= maxStake())) return joinView();
+    run(goBtn, async () => {
+      const { tx } = await post("/api/stake", { wallet: conn.address, team: joinTeam, round: joinData.round, amount: v });
       const s = await signAndSubmit(tx);
       $("#join-dialog").close();
-      say(`You joined ${S.teams[joinTeam]} with 100 free points. Devnet transaction ${s.signature.slice(0, 12)}...`, false, "#arena-msg");
+      say(fill(T.staked, { n: fmt(v), team: S.teams[joinTeam], sig: s.signature.slice(0, 12) }), false, "#arena-msg");
       await loadMine();
     });
-    if (conn) return go();
-    afterConnect = () => { openDialog("join-dialog"); go(); };
-    $("#join-dialog").close();
-    renderWalletList();
-    openDialog("wallet-dialog", btn);
   });
+
+  // ---- Copy the full round id ----
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("[data-copy]");
+    if (!b) return;
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch { return; }
+    b.classList.add("done");
+    const label = b.getAttribute("aria-label");
+    b.setAttribute("aria-label", T.copied || "Copied");
+    setTimeout(() => { b.classList.remove("done"); b.setAttribute("aria-label", label); }, 1500);
+  });
+
+  // ---- Rules: mark the section in view in the sidebar ----
+  const docLinks = $$(".docs-side .docs-links a");
+  if (docLinks.length && "IntersectionObserver" in window) {
+    const secs = docLinks.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+    const mark = (id) => docLinks.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === `#${id}`)));
+    const vis = new Map();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((x) => vis.set(x.target.id, x.isIntersecting));
+      const top = secs.find((x) => vis.get(x.id));
+      if (top) mark(top.id);
+    }, { rootMargin: "-90px 0px -55% 0px" });
+    secs.forEach((x) => io.observe(x));
+    if (secs[0]) mark(location.hash ? location.hash.slice(1) : secs[0].id);
+    $$(".docs-mobile a").forEach((a) => a.addEventListener("click", () => a.closest("details").removeAttribute("open")));
+  }
+
+  // ---- Replay: the round picker loads on change ----
+  $("#round-pick")?.addEventListener("change", (e) => e.target.form.submit());
 })();

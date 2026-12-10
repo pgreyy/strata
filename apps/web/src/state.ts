@@ -8,6 +8,7 @@ import type { CoinGeckoClient } from "@strata/data";
 import { configFromRecord, liquidityCheck } from "@strata/engine";
 import { buildReplay, type Replay } from "./replay.ts";
 import { TEAMS } from "./ui/copy.ts";
+import { customStake } from "./points.ts";
 export { TEAMS };
 
 /** excluded: the pool's live reserve is missing or down more than the settlement limit since the draft, so settlement
@@ -18,7 +19,7 @@ export type AssetView = { id: string; symbol: string; name: string; weightPct: n
 export type TeamView = { idx: number; key: string; short: string; icon: string; tagline: string; kappa: number; assets: AssetView[]; entries: number; pool: number; house: number; provisionalPct?: number | null; provisionalReturnPct?: number | null };
 export type Phase = "open" | "racing" | "settling" | "settled" | "refunded";
 export type RoundView = {
-  id: string; openTs: number; startTs: number; endTs: number; status: string; phase: Phase; snapshotHash: string; teams: TeamView[];
+  id: string; no: number; custom: boolean; openTs: number; startTs: number; endTs: number; status: string; phase: Phase; snapshotHash: string; teams: TeamView[];
   createSig?: string; settleSig?: string; winners?: number[]; scores?: number[]; settlementHash?: string; refund?: boolean; prize?: number;
 };
 export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; settling: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null; replayRound: string | null; replay: Replay | null };
@@ -27,7 +28,7 @@ const pts = (x: bigint) => Number(x) / 1e6;
 
 /** One settled round for the proofs table. Winner figures are copied from the published settlement payload. */
 export type ProofRow = {
-  id: string; endTs: number; refund: boolean; winners: { idx: number; assets: string[]; score: string; twapReturn: string; mdd: string }[];
+  id: string; no: number; endTs: number; refund: boolean; winners: { idx: number; assets: string[]; score: string; twapReturn: string; mdd: string }[];
   settleSig?: string; settlementHash: string; replayable: boolean;
 };
 /** Engine config of the latest draft, for the rules page (read, never retyped). */
@@ -39,6 +40,12 @@ function phaseOf(r: RoundAccount, now: number): Phase {
   return r.startTs > now ? "open" : r.endTs > now ? "racing" : "settling";
 }
 
+/** Round number: position counting from this program's first round (the oldest round file), the same on every page. */
+export function roundNo(store: RoundStore, id: string): number {
+  const asc = store.ids().reverse();
+  return asc.indexOf(id) + 1;
+}
+
 function view(id: string, r: RoundAccount, store: RoundStore, now = Math.floor(Date.now() / 1000)): RoundView {
   const d = store.draft(id), ch = store.chain(id);
   const teams = (d?.snapshot.squads ?? []).map((sq, i) => ({
@@ -46,7 +53,7 @@ function view(id: string, r: RoundAccount, store: RoundStore, now = Math.floor(D
     assets: sq.assets.map((a) => ({ id: a.id, symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], weightPct: Math.round(Number(a.weight) / 1e7) })),
     entries: r.entries[i], pool: pts(r.factionPools[i]), house: 0,
   }));
-  const v: RoundView = { id, openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, phase: phaseOf(r, now), snapshotHash: r.snapshotHash, teams, createSig: ch?.createSig, settleSig: ch?.settleSig };
+  const v: RoundView = { id, no: roundNo(store, id), custom: customStake(r.openTs), openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, phase: phaseOf(r, now), snapshotHash: r.snapshotHash, teams, createSig: ch?.createSig, settleSig: ch?.settleSig };
   if (r.status !== "open") {
     v.refund = r.status === "cancelledRefundable";
     v.winners = teams.map((t) => t.idx).filter((i) => r.winningFactionsMask & (1 << i));
@@ -186,6 +193,7 @@ export class StateSource {
       winnerPlayers: winners.reduce((a, i) => a + v.teams[i].entries, 0), houseOnWinners: winners.some((i) => v.teams[i].house > 0),
       entries: v.teams.map((t) => ({ entries: t.entries, pool: t.pool, house: t.house })),
     });
+    out.no = roundNo(this.store, id);
     this.replays.set(id, out);
     return out;
   }
@@ -206,10 +214,25 @@ export class StateSource {
           const sq = settled.payload.squads[i];
           return { idx: i, assets: settled.snapshot.squads[i].assets.map((a) => a.symbol.split("/")[0]), score: sq.scoreScaled, twapReturn: sq.twapReturn, mdd: sq.mdd };
         });
-        row = { id, endTs: r.endTs, refund, winners, settleSig: this.store.chain(id)?.settleSig, settlementHash: r.settlementHash, replayable: !refund && winners.length > 0 };
+        row = { id, no: roundNo(this.store, id), endTs: r.endTs, refund, winners, settleSig: this.store.chain(id)?.settleSig, settlementHash: r.settlementHash, replayable: !refund && winners.length > 0 };
         this.proofCache.set(id, row);
       }
       out.push(row);
+    }
+    return out;
+  }
+
+  /** Rounds the replay can show: saved prices and settled.json, a winner, and a last checkpoint equal to the settled
+   *  score. Newest first. */
+  async replayList(): Promise<{ id: string; no: number; endTs: number }[]> {
+    const out: { id: string; no: number; endTs: number }[] = [];
+    for (const id of this.store.ids()) {
+      if (!this.store.settled(id)) continue;
+      const r = await this.replayFor(id).catch(() => null);
+      if (!r) continue;
+      const last = r.frames[r.frames.length - 1];
+      if (!last.scores.every((s, i) => s === r.finalScores[i])) continue;
+      out.push({ id, no: r.no ?? roundNo(this.store, id), endTs: r.endTs });
     }
     return out;
   }
@@ -241,14 +264,14 @@ export class StateSource {
 
   /** The wallet's entries in recent rounds, with what it can collect. */
   async me(wallet: PublicKey) {
-    const out: { id: string; team: number; amount: number; status: string; collectable: boolean; claimed: boolean; won: boolean | null }[] = [];
+    const out: { id: string; no: number; team: number; amount: number; status: string; collectable: boolean; claimed: boolean; won: boolean | null }[] = [];
     for (const id of this.store.ids().slice(0, 8)) {
       const p = await this.arena.position(BigInt(id), wallet);
       if (!p) continue;
       const r = (await this.arena.round(BigInt(id)))!;
       const won = r.status === "settled" ? (r.winningFactionsMask & (1 << p.faction)) !== 0 : null;
       const collectable = !p.claimed && (r.status === "cancelledRefundable" || won === true);
-      out.push({ id, team: p.faction, amount: pts(p.amount), status: r.status, collectable, claimed: p.claimed, won });
+      out.push({ id, no: roundNo(this.store, id), team: p.faction, amount: pts(p.amount), status: r.status, collectable, claimed: p.claimed, won });
     }
     return out;
   }

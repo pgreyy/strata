@@ -20,7 +20,11 @@ export const pda = {
   vault: (id: bigint, pid = PROGRAM_ID) => PublicKey.findProgramAddressSync([Buffer.from("vault"), u64le(id)], pid)[0],
   position: (id: bigint, user: PublicKey, pid = PROGRAM_ID) => PublicKey.findProgramAddressSync([Buffer.from("position"), u64le(id), user.toBuffer()], pid)[0],
   progression: (user: PublicKey, pid = PROGRAM_ID) => PublicKey.findProgramAddressSync([Buffer.from("progression"), user.toBuffer()], pid)[0],
+  /** A wallet's one-time claim record for one kind of points (0 = play points). */
+  claim: (user: PublicKey, kind = POINTS_KIND_PLAY, pid = PROGRAM_ID) => PublicKey.findProgramAddressSync([Buffer.from("claim"), Buffer.from([kind]), user.toBuffer()], pid)[0],
 };
+/** Kinds of points; only play points exist today (free, no cash value, never withdrawable). */
+export const POINTS_KIND_PLAY = 0;
 
 /** On-chain round id for a snapshot: start time and cadence, so one id per (start, cadence) and readable in logs. */
 export const roundIdFor = (startTs: number, cadenceSec: number) => BigInt(startTs) * 100_000n + BigInt(cadenceSec);
@@ -101,6 +105,18 @@ export class ArenaClient {
     return { roundId: id, signature };
   }
 
+  /** The wallet's play-points claim record, or null if it never claimed. */
+  async playClaim(user: PublicKey): Promise<{ amount: bigint; claimedAt: number } | null> {
+    const c: any = await this.decode("claimRecord", pda.claim(user, POINTS_KIND_PLAY, this.programId));
+    return c && { amount: big(c.amount), claimedAt: Number(c.claimedAt) };
+  }
+  /** One-time claim of 500 play points; `mintAuthority` (the sponsor) signs the mint, `payer` covers the record. */
+  claimPlayIx(user: PublicKey, payer: PublicKey, mintAuthority: PublicKey, stakeMint: PublicKey) {
+    return this.ix("claimPlayPoints", [], {
+      user, payer, config: pda.config(this.programId), claim: pda.claim(user, POINTS_KIND_PLAY, this.programId), stakeMint, mintAuthority,
+      userAta: getAssociatedTokenAddressSync(stakeMint, user), tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
+    });
+  }
   joinIx(user: PublicKey, payer: PublicKey, stakeMint: PublicKey, id: bigint, faction: number, amount: bigint) {
     return this.ix("joinRound", [new BN(id.toString()), faction, new BN(amount.toString())], {
       user, payer, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),

@@ -47,7 +47,7 @@ rounded:
 
 ## Overview
 
-Strata is watched before it is played. Four pages share one navbar and one footer: Live Arena (round bar, four KPI cards, the four team cards of the round open for entries, then the round racing now), Last Race Replay (race chart and checkpoint inspector), Settled Proofs (every settled round with a check) and Rules & Scoring. Nothing illustrative is shown as live: every number comes from the chain, the published round files or the scoring engine.
+Strata is watched before it is played. Four pages share one navbar and one footer: Live Arena (round bar, four KPI cards, the four team cards of the round open for entries, then the round racing now), Race Replay (race chart, round picker and checkpoint inspector), Settled Proofs (every settled round with a check) and Rules & Scoring. Nothing illustrative is shown as live: every number comes from the chain, the published round files or the scoring engine.
 
 ## Tokens
 
@@ -80,7 +80,7 @@ One file each in `apps/web/src/ui`: Layout, Navbar, ThemeToggle, RoundHeader, Kp
 
 - Race chart: white stage, light grid, heavy zero line, direct labels with team name and score at the line ends, end markers, dashed cursor, hover zones, legend pills to inspect a team. Drawn at four widths (300, 420, 600, 840) and picked by a container query, so chart text never renders below 11px.
 - Checkpoint inspector: semicircle gauge normalised to the round's own lowest and highest score, the engine's return, max drawdown, risk scale and score at the selected checkpoint, the live result of the in-browser check, and a full-width link to the settlement transaction.
-- Join dialog: team, its assets, "Join with 100 free points", "Points have no cash value", devnet chip, the devnet note with a "How" disclosure, one primary button.
+- Join dialog: team, its assets, round, team pool, balance; "Claim 500 free points" until the wallet has claimed, then 25/50/75/100% buttons, an amount box and "Stake N free points"; "Points have no cash value", devnet chip, one primary button. No payout estimate.
 - Edge states: no round, stale price, missing price, drained pool ("excluded: drained pool"), tie, no replay. Each has one next action.
 - Footer: logo and GitHub and X buttons, a hairline, then "© year Strata" and "Data provided by CoinGecko" left and two rows of links right. On every page, including 404.
 

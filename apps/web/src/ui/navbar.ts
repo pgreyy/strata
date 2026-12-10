@@ -8,7 +8,7 @@ export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, 
 
 export function Navbar(o: { active?: string; cluster: string }) {
   const links = NAV.map((n) => `<a class="nav-btn" href="${n.href}"${o.active === n.key ? ` aria-current="page"` : ""}>${icon(n.icon)}<span class="nav-long">${esc(n.label)}</span><span class="nav-short">${esc(n.short)}</span></a>`).join("");
-  return `<header class="navbar">
+  return `<header class="navbar"><div class="bar-in">
 ${Logo()}
 <nav class="nav-links" aria-label="Pages">${links}</nav>
 <div class="nav-right">
@@ -16,5 +16,5 @@ ${Logo()}
 ${ThemeToggle()}
 <button type="button" class="wallet-btn" id="wallet-btn">${icon("fa-wallet")}<span class="wallet-label">${COPY.connect}</span></button>
 </div>
-</header>`;
+</div></header>`;
 }

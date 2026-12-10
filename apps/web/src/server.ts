@@ -13,6 +13,7 @@ import { clientFromEnv, type CoinGeckoClient } from "@strata/data";
 import { ArenaClient, FreePlay, RpcChain, RoundStore, SpendLedger, SpendCapError, UnknownTransactionError, clusterOf, loadStrataEnv, readKeypair, rpcUrl } from "@strata/oracle";
 import { StateSource } from "./state.ts";
 import type { Site } from "./ui/format.ts";
+import { COPY } from "./ui/copy.ts";
 import { ArenaPage } from "./ui/arena.ts";
 import { ReplayPage } from "./ui/replay-page.ts";
 import { ProofsPage } from "./ui/proofs-table.ts";
@@ -99,7 +100,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       const r = want && /^\d{1,20}$/.test(want) && want !== latest?.roundId ? await state.replayFor(want) : latest;
       if (want && !r) return html(NotFoundPage(site, { cluster, programId }), "no-store", 404);
       const assets = r ? (store.draft(r.roundId)?.snapshot.squads ?? []).map((sq) => sq.assets.map((a) => a.symbol.split("/")[0])) : [];
-      return html(ReplayPage(site, { cluster, programId, replay: r, latest: !!r && r.roundId === latest?.roundId, assets, mddMode: state.config()?.mddMode ?? "scaled", autoplay: url.searchParams.get("play") === "1" }), "public, max-age=30");
+      return html(ReplayPage(site, { cluster, programId, rounds: await state.replayList(), replay: r, latest: !!r && r.roundId === latest?.roundId, assets, mddMode: state.config()?.mddMode ?? "scaled", autoplay: url.searchParams.get("play") === "1" }), "public, max-age=30");
     }
     if (p === "/proofs") return html(ProofsPage(site, { cluster, programId, rows: await state.proofs() }), "public, max-age=30");
     if (p === "/rules") return html(RulesPage(site, { cluster, programId, config: state.config(), example: (await state.replayFor(EXAMPLE_ROUND).catch(() => null)) ?? (await state.replay()) }), "public, max-age=60");
@@ -108,8 +109,8 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     if (p === "/api/replay") { const r = await state.replay(); return r ? json(res, 200, r) : json(res, 404, { error: "no settled round with a winner yet" }); }
     if (p === "/api/me") {
       const w = pubkey(url.searchParams.get("wallet"));
-      const [entries, points] = await Promise.all([state.me(w), pointsOf(w)]);
-      return json(res, 200, { entries, points });
+      const [entries, bal, claim] = await Promise.all([state.me(w), pointsOf(w), arena.playClaim(w)]);
+      return json(res, 200, { entries, points: bal.ui, stakeable: Number(bal.raw / POINT), claimed: !!claim });
     }
     if (p === "/vendor/web3.js") return send(res, 200, readFileSync(web3Path), "text/javascript; charset=utf-8", "public, max-age=86400");
     if (p === "/vendor/decimal.mjs") return send(res, 200, readFileSync(decimalMjs), "text/javascript; charset=utf-8", "public, max-age=86400");
@@ -130,14 +131,24 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   if (req.method === "POST" && p.startsWith("/api/")) {
     if (limited(ipOf(req))) return json(res, 429, { error: "Too many requests. Try again in a few minutes." });
     const b = await body(req);
-    if (p === "/api/join") {
+    if (p === "/api/claim") {
+      const user = pubkey(b.wallet);
+      if (await arena.playClaim(user)) return json(res, 409, { error: COPY.points.already });
+      return json(res, 200, { tx: await freeplay.buildClaim(user) });
+    }
+    if (p === "/api/stake") {
       const s = await state.get();
       if (!s.open || String(b.round) !== s.open.id) return json(res, 409, { error: "Entries for that round are closed. Reload for the next one." });
+      if (!s.open.custom) return json(res, 409, { error: "This round opened before custom stakes. Wait for the next round." });
       const team = Number(b.team);
       if (!Number.isInteger(team) || team < 0 || team >= s.open.teams.length) return json(res, 400, { error: "unknown team" });
+      const amount = Number(b.amount);
+      if (!Number.isSafeInteger(amount) || amount < 1) return json(res, 400, { error: "Stake at least 1 point, in whole points." });
       const user = pubkey(b.wallet);
-      if (await arena.position(BigInt(s.open.id), user)) return json(res, 409, { error: "This wallet already joined this round." });
-      return json(res, 200, { tx: await freeplay.buildJoin(user, BigInt(s.open.id), team) });
+      if (await arena.position(BigInt(s.open.id), user)) return json(res, 409, { error: "This wallet already staked in this round." });
+      const bal = await pointsOf(user);
+      if (BigInt(amount) * POINT > bal.raw) return json(res, 400, { error: `You have ${Number(bal.raw / POINT)} whole points; stake at most that.` });
+      return json(res, 200, { tx: await freeplay.buildStake(user, BigInt(s.open.id), team, BigInt(amount) * POINT) });
     }
     if (p === "/api/collect") {
       if (!/^\d{1,20}$/.test(String(b.round))) return json(res, 400, { error: "bad round" });
@@ -158,10 +169,18 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
   return send(res, 405, "Method not allowed", "text/plain; charset=utf-8");
 }
 
-/** Points (the arena's token) held by a wallet, summed over its token accounts for the points mint. */
-async function pointsOf(w: PublicKey): Promise<number> {
+/** Points (the arena's token) held by a wallet, summed over its token accounts for the points mint. Only the
+ *  associated account can be staked, so `raw` counts that one; `ui` is the total for display. */
+const POINT = 1_000_000n;
+const TOKEN_PROGRAM = new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+const getAssociatedTokenAddressSync = (mint: PublicKey, owner: PublicKey) => PublicKey.findProgramAddressSync([owner.toBuffer(), TOKEN_PROGRAM.toBuffer(), mint.toBuffer()], ATA_PROGRAM)[0];
+async function pointsOf(w: PublicKey): Promise<{ ui: number; raw: bigint }> {
   const r = await chain.connection.getParsedTokenAccountsByOwner(w, { mint: cfg!.stakeMint });
-  return r.value.reduce((a, x) => a + Number(x.account.data.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0);
+  const ata = getAssociatedTokenAddressSync(cfg!.stakeMint, w).toBase58();
+  return {
+    ui: r.value.reduce((a, x) => a + Number(x.account.data.parsed?.info?.tokenAmount?.uiAmount ?? 0), 0),
+    raw: r.value.filter((x) => x.pubkey.toBase58() === ata).reduce((a, x) => a + BigInt(x.account.data.parsed?.info?.tokenAmount?.amount ?? 0), 0n),
+  };
 }
 
 function llms() {
@@ -174,13 +193,14 @@ data: Vault (tokenized stocks, ETFs, gold), Trend (mid-cap Solana momentum), Mic
 (top gainers, scored in reverse). Asset weights equalize risk inside a team, and each
 team's score is scaled to the same volatility target, so no team is favored. A player picks one team per round before
 entries close; after two hours the team with the best score (return minus half its drawdown) wins, and its players
-split the points, pro rata. Free play uses points with no cash value; the site pays network fees.
+split the points, pro rata. Each wallet can claim 500 free play points once and stake any amount of them on one team per
+round. Play points have no cash value and cannot be withdrawn; the site pays network fees.
 
 Every round stores two SHA-256 fingerprints on-chain: the draft (teams, weights, risk scales, config) at creation and the
 settlement (every price used, guards, scores) at settlement. Anyone can recompute the scores from the published files.
 
 - Live arena: ${site.url}/
-- Last race replay: ${site.url}/replay
+- Race replay (latest, or ?round=<round id>): ${site.url}/replay
 - Settled rounds and proofs: ${site.url}/proofs
 - Rules and scoring: ${site.url}/rules
 - Live state (JSON): ${site.url}/api/state

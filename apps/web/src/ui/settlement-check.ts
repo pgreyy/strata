@@ -1,14 +1,19 @@
 // Settlement check: the last replay score against the settled score for every team, the verify command, the
 // settled.json link, the settlement transaction, and the in-browser "Check this result" button (check.js).
 import type { Replay } from "../replay.ts";
-import { TEAMS } from "./copy.ts";
+import { COPY, TEAMS } from "./copy.ts";
 import { esc, explorer, icon, score2, short } from "./format.ts";
 
-export type CheckProps = { cluster: string; roundId: string; settlementHash: string; settleSig?: string; replay?: Replay | null };
+export type CheckProps = { cluster: string; roundId: string; settlementHash: string; settleSig?: string; replay?: Replay | null; site?: string };
 
 /** The check button and its output, also used in the proofs table. */
-export const CheckButton = (p: { roundId: string; settlementHash: string; tx?: string; label?: string }) =>
-  `<button type="button" class="pill-btn check-result" data-round="${esc(p.roundId)}" data-hash="${esc(p.settlementHash)}"${p.tx ? ` data-tx="${esc(p.tx)}"` : ""}>${icon("fa-calculator")} ${esc(p.label ?? "Check this result")}</button><span class="check-out" role="status"></span>`;
+export const CheckButton = (p: { roundId: string; settlementHash: string; tx?: string; label?: string; cls?: string }) =>
+  `<button type="button" class="${p.cls ?? "pill-btn"} check-result" data-round="${esc(p.roundId)}" data-hash="${esc(p.settlementHash)}"${p.tx ? ` data-tx="${esc(p.tx)}"` : ""}>${icon("fa-calculator")} ${esc(p.label ?? "Check this result")}</button>`;
+/** Where the check prints its result: a live region; MATCH hides itself after 4 s, a mismatch stays until closed. */
+export const CheckOut = () => `<div class="check-out" role="status" aria-live="polite" aria-atomic="true"></div>`;
+/** The full round id as a small copy button. */
+export const CopyId = (id: string) =>
+  `<button type="button" class="copy-id num" data-copy="${esc(id)}" title="${esc(COPY.copyId)}" aria-label="${esc(COPY.copyId)}: ${esc(id)}">${esc(id)} ${icon("fa-copy")}</button>`;
 
 export function SettlementCheck(p: CheckProps) {
   const tx = p.settleSig ? explorer(p.cluster, "tx", p.settleSig) : "";
@@ -23,8 +28,9 @@ export function SettlementCheck(p: CheckProps) {
 <h3 id="settle-h" class="sub-title">Check the result</h3>
 ${equal}
 <p>Settlement fingerprint on-chain: <code class="num">${esc(short(p.settlementHash, 10, 6))}</code>${tx ? `, <a href="${tx}">settlement transaction</a>` : ""}. Every price used: <a href="/rounds/${esc(p.roundId)}/settled.json">settled.json</a>.</p>
-<p class="fine">Verify from a terminal in a copy of the source, no API key needed:</p>
+<p class="fine">Verify from a terminal in a copy of the source, no API key needed. Round id ${CopyId(p.roundId)}</p>
+<code class="cmd">curl -O ${esc(p.site ?? "")}/rounds/${esc(p.roundId)}/settled.json</code>
 <code class="cmd">npm run round:verify -- settled.json ${esc(p.settlementHash)}</code>
-<p class="check-run">${CheckButton({ roundId: p.roundId, settlementHash: p.settlementHash, tx })}</p>
+<div class="check-run">${CheckButton({ roundId: p.roundId, settlementHash: p.settlementHash, tx })}${CheckOut()}</div>
 </section>`;
 }

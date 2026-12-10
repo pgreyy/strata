@@ -5,7 +5,7 @@
 //! weights and config, fixed at creation) and `settlement_hash` (the scored price payload). Anyone can recompute both
 //! off-chain (`npm run round:verify`).
 use anchor_lang::prelude::*;
-use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface, TransferChecked};
+use anchor_spl::token_interface::{self, Mint, MintTo, TokenAccount, TokenInterface, TransferChecked};
 
 declare_id!("Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8KiecNr7FKmjf");
 
@@ -21,6 +21,12 @@ pub const ROUND_SEED: &[u8] = b"round";
 pub const VAULT_SEED: &[u8] = b"vault";
 pub const POSITION_SEED: &[u8] = b"position";
 pub const PROGRESSION_SEED: &[u8] = b"progression";
+pub const CLAIM_SEED: &[u8] = b"claim";
+/// Kinds of points. Only play points exist today: free, no cash value, never withdrawable, on the config's stake mint.
+/// A later SOL-backed kind gets its own number (and mint), so its claim records live at different addresses.
+pub const POINTS_KIND_PLAY: u8 = 0;
+/// Whole play points a wallet can claim, once ever.
+pub const PLAY_CLAIM_POINTS: u64 = 500;
 
 #[program]
 pub mod strata_arena {
@@ -67,6 +73,28 @@ pub mod strata_arena {
         r.bump = ctx.bumps.round;
         r.vault_bump = ctx.bumps.vault;
         emit!(RoundCreated { round_id, start_ts, end_ts, faction_count, cadence_sec, snapshot_hash });
+        Ok(())
+    }
+
+    /// One-time claim of free play points: creates the wallet's claim record for play points (`init`, so a second
+    /// claim fails) and mints exactly PLAY_CLAIM_POINTS whole points to the wallet. The mint authority must sign;
+    /// `payer` covers the record's rent.
+    pub fn claim_play_points(ctx: Context<ClaimPlayPoints>) -> Result<()> {
+        let amount = PLAY_CLAIM_POINTS.checked_mul(10u64.pow(ctx.accounts.stake_mint.decimals as u32)).ok_or_else(|| error!(StrataError::MathOverflow))?;
+        let c = &mut ctx.accounts.claim;
+        c.user = ctx.accounts.user.key();
+        c.kind = POINTS_KIND_PLAY;
+        c.amount = amount;
+        c.claimed_at = Clock::get()?.unix_timestamp;
+        c.bump = ctx.bumps.claim;
+        token_interface::mint_to(
+            CpiContext::new(
+                ctx.accounts.token_program.key(),
+                MintTo { mint: ctx.accounts.stake_mint.to_account_info(), to: ctx.accounts.user_ata.to_account_info(), authority: ctx.accounts.mint_authority.to_account_info() },
+            ),
+            amount,
+        )?;
+        emit!(PointsClaimed { user: c.user, kind: POINTS_KIND_PLAY, amount });
         Ok(())
     }
 
@@ -297,6 +325,39 @@ pub struct UserPosition {
     pub bump: u8,
 }
 
+/// A wallet's one-time claim of one kind of points. Address: [CLAIM_SEED, kind, user].
+#[account]
+#[derive(InitSpace)]
+pub struct ClaimRecord {
+    pub user: Pubkey,
+    pub kind: u8,
+    /// Base units minted by the claim.
+    pub amount: u64,
+    pub claimed_at: i64,
+    pub bump: u8,
+}
+
+#[derive(Accounts)]
+pub struct ClaimPlayPoints<'info> {
+    pub user: Signer<'info>,
+    /// Pays the claim record's rent (a sponsor, or the user).
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = stake_mint)]
+    pub config: Account<'info, ArenaConfig>,
+    /// `init` (not init_if_needed): a second claim by the same wallet fails here.
+    #[account(init, payer = payer, space = 8 + ClaimRecord::INIT_SPACE, seeds = [CLAIM_SEED, &[POINTS_KIND_PLAY], user.key().as_ref()], bump)]
+    pub claim: Account<'info, ClaimRecord>,
+    #[account(mut)]
+    pub stake_mint: InterfaceAccount<'info, Mint>,
+    #[account(constraint = stake_mint.mint_authority == anchor_lang::solana_program::program_option::COption::Some(mint_authority.key()) @ StrataError::Unauthorized)]
+    pub mint_authority: Signer<'info>,
+    #[account(mut, token::mint = stake_mint, token::authority = user)]
+    pub user_ata: InterfaceAccount<'info, TokenAccount>,
+    pub token_program: Interface<'info, TokenInterface>,
+    pub system_program: Program<'info, System>,
+}
+
 #[derive(Accounts)]
 pub struct InitializeConfig<'info> {
     #[account(mut)]
@@ -425,6 +486,8 @@ pub struct RoundSettled { pub round_id: u64, pub winning_factions_mask: u8, pub 
 pub struct PayoutClaimed { pub round_id: u64, pub user: Pubkey, pub amount: u64 }
 #[event]
 pub struct RoundRefunded { pub round_id: u64, pub user: Pubkey, pub amount: u64 }
+#[event]
+pub struct PointsClaimed { pub user: Pubkey, pub kind: u8, pub amount: u64 }
 #[event]
 pub struct BadgeEarned { pub user: Pubkey, pub doctrine: u8, pub tier: u8, pub wins: u16 }
 

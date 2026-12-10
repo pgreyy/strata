@@ -165,6 +165,86 @@
       ]
     },
     {
+      "name": "claim_play_points",
+      "docs": [
+        "One-time claim of free play points: creates the wallet's claim record for play points (`init`, so a second",
+        "claim fails) and mints exactly PLAY_CLAIM_POINTS whole points to the wallet. The mint authority must sign;",
+        "`payer` covers the record's rent."
+      ],
+      "discriminator": [
+        171,
+        51,
+        120,
+        183,
+        14,
+        43,
+        126,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the claim record's rent (a sponsor, or the user)."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "claim",
+          "docs": [
+            "`init` (not init_if_needed): a second claim by the same wallet fails here."
+          ],
+          "writable": true
+        },
+        {
+          "name": "stake_mint",
+          "writable": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "mint_authority",
+          "signer": true
+        },
+        {
+          "name": "user_ata",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
       "name": "claim_refund",
       "discriminator": [
         15,
@@ -708,6 +788,19 @@
       ]
     },
     {
+      "name": "ClaimRecord",
+      "discriminator": [
+        57,
+        229,
+        0,
+        9,
+        65,
+        62,
+        96,
+        7
+      ]
+    },
+    {
       "name": "Round",
       "discriminator": [
         87,
@@ -785,6 +878,19 @@
         63,
         58,
         149
+      ]
+    },
+    {
+      "name": "PointsClaimed",
+      "discriminator": [
+        159,
+        251,
+        55,
+        234,
+        170,
+        58,
+        220,
+        34
       ]
     },
     {
@@ -943,6 +1049,40 @@
       }
     },
     {
+      "name": "ClaimRecord",
+      "docs": [
+        "A wallet's one-time claim of one kind of points. Address: [CLAIM_SEED, kind, user]."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
+          },
+          {
+            "name": "amount",
+            "docs": [
+              "Base units minted by the claim."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "claimed_at",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
       "name": "Joined",
       "type": {
         "kind": "struct",
@@ -978,6 +1118,26 @@
           {
             "name": "user",
             "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PointsClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "kind",
+            "type": "u8"
           },
           {
             "name": "amount",

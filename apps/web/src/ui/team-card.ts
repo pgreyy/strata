@@ -15,7 +15,7 @@ function chip(a: TeamView["assets"][number], mode: CardMode) {
   return `<li class="token-chip" title="${esc(a.name)} (${esc(a.symbol)})"><span class="sym">${esc(a.symbol)}</span><span class="num ${cls}">${esc(val)}</span></li>`;
 }
 
-export function TeamCard(t: TeamView, o: { mode: CardMode; roundId: string; total: number }) {
+export function TeamCard(t: TeamView, o: { mode: CardMode; roundId: string; total: number; joinable?: boolean }) {
   const share = o.total > 0 ? t.pool / o.total : 0;
   const players = `${num(t.entries)} ${t.entries === 1 ? "player" : "players"}${t.house ? ` + house ${num(t.house)} pt` : ""}`;
   const head = o.mode === "racing"
@@ -29,9 +29,9 @@ export function TeamCard(t: TeamView, o: { mode: CardMode; roundId: string; tota
     : `<div><p class="stat-k">${COPY.card.riskScale}</p><p class="stat-v num">x${t.kappa.toFixed(2)}</p></div>
 <div><p class="stat-k">${COPY.card.mdd}</p><p class="stat-v muted">${COPY.card.notStarted}</p></div>`;
   const drained = o.mode === "racing" && t.assets.some((a) => a.excluded)
-    ? `<p class="fine">Drained pool: its reserve is missing or down more than 35% since the draft. Settlement counts it as no change, so it adds nothing here.</p>` : "";
+    ? `<p class="fine">${esc(COPY.card.drainedNote)}</p>` : "";
   const join = o.mode === "open"
-    ? `<button type="button" class="pill-btn join-btn" data-team="${t.idx}" data-round="${esc(o.roundId)}">${icon("fa-ticket")} <span class="join-label">${COPY.card.join} ${esc(t.short)}</span></button>` : "";
+    ? `<button type="button" class="pill-btn join-btn" data-team="${t.idx}" data-round="${esc(o.roundId)}"${o.joinable === false ? " disabled" : ""}>${icon("fa-ticket")} <span class="join-label">${COPY.card.join} ${esc(t.short)}</span></button>` : "";
   return `<article class="team-card" data-team="${t.key}" data-idx="${t.idx}" aria-labelledby="tc-${o.mode}-${t.key}">
 <div class="tc-head">
 <div><h3 id="tc-${o.mode}-${t.key}" class="team-name">${icon(t.icon)} ${esc(t.short)}</h3><p class="tagline">${esc(t.tagline)}</p></div>

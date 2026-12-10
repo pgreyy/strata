@@ -13,12 +13,15 @@ import type { Chain } from "./chain.ts";
 
 export const POINTS = 1_000_000n; // 6 decimals
 export const FREE_POINTS = 100n * POINTS;
+/** Play points a wallet can claim once (the program mints exactly this; kept here for display and checks). */
+export const PLAY_CLAIM_POINTS = 500n * POINTS;
 export const LAMPORTS_PER_SIGNATURE = 5_000;
 /** Rent-exempt minimum for an account of `len` bytes (current Solana rent parameters). */
 export const rentFor = (len: number) => (len + 128) * 6_960;
 const TOKEN_ACCOUNT_RENT = rentFor(165);
 const POSITION_RENT = rentFor(8 + 32 + 8 + 1 + 8 + 1 + 1);
 const PROGRESSION_RENT = rentFor(8 + 32 + 8 + 4 + 4 + 1);
+const CLAIM_RENT = rentFor(8 + 32 + 1 + 8 + 8 + 1);
 
 /** Lamports spent per UTC day, kept in a small JSON file so a restart does not reset the cap. */
 export class SpendLedger {
@@ -82,6 +85,23 @@ export class FreePlay {
       createMintToInstruction(this.stakeMint, ata, this.sponsor.publicKey, FREE_POINTS),
       await this.arena.joinIx(user, this.sponsor.publicKey, this.stakeMint, roundId, faction, FREE_POINTS),
     ], (hasAta ? 0 : TOKEN_ACCOUNT_RENT) + POSITION_RENT, "join");
+  }
+
+  /** One-time claim of 500 play points: create the points account if needed, then the program's claim (it creates the
+   *  wallet's claim record, so a second claim fails on chain, and mints the points with the sponsor as mint authority). */
+  async buildClaim(user: PublicKey): Promise<string> {
+    const ata = getAssociatedTokenAddressSync(this.stakeMint, user);
+    const hasAta = (await this.chain.getAccountData(ata)) !== null;
+    return this.make(user, [
+      createAssociatedTokenAccountIdempotentInstruction(this.sponsor.publicKey, ata, user, this.stakeMint),
+      await this.arena.claimPlayIx(user, this.sponsor.publicKey, this.sponsor.publicKey, this.stakeMint),
+    ], (hasAta ? 0 : TOKEN_ACCOUNT_RENT) + CLAIM_RENT, "claim");
+  }
+
+  /** Stake `amount` of the wallet's own points on one team (no minting). The program rejects 0, a second position in
+   *  the round and late entries; the token transfer fails if the amount is above the balance. */
+  async buildStake(user: PublicKey, roundId: bigint, faction: number, amount: bigint): Promise<string> {
+    return this.make(user, [await this.arena.joinIx(user, this.sponsor.publicKey, this.stakeMint, roundId, faction, amount)], POSITION_RENT, "stake");
   }
 
   /** Collect a win (or a refund) with the sponsor paying the fee and any first-win progression rent. */

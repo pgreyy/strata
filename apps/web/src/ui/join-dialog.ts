@@ -1,26 +1,39 @@
-// Join pop-up: the team, its 3 assets, "Join with 100 free points", "Points have no cash value", the devnet chip, the
-// devnet note with its "How" disclosure, and one primary button. Native <dialog>, bottom sheet on phones.
+// Join pop-up for a round with custom stakes. A wallet that has not claimed sees one primary action, "Claim 500 free
+// points". After the claim: the real balance, 25/50/75/100% buttons, a whole-point amount box (1 to the balance), the
+// team's current pool, and "Stake N free points". "Points have no cash value" and the devnet chip stay on both steps.
+// No payout estimate: the page shows real pool numbers only. Native <dialog>, bottom sheet on phones.
 import type { RoundView } from "../state.ts";
 import { COPY } from "./copy.ts";
-import { esc, icon } from "./format.ts";
+import { esc, icon, num } from "./format.ts";
 
 export function JoinDialog(r: RoundView) {
-  const teams = r.teams.map((t) => ({ idx: t.idx, short: t.short, icon: t.icon, assets: t.assets.map((a) => a.symbol) }));
+  const teams = r.teams.map((t) => ({ idx: t.idx, short: t.short, icon: t.icon, assets: t.assets.map((a) => a.symbol), pool: t.pool }));
+  const P = COPY.points;
   return `<dialog class="sheet" id="join-dialog" aria-labelledby="join-h">
 <div class="sheet-head">
 <div><span class="badge" data-phase="open">${icon("fa-flask")} ${COPY.devnet}</span><h2 id="join-h">Join <span id="join-team"></span></h2><p class="note num" id="join-assets"></p></div>
 <button type="button" class="icon-btn" data-close aria-label="Close">${icon("fa-xmark")}</button>
 </div>
 <div class="readout">
-<p class="readout-row"><span>Round</span><b class="num">${esc(r.id)}</b></p>
-<p class="readout-row"><span>Entry</span><b>100 free points, minted in the same transaction</b></p>
+<p class="readout-row"><span>Round</span><b>${esc(COPY.roundNo(r.no))}</b></p>
+<p class="readout-row"><span id="join-pool-k">${esc(P.teamPool(""))}</span><b class="num" id="join-pool">0 pts</b></p>
+<p class="readout-row"><span>${P.balance}</span><b class="num" id="join-bal">n/a</b></p>
 <p class="readout-row"><span>Rule</span><span>${esc(COPY.oneEntry)}</span></p>
 </div>
+<div id="claim-step" hidden>
+<p class="note">${esc(P.claimNote)}</p>
+</div>
+<div id="stake-step" hidden>
+<label class="field-label" for="stake-amt">${P.amount}</label>
+<div class="stake-row">
+<input class="amount num" id="stake-amt" type="number" inputmode="numeric" min="1" step="1" value="" autocomplete="off" aria-describedby="stake-help">
+<span class="pct-btns" role="group" aria-label="Share of your balance">${[25, 50, 75, 100].map((p) => `<button type="button" class="mini-btn pct" data-pct="${p}">${p}%</button>`).join("")}</span>
+</div>
+<p class="fine" id="stake-help"></p>
+</div>
 <p class="no-cash">${icon("fa-circle-info")} <b>${COPY.noCash}.</b> ${COPY.sponsorNote}</p>
-<div class="net-note"><p>${icon("fa-circle-nodes")} ${COPY.walletNetwork}.</p>
-<details><summary>${COPY.networkHow}</summary><ul class="steps">${COPY.networkSteps.map((s) => `<li>${esc(s)}</li>`).join("")}</ul></details></div>
 <p class="msg" id="join-msg" role="status" hidden></p>
-<div class="sheet-actions"><button type="button" class="btn btn-primary" id="join-go">${icon("fa-check")} ${COPY.joinWith}</button></div>
-<script type="application/json" id="join-data">${JSON.stringify({ round: r.id, teams }).replace(/</g, "\\u003c")}</script>
+<div class="sheet-actions"><button type="button" class="btn btn-primary" id="join-go">${icon("fa-check")} <span id="join-go-label">${P.stakeEmpty}</span></button></div>
+<script type="application/json" id="join-data">${JSON.stringify({ round: r.id, no: r.no, teams, poolFmt: teams.map((t) => `${num(t.pool)} pts`) }).replace(/</g, "\\u003c")}</script>
 </dialog>`;
 }

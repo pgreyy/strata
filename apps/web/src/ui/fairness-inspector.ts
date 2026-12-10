@@ -32,7 +32,7 @@ export function FairnessInspector(r: Replay, o: { inspected: number; assets: str
 <p class="readout-row"><span>On-chain parity</span><span class="badge" data-parity="${esc(r.roundId)}" data-state="idle">${COPY.inspector.parity.idle}</span></p>
 </div>
 </div>
-${tx ? `<a class="btn btn-primary btn-block" href="${tx}">${icon("fa-link")} <span>Inspect Round <span class="num">${esc(r.roundId)}</span> devnet settlement</span></a>` : ""}
+${tx ? `<a class="btn btn-primary btn-block" href="${tx}">${icon("fa-link")} <span>Inspect Round #${r.no ?? ""} devnet settlement</span></a>` : ""}
 <script type="application/json" id="insp-data">${JSON.stringify({ min, max, arc: ARC, assets: o.assets, kappa: r.results.map((x) => Number(x.kappa)), lambda: Number(r.lambdaDd), mddMode: o.mddMode }).replace(/</g, "\\u003c")}</script>
 </aside>`;
 }

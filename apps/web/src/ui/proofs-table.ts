@@ -1,11 +1,11 @@
 // Settled proofs: every settled round, newest first. Round, winning team with its assets, final score, return and max
-// drawdown, settlement transaction (devnet explorer, shortened), and Replay, Proof and Check actions. Below 768px each
-// row becomes a labelled block.
+// drawdown, settlement transaction (devnet explorer, shortened), and small Replay, Proof and Check actions in one row.
+// On phones the same table scrolls sideways inside its frame, with the round column kept in view.
 import type { ProofRow } from "../state.ts";
-import { PAGES, TEAMS, TERM } from "./copy.ts";
+import { COPY, PAGES, TEAMS, TERM } from "./copy.ts";
 import { esc, explorer, icon, netName, pct, pctAbs, score2, short, utc, type Site } from "./format.ts";
 import { Layout } from "./layout.ts";
-import { CheckButton } from "./settlement-check.ts";
+import { CheckButton, CheckOut, CopyId } from "./settlement-check.ts";
 import { EdgeState } from "./edge-state.ts";
 
 export function ProofsTable(rows: ProofRow[], cluster: string) {
@@ -16,15 +16,15 @@ export function ProofsTable(rows: ProofRow[], cluster: string) {
       : r.winners.map((w) => `<span class="team-name" data-team="${TEAMS[w.idx].key}">${icon(TEAMS[w.idx].icon)} ${esc(TEAMS[w.idx].short)}</span> <span class="muted num">(${esc(w.assets.join(" · "))})</span>`).join("<br>");
     const w = r.winners;
     return `<tr>
-<th scope="row" data-label="Round"><span class="num">${esc(r.id)}</span><br><span class="muted fine-inline">ended ${new Date(r.endTs * 1000).toUTCString().slice(5, 11)}, ${utc(r.endTs)}</span></th>
-<td data-label="Winning ${TERM.one}">${win}</td>
-<td class="num" data-label="Final score">${w.length ? w.map((x) => score2(x.score)).join(", ") : "n/a"}</td>
-<td class="num" data-label="Return / max drawdown">${w.length ? w.map((x) => `${pct(x.twapReturn)} / ${pctAbs(x.mdd)}`).join(", ") : "n/a"}</td>
-<td class="num" data-label="Settlement tx">${tx ? `<a href="${tx}">${esc(short(r.settleSig!))}</a>` : "n/a"}</td>
-<td data-label="Actions"><div class="row-actions">${r.replayable ? `<a class="pill-btn" href="/replay?round=${esc(r.id)}">${icon("fa-play")} Replay</a>` : ""}<a class="pill-btn" href="/rounds/${esc(r.id)}/settled.json">${icon("fa-file-lines")} Proof</a>${CheckButton({ roundId: r.id, settlementHash: r.settlementHash, tx, label: "Check" })}</div></td>
+<th scope="row" class="sticky-col"><b>${esc(COPY.roundNo(r.no))}</b><br><span class="muted fine-inline">ended ${new Date(r.endTs * 1000).toUTCString().slice(5, 11)}, ${utc(r.endTs)}</span><br>${CopyId(r.id)}</th>
+<td>${win}</td>
+<td class="num">${w.length ? w.map((x) => score2(x.score)).join(", ") : "n/a"}</td>
+<td class="num">${w.length ? w.map((x) => `${pct(x.twapReturn)} / ${pctAbs(x.mdd)}`).join(", ") : "n/a"}</td>
+<td class="num">${tx ? `<a href="${tx}">${esc(short(r.settleSig!))}</a>` : "n/a"}</td>
+<td><div class="row-actions">${r.replayable ? `<a class="mini-btn" href="/replay?round=${esc(r.id)}">${icon("fa-play")} Replay</a>` : ""}<a class="mini-btn" href="/rounds/${esc(r.id)}/settled.json">${icon("fa-file-lines")} Proof</a>${CheckButton({ roundId: r.id, settlementHash: r.settlementHash, tx, label: "Check", cls: "mini-btn" })}</div>${CheckOut()}</td>
 </tr>`;
   }).join("");
-  return `<div class="table-wrap"><table class="tbl stack proofs"><thead><tr><th scope="col">Round</th><th scope="col">Winning ${TERM.one}</th><th scope="col" class="num">Final score</th><th scope="col" class="num">Return / max drawdown</th><th scope="col">Settlement tx</th><th scope="col">Actions</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  return `<div class="table-wrap scroll-x" tabindex="0" role="region" aria-label="Settled rounds"><table class="tbl proofs"><thead><tr><th scope="col">Round</th><th scope="col">Winning ${TERM.one}</th><th scope="col" class="num">Final score</th><th scope="col" class="num">Return / max drawdown</th><th scope="col">Settlement tx</th><th scope="col">Actions</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 export function ProofsPage(site: Site, o: { cluster: string; programId: string; rows: ProofRow[] }) {

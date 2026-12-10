@@ -25,7 +25,7 @@ the race replay and the result check all work without one. A wallet (set to devn
 | :--- | :--- | :--- |
 | **[SCREENSHOT SLOT 1]** | Pick a team (open round, phone) | `docs/screenshots/1-pick-a-team.png` |
 | **[SCREENSHOT SLOT 2]** | Live Arena: racing now (provisional figures) | `docs/screenshots/2-racing-now.png` |
-| **[SCREENSHOT SLOT 3]** | Last Race Replay: chart, inspector, final breakdown and "Check this result" showing MATCH | `docs/screenshots/3-replay-check.png` |
+| **[SCREENSHOT SLOT 3]** | Race Replay: chart, inspector, final breakdown and "Check this result" showing MATCH | `docs/screenshots/3-replay-check.png` |
 
 <!-- <img src="docs/screenshots/1-pick-a-team.png" width="260"> <img src="docs/screenshots/2-racing-now.png" width="260"> <img src="docs/screenshots/3-replay-check.png" width="260"> -->
 
@@ -110,7 +110,7 @@ fallback (see Limits).
 ## Race replay and result check
 
 The site has four pages: Live Arena (`/`: the round open for entries with a join button per team, and the round
-racing now with live provisional figures), Last Race Replay (`/replay`), Settled Proofs (`/proofs`: every settled
+racing now with live provisional figures), Race Replay (`/replay`, any settled round), Settled Proofs (`/proofs`: every settled
 round with its winner, final score, settlement transaction and a Check button) and Rules & Scoring (`/rules`; the old
 `/method` address redirects there). A light and a dark theme follow the system setting and can be switched in the
 navbar.
@@ -171,16 +171,20 @@ Program `strata_arena` (Anchor), devnet id `Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8Kiec
 | Instruction | Rules enforced on-chain | Test |
 | :--- | :--- | :--- |
 | `create_round` | admin or oracle only; start in the future; exactly 24 checkpoints on cadence boundaries; non-zero draft fingerprint | `packages/oracle/test/program.test.ts` |
-| `join_round` | entries close at the start time; one entry per wallet per round, on one team; a separate `payer` signer covers rent so a sponsor can pay | same file: "late join rejected, second team rejected", "sponsor pays" |
+| `claim_play_points` | 500 play points once per wallet, ever: a per-wallet claim record `["claim", kind, wallet]` is created with the mint, so a second claim fails; the mint authority must sign | `packages/oracle/test/points.test.ts` |
+| `join_round` | entries close at the start time; one entry per wallet per round, on one team; any amount from 1 unit up to the wallet's balance; a separate `payer` signer covers rent so a sponsor can pay | `program.test.ts`: "late join rejected, second team rejected", "sponsor pays"; `points.test.ts`: stake limits |
 | `settle_round` | oracle only; after the end; non-zero settlement fingerprint; winner mask must equal the program's own computation | same file |
 | `claim_payout` / `claim_refund` | pro rata share of all the points entered; once; badge win credited to the entry's team | same file |
 
 Accounts (PDAs): config `["config"]`, round `["round", round_id]`, round vault `["vault", round_id]`, entry
-`["position", round_id, wallet]`, badge progress `["progression", wallet]`.
+`["position", round_id, wallet]`, badge progress `["progression", wallet]`, play-points claim `["claim", [0], wallet]`
+(kind 0 is play points; the kind byte leaves room for another kind of points later).
 
-Free play: the site's own 6-decimal points mint. The server builds one transaction (create the player's token account,
-mint 100 points, join), the player's wallet signs it, and the server adds its signature as fee payer and mint authority
-only if the message is byte-identical to one it built. A daily SOL cap limits sponsor spending
+Free play: the site's own 6-decimal points mint. A wallet claims 500 play points once (create its token account and
+`claim_play_points`), then stakes any whole amount from 1 point up to its balance on one team per round (`join_round`).
+The server builds each transaction, the player's wallet signs it, and the server adds its signature as fee payer (and
+mint authority for the claim) only if the message is byte-identical to one it built. Rounds that opened before the
+upgrade (before 2026-12-10 05:45 UTC) kept their fixed entry and settle as before. A daily SOL cap limits sponsor spending
 (`packages/oracle/test/program.test.ts`, "free play").
 
 Devnet evidence (Solana Explorer, devnet):
@@ -205,6 +209,8 @@ Measured SOL costs on devnet: program deploy 0.776 SOL, one round 0.0018 SOL (or
 
 | Claim | Evidence |
 | :--- | :--- |
+| A wallet can claim free play points only once | `points.test.ts`: "claim: 500 free points once per wallet; a second claim fails" |
+| A stake must be at least 1 unit and at most the wallet's balance | `points.test.ts`: "stake: below 1 point or above the balance fails; any amount in between works" |
 | Entries close at the start; one entry per wallet per round, on one team | `program.test.ts`: "2-hour round: late join rejected, second team rejected, …" |
 | A wallet with no SOL can join and collect; the sponsor pays | `program.test.ts`: "sponsor pays"; devnet tx `4Mn4W9…` and `3ifydm…` above |
 | The server countersigns only transactions it built, under a daily cap | `program.test.ts`: "free play: one server-built transaction …" |
@@ -247,7 +253,11 @@ flowchart LR
 - Provisional standings on the page are approximate: they skip drawdown and use live prices, not the settled history.
 - "Check this result" compares with the on-chain fingerprint as read by the site's server. For a fully independent
   check, compare with the settlement transaction on Explorer or run `npm run oracle -- verify --round <id>`.
-- Devnet only. Points have no cash value. The sponsor's daily SOL cap (0.5 SOL) can pause free joins for the day.
+- Devnet only. Points have no cash value and cannot be withdrawn. The sponsor's daily SOL cap (0.5 SOL) can pause free
+  claims and stakes for the day.
+- Deposit (devnet SOL) and withdraw are planned, not built: the buttons on the site are disabled and say Coming soon.
+- The sponsor key is also the points mint authority, so it can still mint points directly, outside the one-time claim.
+- The site shows real pool sizes, not a payout estimate.
 
 ## Verify a round yourself
 
