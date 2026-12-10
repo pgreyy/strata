@@ -514,7 +514,6 @@ dialog.sheet > * + * { margin-top: 14px; }
   .toast { bottom: calc(68px + env(safe-area-inset-bottom)); }
   .bar-in { flex-wrap: nowrap; }
 }
-@media (max-width: 419px) { .navbar .brand-text { display: none; } }
 @media (max-width: 359px) { .wallet-btn.connected .wallet-label { display: none; } .wallet-btn { padding-inline: 11px; } }
 
 /* Round rail: flat, full width, attached under the header, one line about 36px high. Items left-aligned to the page
@@ -614,3 +613,30 @@ dialog.sheet > * + * { margin-top: 14px; }
 .cmd-row { display: flex; align-items: flex-start; gap: 6px; }
 .cmd-row .cmd { flex: 1 1 auto; min-width: 0; }
 .cmd-copy { flex: none; }
+
+/* Phone header: the wordmark always shows beside the bars (about 18px bold); only the subtitle hides under 480px. */
+@media (max-width: 767px) {
+  .navbar .brand { gap: 8px; flex: none; }
+  .navbar .brand-name { font-size: 1.125rem; font-weight: 700; }
+}
+@media (max-width: 359px) { .navbar .brand { gap: 6px; } .navbar .brand-name { font-size: 1rem; } }
+
+/* Figure cards: four across on desktop; under 768px one row swiped by hand with scroll snap, each card about 72% of
+   the screen so the next one peeks in, a short one-line text, and four dots under the row. */
+.kpi-wrap { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kpi-sub .sub-short, .kpi-dots { display: none; }
+@media (max-width: 767px) {
+  .kpis { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
+  .kpis::-webkit-scrollbar { display: none; }
+  .kpi { flex: 0 0 72vw; scroll-snap-align: start; padding: 10px 14px; }
+  .kpi-value { margin-top: 4px; font-size: 1.35rem; }
+  .kpi-value.kpi-name { font-size: 1.2rem; }
+  .kpi-sub { margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-sub .sub-long { display: none; }
+  .kpi-sub .sub-short { display: inline; }
+  .kpi-sub .collects { display: block; white-space: normal; }
+  .kpi-sub .collects:empty { display: none; }
+  .kpi-dots { display: flex; justify-content: center; gap: 6px; }
+  .kpi-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); transition: background var(--dur) ease; }
+  .kpi-dots i.on { background: var(--accent); }
+}

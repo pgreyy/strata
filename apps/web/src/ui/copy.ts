@@ -144,6 +144,18 @@ export const COPY = {
   kpi: {
     entriesClose: "Entries close in", settlesIn: "Settles in", settling: "Settling now", noRound: "No round open",
     pool: "Active points pool", leader: "Current pace leader", lastWinner: "Last winner", you: "Your points",
+    /** One short line under the value on phones, where the cards form a swipeable row. */
+    short: {
+      beforeStart: (n: number) => `Before Round #${n} starts`,
+      racing: (n: number) => `Round #${n} racing`,
+      settling: (n: number) => `Round #${n} settling on-chain`,
+      none: "New round within a minute",
+      players: (players: string, house: number) => `${players}${house ? ` + ${house} house` : ""}`,
+      noPool: "No round open",
+      provisional: (v: string) => `Provisional ${v}`,
+      won: (n: number) => `Won Round #${n}`,
+      noScores: "No live scores yet",
+    },
   },
   card: {
     score: "Score", provisional: "Provisional", return: "Return", mdd: "Max drawdown", riskScale: "Risk scale",

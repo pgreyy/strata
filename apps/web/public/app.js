@@ -86,6 +86,18 @@
     fit();
   }
 
+  // ---- Figure cards on phones: the dot under the row follows the card in view ----
+  const kRow = $(".kpis"), kDots = $$(".kpi-dots i");
+  if (kRow && kDots.length) {
+    const cards = [...kRow.children];
+    kRow.addEventListener("scroll", () => {
+      const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : 1;
+      const end = kRow.scrollLeft >= kRow.scrollWidth - kRow.clientWidth - 2;
+      const i = end ? cards.length - 1 : Math.min(cards.length - 1, Math.round(kRow.scrollLeft / step));
+      kDots.forEach((d, j) => d.classList.toggle("on", j === i));
+    }, { passive: true });
+  }
+
   // ---- Wallets ----
   const CHAIN = `solana:${S.cluster || "devnet"}`;
   const found = new Map(); // name -> { name, icon, kind: "standard" | "injected", wallet }
