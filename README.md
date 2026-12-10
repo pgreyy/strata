@@ -183,7 +183,10 @@ Accounts (PDAs): config `["config"]`, round `["round", round_id]`, round vault `
 Free play: the site's own 6-decimal points mint. A wallet claims 500 play points once (create its token account and
 `claim_play_points`), then stakes any whole amount from 1 point up to its balance on one team per round (`join_round`).
 The server builds each transaction, the player's wallet signs it, and the server adds its signature as fee payer (and
-mint authority for the claim) only if the message is byte-identical to one it built. Rounds that opened before the
+mint authority for the claim) only if its instructions are exactly the ones built for that wallet (same programs,
+accounts and data, in order), the request has not expired (2 minutes), the only signers are the sponsor and the player,
+and the player's signature verifies. A phone wallet may refresh the blockhash or add one compute-unit limit and one
+compute-unit price (priority fee capped at 20,000 lamports); nothing else is accepted. Rounds that opened before the
 upgrade (before 2026-12-10 05:45 UTC) kept their fixed entry and settle as before. A daily SOL cap limits sponsor spending
 (`packages/oracle/test/program.test.ts`, "free play").
 

@@ -1,9 +1,13 @@
 // Free play: the server sponsors entries in its own 6-decimal points mint.
-// build() makes one transaction (create the player's token account, mint 100 points, join) with the sponsor as fee
-// payer and mint authority, and remembers its exact message. The player's wallet signs it. submit() adds the sponsor
-// signature only if the message is byte-identical to one the server built (and not expired), the player's signature
-// verifies, and the day's SOL spending stays under the cap. The sponsor key never signs anything else.
-import { createHash, createPublicKey, verify } from "node:crypto";
+// Each build method makes one transaction with the sponsor as fee payer (and mint authority where it mints) and remembers
+// its instructions for that player. The player's wallet signs it. Phone wallets may change an unsigned transaction
+// before signing: a fresh blockhash, or compute-budget (priority fee) instructions. So submit() does not require the
+// exact bytes. It adds the sponsor signature only if: the request is one the server built for this player and has not
+// expired; the fee payer is the sponsor; the only signers are the sponsor and the player; the instructions are exactly
+// the ones built, in order, with the same program, accounts (signer and writable flags) and data, apart from at most one
+// compute-unit limit and one compute-unit price whose fee stays under a small cap; the player's signature verifies over
+// the submitted message; and the day's SOL spending stays under the cap. The sponsor key never signs anything else.
+import { createPublicKey, verify } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { Keypair, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
@@ -50,9 +54,25 @@ export function ed25519Verify(msg: Uint8Array, sig: Uint8Array, pubkey: Uint8Arr
 }
 
 export class SpendCapError extends Error {}
-export class UnknownTransactionError extends Error {}
+/** What the player sees when a request is unknown, expired or changed in a way the sponsor will not sign. */
+export const EXPIRED = "This join request expired. Tap Join again.";
+/** A transaction the sponsor will not sign. `reason` is for the server log only. */
+export class UnknownTransactionError extends Error {
+  readonly reason: string;
+  constructor(message: string, reason = message) { super(message); this.reason = reason; }
+}
 
-type Pending = { expires: number; cost: number; user: string; kind: string };
+/** Instruction as the message carries it: program, accounts with their signer and writable flags, data. */
+type Ix = { program: string; keys: string[]; data: string };
+type Pending = { expires: number; cost: number; user: string; kind: string; ixs: Ix[] };
+const COMPUTE_BUDGET = "ComputeBudget111111111111111111111111111111";
+/** Highest priority fee the sponsor accepts from a wallet-added compute-unit price, in lamports. */
+export const MAX_PRIORITY_LAMPORTS = 20_000;
+const MAX_COMPUTE_UNITS = 1_400_000;
+const ixOf = (i: TransactionInstruction): Ix => ({
+  program: i.programId.toBase58(), keys: i.keys.map((k) => `${k.pubkey.toBase58()}:${k.isSigner ? "s" : ""}${k.isWritable ? "w" : ""}`), data: Buffer.from(i.data).toString("hex"),
+});
+const sameIx = (a: Ix, b: Ix) => a.program === b.program && a.data === b.data && a.keys.length === b.keys.length && a.keys.every((k, j) => k === b.keys[j]);
 
 export class FreePlay {
   readonly arena: ArenaClient;
@@ -61,7 +81,7 @@ export class FreePlay {
   readonly stakeMint: PublicKey;
   readonly ledger: SpendLedger;
   readonly ttlMs: number;
-  private pending = new Map<string, Pending>();
+  private pending = new Map<string, Pending[]>(); // by player address
   constructor(o: { arena: ArenaClient; chain: FreePlay["chain"]; sponsor: Keypair; stakeMint: PublicKey; ledger: SpendLedger; ttlMs?: number }) {
     this.arena = o.arena; this.chain = o.chain; this.sponsor = o.sponsor; this.stakeMint = o.stakeMint; this.ledger = o.ledger; this.ttlMs = o.ttlMs ?? 120_000;
   }
@@ -69,11 +89,15 @@ export class FreePlay {
   private async make(user: PublicKey, ixs: TransactionInstruction[], cost: number, kind: string): Promise<string> {
     if (cost + 2 * LAMPORTS_PER_SIGNATURE > this.ledger.remaining()) throw new SpendCapError("daily sponsor budget used up; try again tomorrow");
     const tx = new Transaction({ feePayer: this.sponsor.publicKey, recentBlockhash: await this.chain.blockhash() }).add(...ixs);
-    const msg = tx.serializeMessage();
+    const wire = tx.serialize({ requireAllSignatures: false, verifySignatures: false });
+    // expected instructions as the message carries them (flags merged across instructions, as the chain sees them)
+    const expected = Transaction.from(wire).instructions.map(ixOf);
     const now = Date.now();
-    for (const [k, p] of this.pending) if (p.expires < now) this.pending.delete(k);
-    this.pending.set(createHash("sha256").update(msg).digest("hex"), { expires: now + this.ttlMs, cost: cost + 2 * LAMPORTS_PER_SIGNATURE, user: user.toBase58(), kind });
-    return tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64");
+    for (const [k, list] of this.pending) { const live = list.filter((p) => p.expires >= now); if (live.length) this.pending.set(k, live); else this.pending.delete(k); }
+    const list = this.pending.get(user.toBase58()) ?? [];
+    list.push({ expires: now + this.ttlMs, cost: cost + 2 * LAMPORTS_PER_SIGNATURE, user: user.toBase58(), kind, ixs: expected });
+    this.pending.set(user.toBase58(), list.slice(-8));
+    return wire.toString("base64");
   }
 
   /** One transaction: create the player's points account, mint 100 points, join `faction` with them. */
@@ -115,19 +139,42 @@ export class FreePlay {
 
   /** Countersign and send a transaction the player signed. Refuses anything the server did not build. */
   async submit(signedBase64: string): Promise<{ signature: string; kind: string; lamports: number }> {
-    const tx = Transaction.from(Buffer.from(signedBase64, "base64"));
+    let tx: Transaction;
+    try { tx = Transaction.from(Buffer.from(signedBase64, "base64")); } catch { throw new UnknownTransactionError(EXPIRED, "unreadable transaction"); }
+    if (!tx.feePayer?.equals(this.sponsor.publicKey)) throw new UnknownTransactionError(EXPIRED, "unexpected fee payer");
     const msg = tx.serializeMessage();
-    const key = createHash("sha256").update(msg).digest("hex");
-    const p = this.pending.get(key);
-    if (!p || p.expires < Date.now()) throw new UnknownTransactionError("transaction was not built by this server or has expired");
-    if (!tx.feePayer?.equals(this.sponsor.publicKey)) throw new UnknownTransactionError("unexpected fee payer");
-    const userSig = tx.signatures.find((s) => s.publicKey.toBase58() === p.user)?.signature;
-    if (!userSig || !ed25519Verify(msg, userSig, new PublicKey(p.user).toBytes())) throw new UnknownTransactionError("missing or invalid player signature");
-    if (p.cost > this.ledger.remaining()) throw new SpendCapError("daily sponsor budget used up; try again tomorrow");
-    this.pending.delete(key); // one use
+    const sponsor = this.sponsor.publicKey.toBase58();
+    const signers = tx.signatures.map((s) => s.publicKey.toBase58());
+    const others = signers.filter((k) => k !== sponsor);
+    if (others.length !== 1 || signers.length !== 2) throw new UnknownTransactionError(EXPIRED, `unexpected signers (${signers.length})`);
+    const user = others[0];
+    const now = Date.now();
+    const list = (this.pending.get(user) ?? []).filter((p) => p.expires >= now);
+    if (!list.length) throw new UnknownTransactionError(EXPIRED, "no live request for this wallet (expired or never built)");
+    // wallet-added compute budget: at most one limit and one price, no accounts; everything else must be ours, in order
+    let limit: number | null = null, price: bigint | null = null;
+    const ours: Ix[] = [];
+    for (const i of tx.instructions) {
+      const x = ixOf(i);
+      if (x.program !== COMPUTE_BUDGET) { ours.push(x); continue; }
+      const d = Buffer.from(i.data);
+      if (i.keys.length) throw new UnknownTransactionError(EXPIRED, "compute budget instruction with accounts");
+      if (d[0] === 2 && d.length === 5 && limit === null) limit = d.readUInt32LE(1);
+      else if (d[0] === 3 && d.length === 9 && price === null) price = d.readBigUInt64LE(1);
+      else throw new UnknownTransactionError(EXPIRED, `compute budget instruction ${d[0]} refused`);
+    }
+    const priority = price === null ? 0 : Number((price * BigInt(Math.min(limit ?? MAX_COMPUTE_UNITS, MAX_COMPUTE_UNITS)) + 999_999n) / 1_000_000n);
+    if (priority > MAX_PRIORITY_LAMPORTS) throw new UnknownTransactionError(EXPIRED, `priority fee ${priority} lamports above the cap`);
+    const p = list.find((c) => c.ixs.length === ours.length && c.ixs.every((x, j) => sameIx(x, ours[j])));
+    if (!p) throw new UnknownTransactionError(EXPIRED, `instructions differ from the ones built (${ours.map((x) => x.program.slice(0, 6)).join(",")})`);
+    const userSig = tx.signatures.find((s) => s.publicKey.toBase58() === user)?.signature;
+    if (!userSig || !ed25519Verify(msg, userSig, new PublicKey(user).toBytes())) throw new UnknownTransactionError("missing or invalid player signature");
+    const cost = p.cost + priority;
+    if (cost > this.ledger.remaining()) throw new SpendCapError("daily sponsor budget used up; try again tomorrow");
+    this.pending.set(user, (this.pending.get(user) ?? []).filter((c) => c !== p)); // one use
     tx.partialSign(this.sponsor);
     const signature = await this.chain.sendSigned(tx);
-    this.ledger.record(p.cost);
-    return { signature, kind: p.kind, lamports: p.cost };
+    this.ledger.record(cost);
+    return { signature, kind: p.kind, lamports: cost };
   }
 }

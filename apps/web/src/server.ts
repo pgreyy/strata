@@ -218,6 +218,7 @@ createServer((req, res) => {
   handle(req, res).catch((e: any) => {
     const code = e instanceof SpendCapError ? 503 : e instanceof UnknownTransactionError ? 400 : /invalid wallet|too large|JSON/.test(e.message) ? 400 : 500;
     if (code === 500) console.error(new Date().toISOString(), e.message, e.logs?.slice(-3) ?? "");
+    if (e instanceof UnknownTransactionError) console.log(`${new Date().toISOString()} refused submit: ${e.reason}`);
     const friendly = /already in use/.test(`${e.message} ${(e.logs ?? []).join(" ")}`) ? "This wallet already joined this round." : /EntriesClosed/.test((e.logs ?? []).join(" ")) ? "Entries just closed." : e.message;
     if (!res.headersSent) json(res, code, { error: code === 500 && friendly === e.message ? "Something went wrong. Try again." : friendly });
   });

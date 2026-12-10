@@ -1,19 +1,55 @@
-// Website join check: a throwaway wallet joins the open round through the site's API (build, sign, submit).
-//   node apps/web/scripts-join-check.ts [base url] [team]
+// Website points check: a throwaway wallet claims its free points once and stakes a custom amount on the open round,
+// through the site's API (build, sign, submit). The wallet file is kept under .rounds (ignored by git) so a later run
+// can stake with the same wallet.
+//   node apps/web/scripts/join-check.ts claim [base url]
+//   node apps/web/scripts/join-check.ts stake <wallet address> <amount> <team> [base url]
 import { Keypair, Transaction } from "@solana/web3.js";
-import { mkdirSync, writeFileSync } from "node:fs";
-const base = process.argv[2] ?? "http://localhost:8787", team = Number(process.argv[3] ?? 1);
-const st = await (await fetch(`${base}/api/state`)).json();
-if (!st.open) throw new Error("no open round");
-const kp = Keypair.generate();
-mkdirSync(".rounds/devnet/players", { recursive: true });
-writeFileSync(`.rounds/devnet/players/${st.open.id}-${kp.publicKey.toBase58()}.json`, JSON.stringify(Array.from(kp.secretKey)), { mode: 0o600 });
-const post = async (p: string, b: unknown) => { const r = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw new Error(`${p}: ${j.error}`); return j; };
-const { tx } = await post("/api/join", { wallet: kp.publicKey.toBase58(), team, round: st.open.id });
-const t = Transaction.from(Buffer.from(tx, "base64")); t.partialSign(kp);
-const { signature } = await post("/api/submit", { tx: t.serialize({ requireAllSignatures: false }).toString("base64") });
-console.log(`joined round ${st.open.id} team ${team} as ${kp.publicKey.toBase58()}: ${signature}`);
-const again = await fetch(`${base}/api/join`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wallet: kp.publicKey.toBase58(), team: 2, round: st.open.id }) });
-console.log(`second join attempt: ${again.status} ${(await again.json()).error}`);
-const me = await (await fetch(`${base}/api/me?wallet=${kp.publicKey.toBase58()}`)).json();
-console.log(`me: ${JSON.stringify(me.entries)}`);
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+const [mode, ...rest] = process.argv.slice(2);
+const DIR = ".rounds/devnet/players";
+const post = async (base: string, p: string, b: unknown) => {
+  const r = await fetch(base + p, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) });
+  const j = await r.json();
+  return { ok: r.ok, status: r.status, ...j };
+};
+async function signSubmit(base: string, kp: Keypair, tx: string) {
+  const t = Transaction.from(Buffer.from(tx, "base64")); t.partialSign(kp);
+  const r = await post(base, "/api/submit", { tx: t.serialize({ requireAllSignatures: false }).toString("base64") });
+  if (!r.ok) throw new Error(`submit: ${r.error}`);
+  return r.signature as string;
+}
+const me = async (base: string, w: string) => (await fetch(`${base}/api/me?wallet=${w}`)).json();
+
+if (mode === "claim") {
+  const base = rest[0] ?? "http://localhost:8787";
+  const kp = Keypair.generate(), w = kp.publicKey.toBase58();
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(`${DIR}/points-${w}.json`, JSON.stringify(Array.from(kp.secretKey)), { mode: 0o600 });
+  const c = await post(base, "/api/claim", { wallet: w });
+  if (!c.ok) throw new Error(`claim: ${c.error}`);
+  console.log(`claimed as ${w}: ${await signSubmit(base, kp, c.tx)}`);
+  const again = await post(base, "/api/claim", { wallet: w });
+  console.log(`second claim: ${again.status} ${again.error}`);
+  const m = await me(base, w);
+  console.log(`me: points ${m.points}, stakeable ${m.stakeable}, claimed ${m.claimed}`);
+} else if (mode === "stake") {
+  const [w, amount, team, b] = rest;
+  const base = b ?? "http://localhost:8787";
+  const kp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(`${DIR}/points-${w}.json`, "utf8"))));
+  const st = await (await fetch(`${base}/api/state`)).json();
+  if (!st.open) throw new Error("no open round");
+  const m0 = await me(base, w);
+  const over = await post(base, "/api/stake", { wallet: w, team: Number(team), round: st.open.id, amount: m0.stakeable + 1 });
+  console.log(`stake above balance: ${over.status} ${over.error}`);
+  const zero = await post(base, "/api/stake", { wallet: w, team: Number(team), round: st.open.id, amount: 0 });
+  console.log(`stake of 0: ${zero.status} ${zero.error}`);
+  const s = await post(base, "/api/stake", { wallet: w, team: Number(team), round: st.open.id, amount: Number(amount) });
+  if (!s.ok) throw new Error(`stake: ${s.error}`);
+  console.log(`staked ${amount} on team ${team} in round ${st.open.id}: ${await signSubmit(base, kp, s.tx)}`);
+  const again = await post(base, "/api/stake", { wallet: w, team: (Number(team) + 1) % 4, round: st.open.id, amount: 1 });
+  console.log(`second stake: ${again.status} ${again.error}`);
+  const m = await me(base, w);
+  console.log(`me: points ${m.points}, entries ${JSON.stringify(m.entries.filter((e: any) => e.id === st.open.id))}`);
+} else {
+  console.log("usage: join-check.ts claim [base] | stake <wallet> <amount> <team> [base]");
+}
