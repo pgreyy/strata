@@ -2,13 +2,28 @@
 
 Four teams. Two hours. Winners take the points.
 
+**Judge quick start**
+
+1. Live: https://strata.greyy.cc on Solana devnet. No SOL needed: the site pays the network fees. Set your wallet to devnet.
+2. Click: Claim 500 free points, back a team on Live Arena, watch the race, then open Settled Proofs and press Check.
+3. CoinGecko: drafts the four teams, prices every checkpoint and settles each race ([how](#how-coingecko-api-is-used)).
+4. Solana: an Anchor program holds the points, enforces entries and pays winners ([how](#how-solana-is-used)).
+5. Verify: Check (in your browser) or `npm run round:verify` rebuilds the scores from `settled.json` and compares the on-chain fingerprint ([how](#verify-a-round-yourself)).
+
+**Who it is for.** Someone new to crypto who wants a quick, fair market game they can check for themselves. There is
+nothing to buy and nothing to lose: free points, a two-hour race, and a result anyone can recompute. Every two hours a
+new race opens with fresh teams drafted from live CoinGecko data, so there is always a next race to pick, and the wins a
+wallet collects are counted on-chain.
+
+Built entirely during the hackathon, from 1 December 2026.
+
 Strata runs back-to-back two-hour rounds on Solana. Each round drafts four teams of up to three assets from CoinGecko
 data, weights every team so its risk is balanced, and lets players pick one team before the race starts. After two
 hours the team with the best risk-adjusted score wins and its players split the points. Free play uses points with no
 cash value, and the site pays the network fees, so a new wallet with no SOL can play.
 
 Live: https://strata.greyy.cc (Solana devnet, free play). Watching needs no wallet: the teams, the race, past results,
-the race replay and the result check all work without one. A wallet (set to devnet) is needed only to join.
+the race replay and the result check all work without one. A wallet (set to devnet) is needed only to join and collect.
 
 | Team | What it holds |
 | :--- | :--- |
@@ -17,32 +32,22 @@ the race replay and the result check all work without one. A wallet (set to devn
 | Micro-Cap Pack | Busy small-cap Solana tokens that pass depth and wash-trading checks |
 | Fade the Crowd | Today's biggest Solana gainers, scored in reverse: wins if the hype cools |
 
-## Screenshots
-
-<!-- Screenshot slots: put the images at these paths, then replace each slot line with the img tag shown. -->
-
-| Slot | Shows | File to add |
-| :--- | :--- | :--- |
-| **[SCREENSHOT SLOT 1]** | Pick a team (open round, phone) | `docs/screenshots/1-pick-a-team.png` |
-| **[SCREENSHOT SLOT 2]** | Live Arena: racing now (provisional figures) | `docs/screenshots/2-racing-now.png` |
-| **[SCREENSHOT SLOT 3]** | Race Replay: chart, inspector, final breakdown and "Check this result" showing MATCH | `docs/screenshots/3-replay-check.png` |
-
-<!-- <img src="docs/screenshots/1-pick-a-team.png" width="260"> <img src="docs/screenshots/2-racing-now.png" width="260"> <img src="docs/screenshots/3-replay-check.png" width="260"> -->
-
 ## How a round works
 
 1. **Draft.** The round runner reads CoinGecko, screens Solana pools and tokenized assets, and picks up to 3 assets per
    team (rules below). It fixes the weights and risk scales from each asset's last 168 five-minute prices (14 hours).
 2. **Create.** The runner creates the round on-chain with a SHA-256 fingerprint of the full draft (assets, weights, risk
    scales, config), published as `snapshot.json`. Entries open at once. The draft never changes after this point.
-3. **Enter.** Until the start time, any wallet may join one team, once. The program enforces both rules.
+3. **Enter.** Until the start time, any wallet may back one team with any whole number of points, and top up that
+   stake on the same team until entries close. The program enforces both rules.
 4. **Race.** 24 checkpoints, 5 minutes apart: the race lasts 2 hours. The page shows provisional standings from live
    CoinGecko prices.
 5. **Settle.** After the end, the runner rebuilds every checkpoint price from CoinGecko history, scores each team, and
    settles on-chain with a fingerprint of every price and score, published as `settled.json`. The program works out the
    winning teams from those scores and the entries, and refuses any other answer.
 6. **Collect.** Winners split all the points entered, pro rata (no fees). If fewer than two teams were entered, or nobody
-   backed the top-scoring team, everyone is refunded.
+   backed the top-scoring team, everyone is refunded. Winnings and refunds are not sent automatically: the player presses
+   Collect on the Positions page.
 
 Rounds overlap. When a round starts racing, the runner drafts and creates the next one, which starts when the current
 race ends. So a round's draft is fixed about 2 hours before its entries close (15 minutes for the first round after a
@@ -89,7 +94,7 @@ to 4). A calm Wall Street Vault that moves 0.2% and a Micro-Cap Pack that moves 
 target, so the score measures return per unit of risk, not which team happens to hold the wildest assets. A zero-drift
 simulation confirms each team wins 20% to 30% of rounds (`packages/engine/test/score.test.ts`, "fairness").
 
-**Worked example** (round 179684550000300 on devnet, from its `settled.json`). Wall Street Vault: return +1.2431%, max
+**Worked example** (Round #16, id 179684550000300, on devnet, from its `settled.json`). Wall Street Vault: return +1.2431%, max
 drawdown 0.6006%, risk scale 4 (at the upper limit), no bonus. Score = 4 x (1.2431% minus 0.5 x 0.6006%) = 4 x 0.9428%
 = 3.771%. Trend Leaders scored 1.787%, Micro-Cap Pack -3.103% and Fade the Crowd -6.380%, so Wall Street Vault won.
 The page shows these as 3.771, 1.787, -3.103 and -6.380.
@@ -109,10 +114,12 @@ fallback (see Limits).
 
 ## Race replay and result check
 
-The site has four pages: Live Arena (`/`: the round open for entries with a join button per team, and the round
-racing now with live provisional figures), Race Replay (`/replay`, any settled round), Settled Proofs (`/proofs`: every settled
-round with its winner, final score, settlement transaction and a Check button) and Rules & Scoring (`/rules`; the old
-`/method` address redirects there). A light and a dark theme follow the system setting and can be switched in the
+The site has five pages: Live Arena (`/`: the round open for entries with a join button per team, and the round
+racing now with live provisional figures), Race Replay (`/replay`, any settled round), Settled Proofs (`/proofs`: every
+settled round with its winner, final score, settlement transaction and a Check button), Positions (`/positions`: every
+round the connected wallet staked in, with its status, payout and a Collect button) and Rules & Scoring (`/rules`; the
+old `/method` address redirects there). Rounds are shown as Round #N, numbered from the first devnet round; the on-chain
+round id is the start time and spacing (`start_ts x 100000 + 300`). A light and a dark theme follow the system setting and can be switched in the
 navbar.
 
 The replay opens on the last checkpoint of the most recent settled round with a winner (any settled round can be
@@ -141,8 +148,8 @@ prices, so it cannot tell whether the posted scores are right. That is what the 
 fingerprints are on-chain, and anyone can rebuild the scores from `snapshot.json` and `settled.json` and compare.
 
 **Badges** are cosmetic. Collecting a win with at least 1 point on the winning team adds one win for that team to the
-wallet's on-chain progress account; tiers come at 1, 3 and 7 wins. They do not change points or odds, the page does not
-show them yet, and wallet identity is not verified: one person can hold many wallets.
+wallet's on-chain progress account; tiers come at 1, 3 and 7 wins. They do not change points or odds. The wallet menu shows the number of wins collected; badge tiers are not shown
+yet. Wallet identity is not verified: one person can hold many wallets.
 
 ## How CoinGecko API is used
 
@@ -182,7 +189,8 @@ Accounts (PDAs): config `["config"]`, round `["round", round_id]`, round vault `
 (kind 0 is play points; the kind byte leaves room for another kind of points later).
 
 Free play: the site's own 6-decimal points mint. A wallet claims 500 play points once (create its token account and
-`claim_play_points`), then stakes any whole amount from 1 point up to its balance on one team per round (`join_round`).
+`claim_play_points`), then stakes any whole amount from 1 point up to its balance on one team per round (`join_round`) and may top up
+that stake on the same team until entries close (`add_to_position`).
 The server builds each transaction, the player's wallet signs it, and the server adds its signature as fee payer (and
 mint authority for the claim) only if its instructions are exactly the ones built for that wallet (same programs,
 accounts and data, in order), the request has not expired (2 minutes), the only signers are the sponsor and the player,
@@ -191,20 +199,24 @@ compute-unit price (priority fee capped at 100,000 lamports, counted in the dail
 upgrade (before 2026-12-10 05:45 UTC) kept their fixed entry and settle as before. A daily SOL cap limits sponsor spending
 (`packages/oracle/test/program.test.ts`, "free play").
 
-Devnet evidence (Solana Explorer, devnet):
+Devnet evidence (recorded 10 December 2026; Solana Explorer, devnet). Round #1 is round 179673750000300 and Round
+#16 is round 179684550000300.
 
 | Step | Transaction |
 | :--- | :--- |
 | Program deploy | `xJ31U6z9jWX5VZshpSCBhaCiQZKWrmCA1MzBtbydsGWzHEL9GAXUCz7BwxBBQi9w4fBrhtUSG11aZtdoGPfvpi1` |
 | Config and points mint | `4wqkc9WrqP7PRxSwGs84WXd761hExj53NRzQgp53ieVaKYsAtxa1VVntSrcrk8xf5VnDx77ucDvBjkZiE7Vz9kCr` |
-| Round 179673750000300 created with its draft fingerprint | `3YQusWsj12oD2v3XNPqhaopXv79XF27P9FPhsiqZS7QhPWukAVidbJWpgcv7yfgFVeYVBKMqY75Wmk5W83AHicPX` |
+| Round #1 (179673750000300) created with its draft fingerprint | `3YQusWsj12oD2v3XNPqhaopXv79XF27P9FPhsiqZS7QhPWukAVidbJWpgcv7yfgFVeYVBKMqY75Wmk5W83AHicPX` |
 | Sponsored join, player holds 0 SOL | `4Mn4W9PutS7FVZD1oudvuN1waG6NCmc8NpXqHdrwfPVywrNEArCjJayZ74yzZSUCtBnU2fLCM4Efu8i7S5ueXBCV` |
 | Join through the website API | `49vShfkbwHtyEzYccFA2uV7N73AQpxDQA3TDDQyxxsYnJJC31e6Hq6xMCXydks5qQnqM3uHtqABCpeMo46rwWp1k` |
 | Next round opened while the first raced | `3gfrG99fR6o4K3Ph28dvZioXVejfHcF2kVDpmLeCLtwVFwmgWjKzMAMJuQbYFAxz1VxjGG5y2aMvL7roMJUVAYe1` |
-| Round 179673750000300 settled (settlement fingerprint `16805bd3…8fc929`; `oracle verify` passes all 9 checks, offline verify prints MATCH). Micro-Cap Pack scored highest with no players, so the round refunded | `8apMJECEt2U3aHecbJFySVqbjwfCSz1KFNMq6vLBdfJAg7khbaMM85Fe9cDcag72BY3HTzAetqgrZcr5fD8q99k` |
+| Round #1 settled (settlement fingerprint `16805bd3…8fc929`; `oracle verify` passes all 9 checks, offline verify prints MATCH). Micro-Cap Pack scored highest with no players, so the round refunded | `8apMJECEt2U3aHecbJFySVqbjwfCSz1KFNMq6vLBdfJAg7khbaMM85Fe9cDcag72BY3HTzAetqgrZcr5fD8q99k` |
 | Refund collected through the sponsor, player holds 0 SOL | `3ifydmddjmY8L4vWpwiiSDV2Du62GjBbanUB6iB7yZ1tyqvZUJCSH2G1ECsiCG58ZzzMcwKxYk4Eznb1UscXuVQ7` |
 | Next round created with house entries on all four teams | `38ybfSsKHhzw8sCb5FUnxEvgZyggi694rFSanoiVP4E6PaqqmeB44whnTDfvn1iWESkKk7qiv1nzwikfBThwKx82` |
-| Round 179684550000300 settled with a winner, Wall Street Vault (settlement fingerprint `b646b050…befd5a`; "Check this result" on the site prints MATCH) | `42zTuW7yufbWKPZA98otPyHENwdp5KMeGUw3cf15MvwZTk8ZNNyUdHP1jEy6dizmBjoMGYt5Hm9Br6UpBzQzH5bJ` |
+| Round #16 (179684550000300) settled with a winner, Wall Street Vault (settlement fingerprint `b646b050…befd5a`; "Check this result" on the site prints MATCH) | `42zTuW7yufbWKPZA98otPyHENwdp5KMeGUw3cf15MvwZTk8ZNNyUdHP1jEy6dizmBjoMGYt5Hm9Br6UpBzQzH5bJ` |
+| Program upgrade adding `add_to_position` (top up) | `4hsgjhqfqo9fbvVJzbEFtR1zqSwkDvnL41dfzRzTxwLHB5aWporRPFsR8x9qFJCsrwGq3VedTHknyZbjMVWgm78c` |
+| Top up through the site's Top up button: 40 points raised to 65 on Trend Leaders in Round #23, team pool 114 to 139 | `2DjxPLhVCCnXKhcoCuP5BRyYgZsWkrXwV1D6Cew7CAAsjnfmSU3wQgk2X33zj46tSZ5NNDbp7VxjQgzWtnud5prn` |
+| Round #22 (179688870000300), racing during the upgrade, settled with a winner, Fade the Crowd ("Check this result" prints MATCH) | `2smqoZm5dfRvxaWRXsKMTZ9cvuYi2xM8a9ECMy6GicYEepKsF4pt3CndvDka4HieKYqfMfuhzJFgdDz5WXWJ2f2e` |
 
 Measured SOL costs on devnet: program deploy 0.776 SOL, one round 0.0018 SOL (oracle), one new player 0.0012 SOL
 (sponsor).
@@ -220,48 +232,49 @@ Measured SOL costs on devnet: program deploy 0.776 SOL, one round 0.0018 SOL (or
 | A wallet with no SOL can join and collect; the sponsor pays | `program.test.ts`: "sponsor pays"; devnet tx `4Mn4W9…` and `3ifydm…` above |
 | The server countersigns only transactions it built, under a daily cap | `program.test.ts`: "free play: one server-built transaction …" |
 | The program refuses a wrong winner, a wrong signer, an early or repeated settlement | `program.test.ts`: "2-hour round: … oracle checks …" (`InvalidWinningMask`, `UnauthorizedOracle`, `RoundNotEnded`, `AlreadySettled`) |
-| Anyone can rebuild a settlement from the published files; any edit is caught | `round.test.ts`: "offline verification"; `flow.test.ts`; round 179684550000300 rechecked in the browser: MATCH |
+| Anyone can rebuild a settlement from the published files; any edit is caught | `round.test.ts`: "offline verification"; `flow.test.ts`; Round #16 (179684550000300) rechecked in the browser: MATCH |
 | Real CoinGecko responses reproduce the live fingerprints exactly | `arena.test.ts`: "draft reproduces the live snapshot hash exactly", "settlement reproduces the live hash" |
 | No team is favored by construction | `score.test.ts`: "fairness: each squad wins 20-30% of zero-drift rounds" |
 | Missing prices are carried forward and frozen, never invented; drained pools are frozen | `arena.test.ts`: "two missing settlement bars …", "liquidity rug at settlement"; `guards.test.ts`: "gap freeze" |
 | Exact ties share the split | `score.test.ts`: "outcomes: ties share …"; `program.test.ts`: "ties share the pot …" |
-| The replay's last frame equals the settled scores | `apps/web/scripts/replay-check.ts` on round 179684550000300: MATCH (3771318, 1786710, -3103069, -6379931) |
+| The replay's last frame equals the settled scores | `apps/web/scripts/replay-check.ts` on Round #16 (179684550000300): MATCH (3771318, 1786710, -3103069, -6379931) |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  CG["CoinGecko API"] --> DATA["packages/data: client, screens, draftRound, settleFromApi"]
-  DATA --> ENG["packages/engine: weights, guards, scoring, fingerprints"]
-  RUN["packages/oracle: round runner (tick: draft, create, house entries, settle)"] --> DATA
-  RUN --> FILES[("round files: snapshot.json, settled.json")]
-  RUN -->|create_round, settle_round| PROG["strata_arena program (Solana devnet)"]
-  WEB["apps/web: arena, replay, proofs and rules pages, free-play API"] --> FILES
-  WEB --> ENG
-  WEB -->|reads rounds and entries; sponsor countersigns joins and collects| PROG
-  WALLET["Player wallet"] -->|signs join or collect| WEB
-  BROWSER["Browser: Check this result"] -->|loads engine modules and round files| WEB
+  CG["CoinGecko API<br/>pools, OHLCV, coin prices"] --> ORA["Engine and oracle<br/>packages/engine, packages/data, packages/oracle<br/>draft, score, settle"]
+  ORA -->|"snapshot.json and settled.json"| FILES[("Round files<br/>settled.json: every price and score")]
+  ORA -->|"create_round with draft fingerprint<br/>settle_round with scores and settlement fingerprint"| PROG["Solana program strata_arena<br/>devnet"]
+  FILES -.->|"SHA-256 of the settlement payload in settled.json<br/>equals the fingerprint stored on-chain"| PROG
+  WEB["Web app apps/web<br/>Live Arena, Race Replay, Settled Proofs,<br/>Positions, Rules and Scoring"] -->|"reads rounds and entries;<br/>sponsor pays fees for claim, join, top up, collect"| PROG
+  WEB -->|"serves round files"| FILES
+  CG -->|"live provisional standings"| WEB
+  PLAYER["Player wallet"] -->|"signs claim, join, top up, collect"| WEB
+  CHECK["Browser: Check"] -->|"rescores settled.json with the engine,<br/>compares the on-chain fingerprint"| WEB
 ```
 
 ## Limits
 
-- The program cannot see prices: it trusts the oracle's posted scores. A wrong score can be detected by anyone from the
-  published files, but nothing on-chain stops it or reverses it.
-- No timeout: if a round is never settled (for example an asset's price history disappears, or CoinGecko is down for
-  good), its points stay locked. There is no automatic refund instruction.
+- Solana Devnet only. Points have no cash value and cannot be withdrawn. The sponsor's daily SOL cap (0.5 SOL) can pause
+  free claims and stakes for the day.
+- Deposit (devnet SOL) and withdraw are planned, not built: the buttons on the site are disabled and say Coming soon.
+- Longer 24-hour races are planned, not built. The engine and the program already accept hourly spacing (24 checkpoints,
+  1 hour apart); a second round runner and page changes are what is missing.
+- The oracle supplies the scores: the program cannot see prices, so it trusts the posted scores. Anyone can recompute
+  them from `settled.json` and compare with the fingerprint on-chain, but nothing on-chain stops or reverses a wrong score.
+- A fully delisted asset has no rule yet: if its price history cannot be read at settlement, the runner stops and
+  retries, and the round's points stay locked until it settles. There is no automatic refund instruction.
+- The sponsor key is also the points mint authority, so it could mint points outside the one-time claim path.
 - One price source (CoinGecko). Thin pools can be pushed; the 35% move cap, the reserve-drop freeze and the
   last-3-checkpoint average limit this but do not remove it. US market holidays are not modelled in the stock guard.
 - The risk scale is limited to 0.25 to 4, so very calm or very wild teams are not fully equalized (Wall Street Vault sat
-  at the limit of 4 in round 179684550000300).
+  at the limit of 4 in Round #16).
 - House entries remove the "nobody backed the top team" refund and take a share of each split.
-- One entry per wallet does not stop one person using many wallets. Badges are cosmetic.
+- One team per wallet per round does not stop one person using many wallets. Badges are cosmetic.
 - Provisional standings on the page are approximate: they skip drawdown and use live prices, not the settled history.
 - "Check this result" compares with the on-chain fingerprint as read by the site's server. For a fully independent
   check, compare with the settlement transaction on Explorer or run `npm run oracle -- verify --round <id>`.
-- Devnet only. Points have no cash value and cannot be withdrawn. The sponsor's daily SOL cap (0.5 SOL) can pause free
-  claims and stakes for the day.
-- Deposit (devnet SOL) and withdraw are planned, not built: the buttons on the site are disabled and say Coming soon.
-- The sponsor key is also the points mint authority, so it can still mint points directly, outside the one-time claim.
 - The site shows real pool sizes, not a payout estimate.
 
 ## Verify a round yourself
@@ -280,7 +293,8 @@ Requirements: Node 22.18 or newer. For the program: Rust 1.89, Solana CLI (Agave
 ```bash
 npm ci
 cp .env.example .env          # add your CoinGecko API key
-npm test                      # engine, data, program (LiteSVM) and oracle tests
+npm test                      # .env.example key check, then engine, data, program (LiteSVM) and oracle tests
+npm run check:env             # only the check that .env.example holds no real keys
 npm run test:rust             # Rust unit tests
 anchor build && npm run idl:sync
 ```
@@ -313,9 +327,11 @@ services for the website, the round runner and a Cloudflare tunnel, all restarti
 | `packages/engine` | Scoring, risk weights, guards, canonical JSON and fingerprints (`parimutuel.ts` is the earlier boost and pivot model, kept for its tests and not used by the program) |
 | `packages/data` | CoinGecko client, screening, drafting and settlement from history |
 | `packages/oracle` | Program client, round runner, free play, operator CLI |
-| `apps/web` | Server-rendered arena, replay, proofs and rules pages (UI units in `apps/web/src/ui`, copy in `copy.ts`), in-browser result check and free-play API |
+| `apps/web` | Server-rendered arena, replay, proofs, positions and rules pages (UI units in `apps/web/src/ui`, copy in `copy.ts`), in-browser result check and free-play API |
 | `DESIGN.md` | The visual design system (tokens in `apps/web/public/tokens.css`, components in `components.css` and `site.css`) |
 | `spikes/` | Early experiments, kept for reference |
-| `STRATA_SPEC.md`, `SPIKE_NOTES.md` | The original design and spike notes; where they differ from this README, the code and this README are current |
+| [`docs/SPIKE_NOTES.md`](docs/SPIKE_NOTES.md) | Findings from the five spikes run before the build (CoinGecko data, scoring, Anchor, Actions, badges) |
+| `scripts/check-env-example.mjs` | Fails if `.env.example` holds a real key (`npm run check:env`) |
+| [`LICENSE`](LICENSE) | MIT |
 
 Points have no cash value. Strata on devnet is a game demo, not a financial product.

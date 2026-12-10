@@ -1,7 +1,12 @@
 # Spike Notes
 
-> Notes from the early spikes, kept as a record. Rules described here may have changed since: `README.md` describes the
-> game as implemented.
+> A record of the five spikes run on 6 to 8 December 2026 before the game was built. The findings on CoinGecko data and
+> Solana tooling still hold. The game rules tested here do not: the live game has 2-hour races of 24 checkpoints, 5
+> minutes apart (not 24 hourly checkpoints), free play points instead of USDC, one team per wallet per round with top
+> ups until entries close, and no early boost, pivot, fees, Blinks or cNFTs. The tuned constants below are the hourly
+> values; the engine scales the volatility bounds and the Wall Street Vault bonus to the 5-minute spacing (0.072% bonus
+> under 0.289% drawdown). The score form, `kappa x (TWAP - 0.5 x MDD) + bonus` over the last 3 checkpoints, is the one
+> the live game uses. [`README.md`](../README.md) describes the game as it runs.
 
 ## Spike 01: CoinGecko data (status: PASS, Analyst key verified 2026-12-06)
 
