@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import anchor from "@anchor-lang/core";
-import { Keypair, SystemProgram, Transaction } from "@solana/web3.js";
+import { ComputeBudgetProgram, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction } from "@solana/web3.js";
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync, createMintToInstruction } from "@solana/spl-token";
 import { sha256Hex, type RoundSnapshot, type SettlementPayload } from "@strata/engine";
 import { pda, roundIdFor, type ArenaClient } from "../src/arena.ts";
@@ -123,7 +123,7 @@ test("sponsor pays: a wallet with no SOL joins and collects; the sponsor covers 
   assert.equal(s.chain.balance(broke.kp.publicKey), 0n);
 });
 
-test("free play: one server-built transaction (account + 100 points + join); exact-message check and daily cap", async () => {
+test("free play: one server-built transaction (account + 100 points + join); instruction check, wallet changes and daily cap", async () => {
   const s = await setup({ startTime: OPEN });
   const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);
   mkdirSync(join(process.cwd(), "packages/oracle/.test-rounds"), { recursive: true });
@@ -146,7 +146,22 @@ test("free play: one server-built transaction (account + 100 points + join); exa
   // not signed by the player: refused
   await assert.rejects(fp.submit(built), UnknownTransactionError);
 
-  const res = await fp.submit(sign(built));
+  // a phone wallet may refresh the blockhash and add a compute-unit limit and price; the built instructions are unchanged
+  const rebuild = (extra: TransactionInstruction[], after: TransactionInstruction[] = []) => {
+    s.chain.svm.expireBlockhash();
+    const tx = new Transaction({ feePayer: s.sponsor.publicKey, recentBlockhash: s.chain.svm.latestBlockhash() })
+      .add(...extra, ...Transaction.from(Buffer.from(built, "base64")).instructions, ...after);
+    tx.partialSign(player);
+    return tx.serialize({ requireAllSignatures: false }).toString("base64");
+  };
+  const limit = ComputeBudgetProgram.setComputeUnitLimit({ units: 300_000 });
+  // an extra instruction from any other program is refused
+  const memo = new TransactionInstruction({ programId: new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"), keys: [], data: Buffer.from("hi") });
+  await assert.rejects(fp.submit(rebuild([limit], [memo])), UnknownTransactionError);
+  // a priority fee above the cap is refused (300,000 units x 1,000,000 micro-lamports = 300,000 lamports)
+  await assert.rejects(fp.submit(rebuild([limit, ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 1_000_000 })])), UnknownTransactionError);
+  // within the cap (300,000 units x 10,000 micro-lamports = 3,000 lamports): accepted, and the fee is counted
+  const res = await fp.submit(rebuild([limit, ComputeBudgetProgram.setComputeUnitPrice({ microLamports: 10_000 })]));
   assert.equal(res.kind, "join");
   assert.equal(s.chain.balance(player.publicKey), 0n);
   assert.equal((await s.arena.position(id, player.publicKey))!.amount, FREE_POINTS);
