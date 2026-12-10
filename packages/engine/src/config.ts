@@ -1,4 +1,4 @@
-// Engine configuration per cadence. Volatility constants were tuned on hourly data (SPIKE_NOTES.md, Spike 02) and are
+// Engine configuration per cadence. Volatility constants were tuned on hourly data (docs/SPIKE_NOTES.md, Spike 02) and are
 // scaled by sqrt(cadence / 1h) for other cadences, so a 5-minute demo round behaves like an hourly round, faster.
 // The VAULT bonus and its MDD threshold are in return units too, so they scale the same way (else VAULT is favored).
 import { type Dec, D } from "./decimal.ts";

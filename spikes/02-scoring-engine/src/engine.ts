@@ -6,7 +6,7 @@ import { scoreSquad, type Archetype, type ScoreConfig, type SquadScore } from ".
 
 export type EngineConfig = KappaConfig & ScoreConfig & { rMaxBps: number; basisBandBps: number; roundHours: number };
 
-/** Defaults tuned in Spike 02 (see SPIKE_NOTES.md). Hourly sigmas are fractions (0.001 = 0.1% per hour). */
+/** Defaults tuned in Spike 02 (see docs/SPIKE_NOTES.md). Hourly sigmas are fractions (0.001 = 0.1% per hour). */
 export const DEFAULTS: EngineConfig = {
   sigmaMin: D("0.001"),
   sigmaLow: D("0.0025"),

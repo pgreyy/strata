@@ -1,5 +1,5 @@
 //! Strata arena: 24h parimutuel squad rounds settled in USDC.
-//! Spike 03. Mirrors spikes/02-scoring-engine/src/parimutuel.ts (approved decisions in SPIKE_NOTES.md).
+//! Spike 03. Mirrors spikes/02-scoring-engine/src/parimutuel.ts (approved decisions in docs/SPIKE_NOTES.md).
 use anchor_lang::prelude::*;
 use anchor_spl::token_interface::{self, Mint, TokenAccount, TokenInterface, TransferChecked};
 

@@ -1,4 +1,4 @@
-// Typed CoinGecko endpoint wrappers (paths verified live, see SPIKE_NOTES / Phase 1 notes).
+// Typed CoinGecko endpoint wrappers (paths verified live, see docs/SPIKE_NOTES.md).
 import type { CoinGeckoClient } from "./client.ts";
 import { parsePools, parseRwaMarkets, parseTokenInfo, solanaMints, type PoolRecord, type RwaMarket, type TokenSafety } from "./parse.ts";
 

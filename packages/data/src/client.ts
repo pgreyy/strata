@@ -3,7 +3,7 @@
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { existsSync } from "node:fs";
 
-// WSL / slow networks: Node's 250 ms happy-eyeballs default makes fetch fail with ETIMEDOUT (SPIKE_NOTES Spike 01).
+// WSL / slow networks: Node's 250 ms happy-eyeballs default makes fetch fail with ETIMEDOUT (docs/SPIKE_NOTES.md, Spike 01).
 setDefaultAutoSelectFamilyAttemptTimeout(2500);
 
 export type FetchLike = (url: string, init: { headers: Record<string, string>; signal: AbortSignal }) => Promise<{ status: number; ok: boolean; text(): Promise<string>; headers?: { get(k: string): string | null } }>;

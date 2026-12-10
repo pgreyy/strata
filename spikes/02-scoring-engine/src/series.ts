@@ -1,5 +1,5 @@
 // Normalize CoinGecko price histories into one shape: prices observed at hour boundaries, oldest first,
-// only completed hours. See SPIKE_NOTES.md Spike 01 items 1 to 3 and 14.
+// only completed hours. See docs/SPIKE_NOTES.md Spike 01 items 1 to 3 and 14.
 import { type Dec, parseNum } from "./decimal.ts";
 
 const HOUR = 3600;

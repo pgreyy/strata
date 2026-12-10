@@ -1,4 +1,4 @@
-// Human-first copy layer (STRATA_SPEC.md section 1.2). Faction index = position in this list.
+// Human-first copy layer (from the original design, before the live rules; see README.md). Faction index = position in this list.
 export type Squad = { archetype: string; name: string; callsign: string; short: string; summary: string };
 
 export const SQUADS: Squad[] = [
