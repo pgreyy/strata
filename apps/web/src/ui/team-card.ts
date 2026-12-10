@@ -30,8 +30,9 @@ export function TeamCard(t: TeamView, o: { mode: CardMode; roundId: string; tota
 <div><p class="stat-k">${COPY.card.mdd}</p><p class="stat-v muted">${COPY.card.notStarted}</p></div>`;
   const drained = o.mode === "racing" && t.assets.some((a) => a.excluded)
     ? `<p class="fine">${esc(COPY.card.drainedNote)}</p>` : "";
+  // the button sits in a row: once this wallet has a position and entries are open, the page adds "+ Top up" beside it
   const join = o.mode === "open"
-    ? `<button type="button" class="pill-btn join-btn" data-team="${t.idx}" data-round="${esc(o.roundId)}"${o.joinable === false ? " disabled" : ""}>${icon("fa-ticket")} <span class="join-label">${COPY.card.join} ${esc(t.short)}</span></button>` : "";
+    ? `<div class="join-row"><button type="button" class="pill-btn join-btn" data-team="${t.idx}" data-round="${esc(o.roundId)}"${o.joinable === false ? " disabled" : ""}>${icon("fa-ticket")} <span class="join-label">${COPY.card.join} ${esc(t.short)}</span></button></div>` : "";
   return `<article class="team-card" data-team="${t.key}" data-idx="${t.idx}" aria-labelledby="tc-${o.mode}-${t.key}">
 <div class="tc-head">
 <div><h3 id="tc-${o.mode}-${t.key}" class="team-name">${icon(t.icon)} ${esc(t.short)}</h3><p class="tagline">${esc(t.tagline)}</p></div>

@@ -1,8 +1,8 @@
 // Join pop-up for a round with custom stakes. A wallet that has not claimed sees one primary action, "Claim 500 free
 // points". After the claim: the real balance, 25/50/75/100% buttons, a whole-point amount box (1 to the balance), the
 // team's current pool, and "Stake N free points". "Points have no cash value" and the devnet chip stay on both steps.
-// Opened from "Add points" on a backed card, the same sheet adds to the stake: it shows the current stake and the new
-// total, and the button reads "Add N points". No payout estimate: the page shows real pool numbers only. Native <dialog>, bottom sheet on phones.
+// Opened from "Top up" on a backed card, the same sheet tops up the stake: it shows the current stake and the new
+// total, and the button reads "Top up N points". No payout estimate: the page shows real pool numbers only. Native <dialog>, bottom sheet on phones.
 import type { RoundView } from "../state.ts";
 import { COPY } from "./copy.ts";
 import { esc, icon, num } from "./format.ts";
@@ -12,7 +12,7 @@ export function JoinDialog(r: RoundView) {
   const P = COPY.points;
   return `<dialog class="sheet" id="join-dialog" aria-labelledby="join-h">
 <div class="sheet-head">
-<div><span class="badge" data-phase="open">${icon("fa-flask")} ${COPY.devnet}</span><h2 id="join-h"><span id="join-verb">${P.joinVerb}</span> <span id="join-team"></span></h2><p class="note num" id="join-assets"></p></div>
+<div><span class="badge" data-phase="open">${icon("fa-flask")} ${COPY.devnet}</span><h2 id="join-h"></h2><p class="note num" id="join-assets"></p></div>
 <button type="button" class="icon-btn" data-close aria-label="Close">${icon("fa-xmark")}</button>
 </div>
 <div class="readout">

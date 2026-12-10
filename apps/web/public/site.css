@@ -242,7 +242,12 @@ a.net-pill:hover { color: var(--ink-primary); }
 .pool-fill { height: 100%; width: 100%; background: var(--team); border-radius: var(--radius-pill); transform-origin: left center; transition: transform 260ms ease; }
 .join-btn { width: 100%; margin-top: auto; font-family: var(--font-display); font-weight: 600; }
 .team-card.backed .join-btn { background: var(--pill-on-bg); color: var(--pill-on-fg); border-color: var(--pill-on-bg); opacity: 1; }
-.team-card .add-btn { align-self: stretch; margin-top: 8px; min-height: 40px; font-size: .8125rem; color: var(--ink-primary); }
+/* Backed and "+ Top up" share one row, about two thirds and one third, 44px tall, with the card's own gap */
+.join-row { display: flex; gap: 12px; margin-top: auto; min-width: 0; }
+@media (min-width: 600px) { .join-row { gap: 14px; } }
+.join-row .join-btn { flex: 2 1 0; min-width: 0; min-height: 44px; margin-top: 0; white-space: nowrap; overflow: hidden; }
+.team-card.backed .join-btn { font-size: 15px; padding-inline: 10px; }
+.team-card .add-btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; font-size: .8125rem; color: var(--ink-primary); }
 
 /* Edge states */
 .edge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-surface); }

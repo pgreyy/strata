@@ -364,26 +364,34 @@
       const card = b.closest(".team-card");
       if (Number(b.dataset.team) === team) {
         card.classList.add("backed");
-        b.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Backed: ${fmt(amount)} pts`;
+        b.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> <span class="backed-label">Backed: ${fmt(amount)} pts</span>`;
         b.disabled = true;
-        // while entries are open: a small "Add points" button beside it opens the same sheet in add mode
+        // while entries are open: "+ Top up" sits beside Backed on one row and opens the same sheet to top up
+        let add = $(".add-btn", card);
         if (joinData && joinData.round === S.open) {
-          let add = $(".add-btn", card);
           if (!add) {
             add = document.createElement("button");
             add.type = "button"; add.className = "mini-btn add-btn";
-            add.innerHTML = `<i class="fa-solid fa-plus" aria-hidden="true"></i> ${T.addPoints}`;
+            add.innerHTML = `<i class="fa-solid fa-plus" aria-hidden="true"></i> ${T.topUp}`;
             add.addEventListener("click", () => openSheet(team, add, Number(add.dataset.stake)));
             b.after(add);
           }
           add.dataset.stake = String(amount);
-        }
+        } else if (add) add.remove();
+        fitBacked(b);
       } else {
         b.disabled = true;
         b.title = "One team per wallet per round";
       }
     });
   }
+  // "Backed: N pts" never wraps and is never cut off: its text shrinks step by step down to 13px to fit the button
+  function fitBacked(b) {
+    b.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(b).fontSize);
+    while (b.scrollWidth > b.clientWidth + 1 && size > 13) { size = Math.max(13, size - 0.5); b.style.fontSize = `${size}px`; }
+  }
+  window.addEventListener("resize", () => $$(".team-card.backed .join-btn").forEach(fitBacked));
   async function run(btn, fn, where) {
     if (busy) return; busy = true; btn.disabled = true; say("Check your wallet to approve.", false, where);
     try { await fn(); } catch (e) { if (isNetworkError(e)) walletError(e); else say(friendly(e), true, where); btn.disabled = false; } finally { busy = false; }
@@ -471,7 +479,7 @@
     if (addCur !== null) {
       $("#join-cur").textContent = `${fmt(addCur)} pts`;
       $("#join-total").textContent = `${fmt(addCur + (ok ? v : 0))} pts`;
-      goLabel.textContent = ok ? fill(T.addN, { n: fmt(v) }) : T.addPoints;
+      goLabel.textContent = ok ? fill(T.topUpN, { n: fmt(v) }) : T.topUp;
     } else goLabel.textContent = ok ? fill(T.stake, { n: fmt(v) }) : T.stakeEmpty;
     goBtn.disabled = !ok || busy;
   }
@@ -487,10 +495,9 @@
     const t = joinData?.teams.find((x) => x.idx === team);
     if (!t) return;
     joinTeam = t.idx; addCur = cur;
-    $("#join-verb").textContent = cur !== null ? T.addTo : T.joinVerb;
+    $("#join-h").textContent = cur !== null ? fill(T.topUpTitle, { team: t.short }) : `${T.joinVerb} ${t.short}`;
     $("#join-cur-row").hidden = cur === null;
     $("#join-total-row").hidden = cur === null;
-    $("#join-team").textContent = t.short;
     $("#join-assets").textContent = t.assets.join(" · ");
     $("#join-pool-k").textContent = fill(T.teamPool, { team: t.short });
     $("#join-pool").textContent = joinData.poolFmt[t.idx];
@@ -522,7 +529,7 @@
         const s = await signAndSubmit(tx);
         $("#join-dialog").close();
         const sig = s.signature.slice(0, 12), team = S.teams[joinTeam];
-        say(adding ? fill(T.added, { n: fmt(v), team, total: fmt(addCur + v), sig }) : fill(T.staked, { n: fmt(v), team, sig }), false, "#arena-msg");
+        say(adding ? fill(T.toppedUp, { n: fmt(v), team, total: fmt(addCur + v), sig }) : fill(T.staked, { n: fmt(v), team, sig }), false, "#arena-msg");
         busy = false;
         await loadMine();
       } catch (e) {

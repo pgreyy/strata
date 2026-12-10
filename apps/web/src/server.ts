@@ -169,11 +169,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       if (!s.open || String(b.round) !== s.open.id) return refuse(409, "Entries for that round are closed. Reload for the next one.");
       if (!s.open.custom) return refuse(409, "This round opened before custom stakes.");
       const amount = Number(b.amount);
-      if (!Number.isSafeInteger(amount) || amount < 1) return refuse(400, "Add at least 1 point, in whole points.");
+      if (!Number.isSafeInteger(amount) || amount < 1) return refuse(400, "Top up at least 1 point, in whole points.");
       const pos = await arena.position(BigInt(s.open.id), user);
       if (!pos) return refuse(409, "This wallet has no stake in this round yet. Pick a team first.");
       const bal = await pointsOf(user);
-      if (BigInt(amount) * POINT > bal.raw) return refuse(400, `You have ${Number(bal.raw / POINT)} whole points; add at most that.`);
+      if (BigInt(amount) * POINT > bal.raw) return refuse(400, `You have ${Number(bal.raw / POINT)} whole points; top up at most that.`);
       const tx = await freeplay.buildAdd(user, BigInt(s.open.id), BigInt(amount) * POINT);
       console.log(`${tag} team ${pos.faction}: built`);
       return json(res, 200, { tx });
