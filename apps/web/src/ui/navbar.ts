@@ -19,6 +19,7 @@ function WalletDrop() {
 <p class="drop-head">${icon("fa-coins")} ${P.menuTitle}</p>
 <p class="drop-row"><span>${P.available}</span><b class="num" id="drop-points">0 pts</b></p>
 <p class="drop-row"><span>${P.address}</span><span class="drop-addr"><code class="num" id="drop-addr"></code><button type="button" class="mini-btn" id="drop-copy" aria-label="${esc(COPY.copyId.replace("round id", "wallet address"))}">${icon("fa-copy")}</button></span></p>
+<button type="button" class="drop-item drop-deposit" aria-disabled="true" aria-label="${esc(P.depositSoon)}">${icon("fa-arrow-down")} ${P.deposit2} <span class="soon-tag">${P.soon}</span></button>
 <button type="button" class="drop-item" aria-disabled="true" aria-label="${esc(P.withdraw)}, ${esc(P.soon.toLowerCase())}">${icon("fa-arrow-up")} ${P.withdraw} <span class="soon-tag">${P.soon}</span></button>
 <p class="drop-note">${P.playOnly}</p>
 <a class="drop-item" id="drop-explorer" href="#" target="_blank" rel="noopener">${icon("fa-up-right-from-square")} ${P.explorer}</a>
@@ -32,12 +33,13 @@ export function Navbar(o: { active?: string; cluster: string }) {
 ${Logo()}
 <nav class="nav-links" aria-label="Pages">${tabLinks(o.active, "nav-btn")}</nav>
 <div class="nav-right">
-<a class="icon-btn help-btn" href="/rules" aria-label="${HEADER.help}" title="${HEADER.help}"${o.active === "rules" ? ` aria-current="page"` : ""}>${icon("fa-circle-question")}</a>
 <div class="wallet-wrap" data-cluster="${esc(o.cluster)}">
 <button type="button" class="btn btn-primary btn-sm primary-btn" id="primary-btn" hidden><span class="pb-long"></span><span class="pb-short"></span></button>
 <button type="button" class="wallet-btn" id="wallet-btn" aria-haspopup="false">${icon("fa-wallet")}<span class="wallet-label">${COPY.connect}</span><i class="fa-solid fa-chevron-down chev" aria-hidden="true"></i></button>
 ${WalletDrop()}
+<p class="claim-line header-claim-line" id="claim-msg" aria-live="polite"></p>
 </div>
+<a class="icon-btn help-btn" href="/rules" aria-label="${HEADER.help}" title="${HEADER.help}"${o.active === "rules" ? ` aria-current="page"` : ""}>${icon("fa-circle-question")}</a>
 </div>
 </div></header>`;
 }

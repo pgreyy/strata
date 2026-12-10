@@ -48,6 +48,25 @@ export const PAGES = {
   notFound: { title: "Page not found: Strata", description: "This page does not exist. The arena, the replay, the proofs and the rules are one click away." },
 };
 
+/** Round strip under the header: one small card per round with its status and one time. */
+export const STRIP = {
+  label: "Rounds",
+  closesIn: "closes in",
+  ends: (t: string) => `ends ${t}`,
+  ended: (t: string) => `ended ${t}`,
+  none: "No round right now",
+};
+
+/** Race Replay search box. */
+export const SEARCH = {
+  label: "Find a settled race",
+  placeholder: "Search: #19 or dec 10",
+  recent: "Most recent races",
+  none: "No settled race matches. Try a round number like #19 or a date like dec 10.",
+  count: (n: number) => `${n} ${n === 1 ? "race" : "races"} found`,
+  won: (t: string) => `${t} won`,
+};
+
 export const STATE_WORD = { open: "Entries open", racing: "Racing", settling: "Settling", settled: "Settled", refunded: "Refunded" } as const;
 
 export const COPY = {
@@ -104,7 +123,16 @@ export const COPY = {
     claimShort: "Claim 500",
     depositSoon: "Deposit, coming soon",
     deposit2: "Deposit",
-    claimFirst: "Claim your 500 free points first, with the Claim button at the top of the page. Then pick a team.",
+    claimFirstNote: "Claim your free points to stake on this team. Once per wallet, recorded on-chain.",
+    claimFailed: (reason: string) => `Claim failed: ${reason}. Try again.`,
+    claimWorking: "Check your wallet to approve.",
+    claimDone: "You claimed 500 free points.",
+    reasonDeclined: "you declined in the wallet",
+    reasonBudget: "today's free budget is used up, it resets at 00:00 UTC",
+    reasonNetwork: "your wallet is not on Solana Devnet",
+    reasonUnknown: "something went wrong",
+    reasonNoWallet: "no wallet connected",
+    reasonExpired: "the request expired",
     close: "Close",
     walletOpen: "Wallet menu",
   },
@@ -145,6 +173,7 @@ export const COPY = {
 export const CLIENT_TEXT = {
   ...Object.fromEntries(Object.entries(COPY.points).filter(([, v]) => typeof v === "string")),
   claimed: COPY.points.claimed("{sig}"),
+  claimFailed: COPY.points.claimFailed("{reason}"),
   stake: COPY.points.stake("{n}"),
   staked: COPY.points.staked("{n}", "{team}", "{sig}"),
   amountHelp: COPY.points.amountHelp(0).replace("0", "{max}"),

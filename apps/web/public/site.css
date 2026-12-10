@@ -517,3 +517,70 @@ dialog.sheet > * + * { margin-top: 14px; }
 }
 @media (max-width: 419px) { .navbar .brand-text { display: none; } }
 @media (max-width: 359px) { .wallet-btn.connected .wallet-label { display: none; } .wallet-btn { padding-inline: 11px; } }
+
+/* Round strip: one slim line under the header that swipes sideways with scroll snap */
+.round-strip { margin-inline: calc(-1 * var(--gutter)); }
+.strip-track { list-style: none; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: 2px var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
+.strip-track::-webkit-scrollbar { display: none; }
+.strip-card, .strip-free { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); background: var(--card-bg); font-size: .78rem; white-space: nowrap; }
+.strip-card b { font: 600 .8rem/1 var(--font-display); }
+.strip-state { display: inline-flex; align-items: center; gap: 5px; font: 600 .7rem/1 var(--font-mono); color: var(--badge-neutral-fg); }
+.strip-card[data-phase="open"] .strip-state { color: var(--badge-open-fg); }
+.strip-card[data-phase="racing"] .strip-state { color: var(--badge-racing-fg); }
+.strip-time { color: var(--ink-secondary); font-size: .75rem; }
+.strip-time .num { font-weight: 600; color: var(--ink-primary); }
+.strip-free { background: transparent; border-style: dashed; color: var(--ink-muted); font: 500 .7rem/1 var(--font-mono); }
+
+/* Claim result line: one line under the button that started it */
+.claim-line { font-size: .75rem; color: var(--ink-secondary); min-height: 0; }
+.claim-line:empty { display: none; }
+.claim-line.err { color: var(--negative); }
+.header-claim-line { position: absolute; right: 0; top: calc(100% + 6px); z-index: 55; max-width: min(340px, calc(100vw - 24px)); padding: 6px 10px; border: 1px solid var(--card-border); border-radius: var(--radius-sm); background: var(--bg-surface); box-shadow: var(--shadow-card); white-space: normal; }
+.header-claim-line.err { border-color: var(--negative); }
+#claim-step { display: flex; flex-direction: column; gap: 10px; }
+#claim-step[hidden] { display: none; }
+.claim-action { width: 100%; }
+.drop-deposit { display: none; }
+
+/* Header controls: Claim or Deposit, wallet, help; compact and right-aligned on phones */
+.bar-in > .brand { margin-right: auto; }
+@media (max-width: 767px) {
+  .nav-right { gap: 6px; margin-left: auto; flex: none; }
+  .wallet-wrap { gap: 6px; position: static; }
+  .navbar .bar-in { position: relative; }
+  .primary-btn, .wallet-btn { min-height: 32px; height: 32px; padding: 0 10px; font-size: .75rem; }
+  .primary-btn .pb-long { display: none; } .primary-btn .pb-short { display: inline; }
+  .wallet-btn { gap: 5px; }
+  .wallet-btn.connected .wallet-label { display: none; }
+  .wallet-btn:not(.connected) .fa-wallet { display: none; }
+  .help-btn { width: 32px; height: 32px; font-size: .85rem; }
+  .help-btn::after { inset: -6px; }
+  .wallet-drop { right: var(--gutter); top: calc(100% - 2px); }
+  .header-claim-line { right: var(--gutter); top: calc(100% - 2px); }
+  body.claimed .primary-btn { display: none; }
+  body.claimed .drop-deposit { display: flex; }
+  .brand-mark { width: 32px; height: 32px; }
+}
+@media (min-width: 768px) { .primary-btn .pb-short { display: none; } .primary-btn .pb-long { display: inline; } }
+@media (min-width: 600px) and (max-width: 767px) { .wallet-btn.connected .wallet-label { display: inline; } }
+
+/* Race search: combobox with a results list */
+.race-search { position: relative; width: min(280px, 100%); }
+.race-q { width: 100%; min-height: 36px; padding: 6px 12px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--ink-primary); font: 500 .8rem/1.2 var(--font-mono); }
+.race-q:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.race-results { list-style: none; position: absolute; right: 0; left: 0; top: calc(100% + 4px); z-index: 30; max-height: 300px; overflow: auto; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 4px; }
+.race-results li { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: .78rem; }
+.race-results li b { font: 600 .82rem/1.2 var(--font-display); }
+.race-results li .num { color: var(--ink-secondary); text-align: right; white-space: nowrap; }
+.race-results .race-won { grid-column: 1 / -1; color: var(--ink-muted); font-size: .72rem; }
+.race-results li[aria-selected="true"], .race-results li:hover { background: var(--bg-subtle); }
+.race-results .race-none { display: block; cursor: default; color: var(--ink-muted); }
+.race-links { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: .75rem; }
+@media (max-width: 599px) { .race-search { width: 100%; } }
+@media (max-width: 767px) { .header-claim-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 2 * var(--gutter)); font-size: .72rem; } }
+@media (max-width: 359px) {
+  .nav-right, .wallet-wrap { gap: 4px; }
+  .primary-btn { padding: 0 8px; }
+  .wallet-btn, .wallet-btn.connected { padding: 0 8px; }
+  .wallet-btn.connected .chev { display: none; }
+}

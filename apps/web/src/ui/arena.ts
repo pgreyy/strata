@@ -60,10 +60,10 @@ function Toast(s: PageState) {
 }
 
 export function ArenaPage(s: PageState, site: Site) {
-  const rounds = [s.open, s.racing, s.settling].filter((r): r is RoundView => !!r).map((r) => ({ no: r.no, phase: r.phase }));
-  if (!rounds.length && s.last) rounds.push({ no: s.last.no, phase: s.last.phase });
+  const rounds = [s.open, s.racing, s.settling].filter((r): r is RoundView => !!r).map((r) => ({ no: r.no, phase: r.phase, startTs: r.startTs, endTs: r.endTs }));
+  if (!rounds.length && s.last) rounds.push({ no: s.last.no, phase: s.last.phase, startTs: s.last.startTs, endTs: s.last.endTs });
   const body = `<h1 class="sr-only">Strata live arena</h1>
-${RoundHeader(rounds)}
+${RoundHeader(rounds, s.now)}
 ${Kpis(s)}
 ${openSection(s)}
 ${racingSection(s)}

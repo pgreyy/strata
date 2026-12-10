@@ -2,7 +2,7 @@
 // final breakdown and the settlement check at checkpoint 24; the checkpoint inspector beside it (4 of 12). Defaults to
 // the latest round; the picker lists only rounds whose last checkpoint equals the settled score.
 import type { Replay } from "../replay.ts";
-import { COPY, PAGES, TERM } from "./copy.ts";
+import { COPY, PAGES, SEARCH, TERM } from "./copy.ts";
 import { dayTime, esc, icon, json, score2, scoreLine, utc, type Site } from "./format.ts";
 import { Layout } from "./layout.ts";
 import { Legend, RaceChart } from "./race-chart.ts";
@@ -12,16 +12,32 @@ import { FinalBreakdown } from "./final-breakdown.ts";
 import { SettlementCheck } from "./settlement-check.ts";
 import { EdgeState } from "./edge-state.ts";
 
-function Picker(rounds: { id: string; no: number; endTs: number }[], current: string) {
-  if (!rounds.length) return "";
-  return `<form class="picker" action="/replay" method="get">
-<label class="sr-only" for="round-pick">${COPY.replay.pick}</label>
-<select id="round-pick" name="round" class="num">${rounds.map((x) => `<option value="${esc(x.id)}"${x.id === current ? " selected" : ""}>#${x.no} · ${esc(dayTime(x.endTs))}</option>`).join("")}</select>
-<button type="submit" class="mini-btn picker-go">${COPY.replay.pickGo}</button>
-</form>`;
+type PickRound = { id: string; no: number; endTs: number; winners: string };
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+
+/** Search words for one race's end date (UTC): "2026-12-10", "dec 10", "10 dec", "december 10", "10 december". */
+function dateKeys(t: number) {
+  const d = new Date(t * 1000), m = MONTHS[d.getUTCMonth()], day = d.getUTCDate();
+  return [d.toISOString().slice(0, 10), `${m.slice(0, 3)} ${day}`, `${day} ${m.slice(0, 3)}`, `${m} ${day}`, `${day} ${m}`];
 }
 
-export function ReplayPage(site: Site, o: { cluster: string; programId: string; rounds: { id: string; no: number; endTs: number }[]; replay: Replay | null; latest: boolean; assets: string[][]; mddMode: string; autoplay: boolean }) {
+/** Race search: a combobox over the settled races with saved prices (newest first). Without script, a plain list of
+ *  links. Selecting a race loads /replay?round=<id>. */
+function Picker(rounds: PickRound[], current: string) {
+  if (!rounds.length) return "";
+  const cur = rounds.find((x) => x.id === current);
+  const data = rounds.map((x) => ({ id: x.id, no: x.no, label: `#${x.no}`, date: dayTime(x.endTs), won: SEARCH.won(x.winners), keys: dateKeys(x.endTs) }));
+  return `<div class="race-search" role="search">
+<label class="sr-only" for="race-q">${SEARCH.label}</label>
+<input id="race-q" class="race-q" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="race-results" autocomplete="off" spellcheck="false" placeholder="${esc(SEARCH.placeholder)}" value="${cur ? `#${cur.no}` : ""}">
+<ul id="race-results" class="race-results" role="listbox" aria-label="${SEARCH.label}" hidden></ul>
+<p class="sr-only" id="race-count" aria-live="polite"></p>
+<noscript><ul class="race-links">${rounds.slice(0, 12).map((x) => `<li><a href="/replay?round=${esc(x.id)}">#${x.no} · ${esc(dayTime(x.endTs))}</a></li>`).join("")}</ul></noscript>
+<script type="application/json" id="race-index">${json({ races: data, text: { recent: SEARCH.recent, none: SEARCH.none, count1: SEARCH.count(1), countN: SEARCH.count(2).replace("2", "{n}") } })}</script>
+</div>`;
+}
+
+export function ReplayPage(site: Site, o: { cluster: string; programId: string; rounds: PickRound[]; replay: Replay | null; latest: boolean; assets: string[][]; mddMode: string; autoplay: boolean }) {
   const r = o.replay;
   const meta = { path: o.latest || !r ? "/replay" : `/replay?round=${r.roundId}`, ...PAGES.replay, active: "replay" };
   if (!r) {

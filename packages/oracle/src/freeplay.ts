@@ -67,7 +67,9 @@ type Ix = { program: string; keys: string[]; data: string };
 type Pending = { expires: number; cost: number; user: string; kind: string; ixs: Ix[] };
 const COMPUTE_BUDGET = "ComputeBudget111111111111111111111111111111";
 /** Highest priority fee the sponsor accepts from a wallet-added compute-unit price, in lamports. */
-export const MAX_PRIORITY_LAMPORTS = 20_000;
+export const MAX_PRIORITY_LAMPORTS = 100_000; // 0.0001 SOL; phone wallets were seen adding 40,000. Counted in the daily cap.
+/** What the player sees when the wallet added a priority fee above MAX_PRIORITY_LAMPORTS. */
+export const FEE_TOO_HIGH = "your wallet added a network fee above the site's limit";
 const MAX_COMPUTE_UNITS = 1_400_000;
 const ixOf = (i: TransactionInstruction): Ix => ({
   program: i.programId.toBase58(), keys: i.keys.map((k) => `${k.pubkey.toBase58()}:${k.isSigner ? "s" : ""}${k.isWritable ? "w" : ""}`), data: Buffer.from(i.data).toString("hex"),
@@ -164,7 +166,7 @@ export class FreePlay {
       else throw new UnknownTransactionError(EXPIRED, `compute budget instruction ${d[0]} refused`);
     }
     const priority = price === null ? 0 : Number((price * BigInt(Math.min(limit ?? MAX_COMPUTE_UNITS, MAX_COMPUTE_UNITS)) + 999_999n) / 1_000_000n);
-    if (priority > MAX_PRIORITY_LAMPORTS) throw new UnknownTransactionError(EXPIRED, `priority fee ${priority} lamports above the cap`);
+    if (priority > MAX_PRIORITY_LAMPORTS) throw new UnknownTransactionError(FEE_TOO_HIGH, `priority fee ${priority} lamports above the cap`);
     const p = list.find((c) => c.ixs.length === ours.length && c.ixs.every((x, j) => sameIx(x, ours[j])));
     if (!p) throw new UnknownTransactionError(EXPIRED, `instructions differ from the ones built (${ours.map((x) => x.program.slice(0, 6)).join(",")})`);
     const userSig = tx.signatures.find((s) => s.publicKey.toBase58() === user)?.signature;

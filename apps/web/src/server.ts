@@ -133,8 +133,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
     const b = await body(req);
     if (p === "/api/claim") {
       const user = pubkey(b.wallet);
-      if (await arena.playClaim(user)) return json(res, 409, { error: COPY.points.already });
-      return json(res, 200, { tx: await freeplay.buildClaim(user) });
+      const who = `${user.toBase58().slice(0, 4)}...${user.toBase58().slice(-4)}`;
+      if (await arena.playClaim(user)) { console.log(`${new Date().toISOString()} claim request ${who}: already claimed`); return json(res, 409, { error: COPY.points.already }); }
+      const tx = await freeplay.buildClaim(user);
+      console.log(`${new Date().toISOString()} claim request ${who}: built`);
+      return json(res, 200, { tx });
     }
     if (p === "/api/stake") {
       const s = await state.get();
@@ -219,6 +222,7 @@ createServer((req, res) => {
     const code = e instanceof SpendCapError ? 503 : e instanceof UnknownTransactionError ? 400 : /invalid wallet|too large|JSON/.test(e.message) ? 400 : 500;
     if (code === 500) console.error(new Date().toISOString(), e.message, e.logs?.slice(-3) ?? "");
     if (e instanceof UnknownTransactionError) console.log(`${new Date().toISOString()} refused submit: ${e.reason}`);
+    else if (code !== 500 && req.method === "POST") console.log(`${new Date().toISOString()} ${req.url} ${code}: ${e.message}`);
     const friendly = /already in use/.test(`${e.message} ${(e.logs ?? []).join(" ")}`) ? "This wallet already joined this round." : /EntriesClosed/.test((e.logs ?? []).join(" ")) ? "Entries just closed." : e.message;
     if (!res.headersSent) json(res, code, { error: code === 500 && friendly === e.message ? "Something went wrong. Try again." : friendly });
   });

@@ -277,21 +277,45 @@
     try { await fn(); } catch (e) { if (isNetworkError(e)) walletError(e); else say(friendly(e), true, where); btn.disabled = false; } finally { busy = false; }
   }
 
-  // ---- Claim (once per wallet) ----
-  async function claim(btn, where) {
-    await run(btn, async () => {
-      const { tx } = await post("/api/claim", { wallet: conn.address });
-      const s = await signAndSubmit(tx);
-      say(fill(T.claimed, { sig: s.signature.slice(0, 12) }), false, where);
-      await loadMine();
-    }, where);
+  // ---- Claim (once per wallet). Every outcome shows as one line under the button that started it; never silent. ----
+  function reasonOf(e) {
+    const m = String(e?.message || "");
+    if (e?.status === 503) return T.reasonBudget;
+    if (/reject|denied|cancel|declin/i.test(m)) return T.reasonDeclined;
+    if (isNetworkError(e)) return T.reasonNetwork;
+    if (/expired/i.test(m)) return T.reasonExpired;
+    const t = m.replace(/\.$/, "").trim();
+    return t ? (t[0].toLowerCase() + t.slice(1)).slice(0, 90) : T.reasonUnknown;
   }
+  function line(el, text, err) { if (!el) return; el.textContent = text || ""; el.title = text || ""; el.classList.toggle("err", !!err); }
+  async function claim(btn, out) {
+    if (busy) return;
+    if (!conn) {
+      afterConnect = () => { if (me && !me.claimed) claim(btn, out); };
+      renderWalletList(); openDialog("wallet-dialog", btn); return;
+    }
+    busy = true; btn.disabled = true;
+    line(out, T.claimWorking);
+    try {
+      const { tx } = await post("/api/claim", { wallet: conn.address });
+      await signAndSubmit(tx);
+      line(out, T.claimDone);
+      setTimeout(() => { if (out && out.textContent === T.claimDone) line(out, ""); }, 4000);
+      busy = false;
+      await loadMine();
+    } catch (e) {
+      line(out, fill(T.claimFailed, { reason: reasonOf(e) }), true);
+      if (isNetworkError(e)) openDialog("network-dialog");
+    } finally { busy = false; btn.disabled = false; }
+  }
+  $("#sheet-claim")?.addEventListener("click", (e) => claim(e.currentTarget, $("#sheet-claim-msg")));
   // the primary button beside the wallet: "Claim 500 free points" until claimed, then a grey Deposit that is not live
   const pbtn = $("#primary-btn");
   function primaryState(claimed) {
     if (!pbtn) return;
     pbtn.hidden = false;
     const long = $(".pb-long", pbtn), shortL = $(".pb-short", pbtn);
+    document.body.classList.toggle("claimed", !!claimed);
     if (!claimed) {
       pbtn.dataset.mode = "claim";
       long.textContent = T.claim; shortL.textContent = T.claimShort;
@@ -303,7 +327,7 @@
       pbtn.setAttribute("aria-disabled", "true"); pbtn.title = T.depositSoon; pbtn.setAttribute("aria-label", T.depositSoon);
     }
   }
-  pbtn?.addEventListener("click", () => { if (conn && pbtn.dataset.mode === "claim" && !busy) claim(pbtn, "#arena-msg"); });
+  pbtn?.addEventListener("click", () => { if (pbtn.dataset.mode === "claim") claim(pbtn, $("#claim-msg")); });
 
   // ---- Stake ----
   const joinData = $("#join-data") ? JSON.parse($("#join-data").textContent) : null;
@@ -316,15 +340,14 @@
     const claimStep = $("#claim-step"), stakeStep = $("#stake-step");
     $("#join-bal").textContent = conn && me ? `${fmt(me.points)} pts` : "n/a";
     if (!conn) {
-      claimStep.hidden = true; stakeStep.hidden = true;
+      claimStep.hidden = true; stakeStep.hidden = true; $("#join-actions").hidden = false;
       goLabel.textContent = T.connect; goBtn.disabled = false; return;
     }
     if (!me) { goBtn.disabled = true; return; }
     if (!me.claimed) {
-      claimStep.hidden = false; stakeStep.hidden = true;
-      goLabel.textContent = T.close; goBtn.disabled = false; return;
+      claimStep.hidden = false; stakeStep.hidden = true; $("#join-actions").hidden = true; return;
     }
-    claimStep.hidden = true; stakeStep.hidden = false;
+    claimStep.hidden = true; stakeStep.hidden = false; $("#join-actions").hidden = false;
     const max = maxStake();
     amt.max = String(max);
     $("#stake-help").textContent = max >= 1 ? fill(T.amountHelp, { max: fmt(max) }) : T.noBalance;
@@ -402,6 +425,47 @@
     $$(".docs-mobile a").forEach((a) => a.addEventListener("click", () => a.closest("details").removeAttribute("open")));
   }
 
-  // ---- Replay: the round picker loads on change ----
-  $("#round-pick")?.addEventListener("change", (e) => e.target.form.submit());
+  // ---- Race Replay: search settled races by number or date (combobox with a listbox) ----
+  const rIdx = $("#race-index") ? JSON.parse($("#race-index").textContent) : null;
+  if (rIdx) {
+    const q = $("#race-q"), list = $("#race-results"), count = $("#race-count");
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const norm = (v) => v.toLowerCase().replace(/[,.]/g, " ").replace(/\s+/g, " ").trim();
+    let items = [], active = -1;
+    function find(v) {
+      const t = norm(v);
+      if (!t) return rIdx.races.slice(0, 5);
+      const n = /^(?:round\s*)?#?\s*(\d+)$/.exec(t);
+      if (n) return rIdx.races.filter((r) => String(r.no).startsWith(n[1]));
+      return rIdx.races.filter((r) => r.keys.some((k) => k.includes(t)));
+    }
+    function setActive(i) {
+      active = i;
+      $$("[role=option]", list).forEach((o, j) => o.setAttribute("aria-selected", String(j === i)));
+      if (i >= 0 && items[i]) { q.setAttribute("aria-activedescendant", `race-opt-${i}`); $(`#race-opt-${i}`)?.scrollIntoView({ block: "nearest" }); }
+      else q.removeAttribute("aria-activedescendant");
+    }
+    function render() {
+      items = find(q.value);
+      list.innerHTML = items.length
+        ? items.map((r, i) => `<li id="race-opt-${i}" role="option" aria-selected="false" data-i="${i}"><b>${esc(r.label)}</b><span class="num">${esc(r.date)}</span><span class="race-won">${esc(r.won)}</span></li>`).join("")
+        : `<li class="race-none" role="option" aria-disabled="true" aria-selected="false">${esc(rIdx.text.none)}</li>`;
+      list.hidden = false; q.setAttribute("aria-expanded", "true");
+      count.textContent = norm(q.value) ? (items.length === 1 ? rIdx.text.count1 : fill(rIdx.text.countN, { n: items.length })) : rIdx.text.recent;
+      setActive(-1);
+    }
+    function close() { list.hidden = true; q.setAttribute("aria-expanded", "false"); setActive(-1); }
+    function choose(r) { if (r) location.href = `/replay?round=${encodeURIComponent(r.id)}`; }
+    q.addEventListener("focus", () => { q.select(); render(); });
+    q.addEventListener("input", render);
+    q.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); if (list.hidden) render(); setActive(Math.min(items.length - 1, active + 1)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(Math.max(0, active - 1)); }
+      else if (e.key === "Enter") { e.preventDefault(); choose(items[active >= 0 ? active : 0]); }
+      else if (e.key === "Escape") { if (!list.hidden) { e.preventDefault(); close(); } }
+    });
+    list.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus in the box
+    list.addEventListener("click", (e) => { const o = e.target.closest("[data-i]"); if (o) choose(items[Number(o.dataset.i)]); });
+    q.addEventListener("blur", () => setTimeout(close, 120));
+  }
 })();

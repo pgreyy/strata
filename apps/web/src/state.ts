@@ -224,15 +224,15 @@ export class StateSource {
 
   /** Rounds the replay can show: saved prices and settled.json, a winner, and a last checkpoint equal to the settled
    *  score. Newest first. */
-  async replayList(): Promise<{ id: string; no: number; endTs: number }[]> {
-    const out: { id: string; no: number; endTs: number }[] = [];
+  async replayList(): Promise<{ id: string; no: number; endTs: number; winners: string }[]> {
+    const out: { id: string; no: number; endTs: number; winners: string }[] = [];
     for (const id of this.store.ids()) {
       if (!this.store.settled(id)) continue;
       const r = await this.replayFor(id).catch(() => null);
       if (!r) continue;
       const last = r.frames[r.frames.length - 1];
       if (!last.scores.every((s, i) => s === r.finalScores[i])) continue;
-      out.push({ id, no: r.no ?? roundNo(this.store, id), endTs: r.endTs });
+      out.push({ id, no: r.no ?? roundNo(this.store, id), endTs: r.endTs, winners: r.winners.map((i) => r.teams[i]).join(" and ") });
     }
     return out;
   }

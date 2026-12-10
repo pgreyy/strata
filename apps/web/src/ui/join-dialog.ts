@@ -21,7 +21,9 @@ export function JoinDialog(r: RoundView) {
 <p class="readout-row"><span>Rule</span><span>${esc(COPY.oneEntry)}</span></p>
 </div>
 <div id="claim-step" hidden>
-<p class="msg">${esc(P.claimFirst)}</p>
+<p class="note">${esc(P.claimFirstNote)}</p>
+<button type="button" class="btn btn-primary claim-action" id="sheet-claim">${icon("fa-gift")} ${P.claim}</button>
+<p class="claim-line" id="sheet-claim-msg" aria-live="polite"></p>
 </div>
 <div id="stake-step" hidden>
 <label class="field-label" for="stake-amt">${P.amount}</label>
@@ -33,7 +35,7 @@ export function JoinDialog(r: RoundView) {
 </div>
 <p class="no-cash">${icon("fa-circle-info")} <b>${COPY.noCash}.</b> ${COPY.sponsorNote}</p>
 <p class="msg" id="join-msg" role="status" hidden></p>
-<div class="sheet-actions"><button type="button" class="btn btn-primary" id="join-go">${icon("fa-check")} <span id="join-go-label">${P.stakeEmpty}</span></button></div>
+<div class="sheet-actions" id="join-actions"><button type="button" class="btn btn-primary" id="join-go">${icon("fa-check")} <span id="join-go-label">${P.stakeEmpty}</span></button></div>
 <script type="application/json" id="join-data">${JSON.stringify({ round: r.id, no: r.no, teams, poolFmt: teams.map((t) => `${num(t.pool)} pts`) }).replace(/</g, "\\u003c")}</script>
 </dialog>`;
 }

@@ -186,7 +186,7 @@ The server builds each transaction, the player's wallet signs it, and the server
 mint authority for the claim) only if its instructions are exactly the ones built for that wallet (same programs,
 accounts and data, in order), the request has not expired (2 minutes), the only signers are the sponsor and the player,
 and the player's signature verifies. A phone wallet may refresh the blockhash or add one compute-unit limit and one
-compute-unit price (priority fee capped at 20,000 lamports); nothing else is accepted. Rounds that opened before the
+compute-unit price (priority fee capped at 100,000 lamports, counted in the daily cap); nothing else is accepted. Rounds that opened before the
 upgrade (before 2026-12-10 05:45 UTC) kept their fixed entry and settle as before. A daily SOL cap limits sponsor spending
 (`packages/oracle/test/program.test.ts`, "free play").
 
