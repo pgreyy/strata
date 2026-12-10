@@ -66,6 +66,26 @@
   }, 1000);
   if (onArena) setInterval(() => { if (!document.hidden && idle()) location.reload(); }, 60000);
 
+  // ---- Round rail: a slow ticker only when the items do not fit; never with reduced motion ----
+  const rail = $(".round-rail");
+  if (rail) {
+    const track = $(".rail-track", rail), box = $(".rail-in", rail), still = matchMedia("(prefers-reduced-motion: reduce)");
+    let resume = 0, t = 0;
+    const fit = () => {
+      $$(".rail-clone", track).forEach((c) => c.remove());
+      rail.classList.remove("ticker", "paused");
+      if (still.matches || track.offsetWidth <= box.clientWidth + 1) return;
+      [...track.children].forEach((li) => { const c = li.cloneNode(true); c.classList.add("rail-clone"); c.setAttribute("aria-hidden", "true"); track.appendChild(c); });
+      rail.classList.add("ticker");
+      track.style.setProperty("--rail-dur", `${Math.max(12, Math.round(track.offsetWidth / 2 / 28))}s`); // about 28px a second
+    };
+    addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fit, 200); });
+    still.addEventListener?.("change", fit);
+    rail.addEventListener("touchstart", () => { clearTimeout(resume); rail.classList.add("paused"); }, { passive: true });
+    rail.addEventListener("touchend", () => { clearTimeout(resume); resume = setTimeout(() => rail.classList.remove("paused"), 2500); }, { passive: true });
+    fit();
+  }
+
   // ---- Wallets ----
   const CHAIN = `solana:${S.cluster || "devnet"}`;
   const found = new Map(); // name -> { name, icon, kind: "standard" | "injected", wallet }

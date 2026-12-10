@@ -26,7 +26,7 @@ function SharedDialogs() {
 </dialog>`;
 }
 
-export function Layout(site: Site, page: PageMeta, o: { cluster: string; programId: string; body: string; scripts?: string; dialogs?: string }) {
+export function Layout(site: Site, page: PageMeta, o: { cluster: string; programId: string; body: string; rail?: string; scripts?: string; dialogs?: string }) {
   const url = `${site.url}${page.path}`;
   const img = `${site.url}/og.png`;
   const css = (f: string) => `<link rel="stylesheet" href="/${f}?v=${site.v[f] ?? "0"}">`;
@@ -51,6 +51,7 @@ ${css("tokens.css")}${css("site.css")}
 <a class="skip" href="#main">Skip to content</a>
 <div class="app-shell">
 ${Navbar({ active: page.active, cluster: o.cluster })}
+${o.rail ?? ""}
 <main id="main" class="page${page.wide ? " page-docs" : ""}">
 ${o.body}
 </main>

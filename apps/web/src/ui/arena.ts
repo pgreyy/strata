@@ -63,14 +63,13 @@ export function ArenaPage(s: PageState, site: Site) {
   const rounds = [s.open, s.racing, s.settling].filter((r): r is RoundView => !!r).map((r) => ({ no: r.no, phase: r.phase, startTs: r.startTs, endTs: r.endTs }));
   if (!rounds.length && s.last) rounds.push({ no: s.last.no, phase: s.last.phase, startTs: s.last.startTs, endTs: s.last.endTs });
   const body = `<h1 class="sr-only">Strata live arena</h1>
-${RoundHeader(rounds, s.now)}
 ${Kpis(s)}
 ${openSection(s)}
 ${racingSection(s)}
 ${Toast(s)}`;
   const boot = { cluster: s.cluster, open: s.open?.id ?? null, openNo: s.open?.no ?? null, custom: !!s.open?.custom, teams: s.open?.teams.map((t) => t.short) ?? [] };
   return Layout(site, { path: "/", ...PAGES.arena, active: "arena" }, {
-    cluster: s.cluster, programId: s.programId, body, dialogs: s.open?.custom ? JoinDialog(s.open) : "",
+    cluster: s.cluster, programId: s.programId, body, rail: RoundHeader(rounds, s.now), dialogs: s.open?.custom ? JoinDialog(s.open) : "",
     scripts: `<script>window.STRATA=${JSON.stringify(boot).replace(/</g, "\\u003c")}</script>`,
   });
 }

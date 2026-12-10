@@ -517,18 +517,28 @@ dialog.sheet > * + * { margin-top: 14px; }
 @media (max-width: 419px) { .navbar .brand-text { display: none; } }
 @media (max-width: 359px) { .wallet-btn.connected .wallet-label { display: none; } .wallet-btn { padding-inline: 11px; } }
 
-/* Round strip: one slim line under the header that swipes sideways with scroll snap */
-.round-strip { margin-inline: calc(-1 * var(--gutter)); }
-.strip-track { list-style: none; display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter); padding: 2px var(--gutter); scrollbar-width: none; overscroll-behavior-x: contain; }
-.strip-track::-webkit-scrollbar { display: none; }
-.strip-card, .strip-free { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); background: var(--card-bg); font-size: .78rem; white-space: nowrap; }
-.strip-card b { font: 600 .8rem/1 var(--font-display); }
+/* Round rail: flat, full width, attached under the header, one line about 36px high. Items left-aligned to the page
+   container, thin dividers between them. When they do not fit, app.js adds .ticker: a copy of the items follows the
+   originals and the track slides left by half its width, slowly, paused on hover, focus or touch. */
+.round-rail { background: var(--navbar-bg); border-bottom: 1px solid var(--card-border); overflow: hidden; }
+.rail-in { width: 100%; max-width: calc(var(--page-max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); height: min(2.25rem, 40px); display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.rail-in::-webkit-scrollbar { display: none; }
+.rail-track { list-style: none; display: flex; align-items: center; width: max-content; margin: 0; padding: 0; }
+.rail-item { flex: none; display: inline-flex; align-items: center; gap: 8px; padding-inline: 14px; border-right: 1px solid var(--card-border); font-size: .75rem; line-height: 1; white-space: nowrap; }
+.round-rail:not(.ticker) .rail-item:first-child { padding-left: 0; }
+.round-rail:not(.ticker) .rail-item:last-child { border-right: 0; }
+.rail-item b { font: 600 .78rem/1 var(--font-display); }
 .strip-state { display: inline-flex; align-items: center; gap: 5px; font: 600 .7rem/1 var(--font-mono); color: var(--badge-neutral-fg); }
-.strip-card[data-phase="open"] .strip-state { color: var(--badge-open-fg); }
-.strip-card[data-phase="racing"] .strip-state { color: var(--badge-racing-fg); }
-.strip-time { color: var(--ink-secondary); font-size: .75rem; }
-.strip-time .num { font-weight: 600; color: var(--ink-primary); }
-.strip-free { background: transparent; border-style: dashed; color: var(--ink-muted); font: 500 .7rem/1 var(--font-mono); }
+.rail-item[data-phase="open"] .strip-state { color: var(--badge-open-fg); }
+.rail-item[data-phase="racing"] .strip-state { color: var(--badge-racing-fg); }
+.strip-time { color: var(--ink-secondary); font-size: .72rem; }
+.strip-time .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ink-primary); }
+.rail-free { color: var(--ink-muted); font: 500 .7rem/1 var(--font-mono); }
+.round-rail.ticker .rail-in { max-width: none; padding-inline: 0; overflow: hidden; }
+.round-rail.ticker .rail-track { animation: rail-slide var(--rail-dur, 30s) linear infinite; }
+.round-rail.ticker:hover .rail-track, .round-rail.ticker:focus-within .rail-track, .round-rail.ticker.paused .rail-track { animation-play-state: paused; }
+@keyframes rail-slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .round-rail.ticker .rail-track { animation: none; } }
 
 /* Claim result line: one line under the button that started it */
 .claim-line { font-size: .75rem; color: var(--ink-secondary); min-height: 0; }
