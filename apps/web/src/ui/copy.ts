@@ -16,7 +16,11 @@ export const LINKS = {
   coingecko: "https://www.coingecko.com/en/api",
 };
 
-export const BRAND = { name: "Strata", tag: "Risk-balanced market races" };
+export const BRAND = {
+  name: "Strata",
+  // footer explainer under the mark: three short lines on desktop, worded to match the Rules page
+  about: "Every two hours four teams of tokens race. Back one with free points on Solana Devnet. The best risk-adjusted team's backers split the pool, checked on-chain.",
+};
 
 /** Header: the help icon links to the Rules page, which is not a tab. */
 export const HEADER = { help: "Rules and scoring" };

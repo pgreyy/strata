@@ -1,4 +1,4 @@
-// Footer: logo and two social buttons, a hairline, then copyright and CoinGecko attribution on the left and two rows of
+// Footer: logo with a three-line explainer under it and two social buttons, a hairline, then copyright and CoinGecko attribution on the left and two rows of
 // links on the right. Present on every page, including 404.
 import { BRAND, LINKS, NAV } from "./copy.ts";
 import { esc, explorer, icon, netName } from "./format.ts";
@@ -9,7 +9,7 @@ export function Footer(o: { cluster: string; programId: string }) {
   const year = new Date().getUTCFullYear();
   return `<footer class="site-foot"><div class="foot-in">
 <div class="foot-top">
-${Logo()}
+<div class="foot-brand">${Logo()}<p class="foot-about">${esc(BRAND.about)}</p></div>
 <div class="foot-social">
 <a class="icon-btn" href="${LINKS.repo}" aria-label="Strata on GitHub">${icon("fa-github", undefined, "fa-brands")}</a>
 <a class="icon-btn" href="${LINKS.x}" aria-label="Strata on X">${icon("fa-x-twitter", undefined, "fa-brands")}</a>

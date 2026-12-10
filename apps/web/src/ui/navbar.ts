@@ -6,7 +6,7 @@
 import { BRAND, COPY, HEADER, NAV, POSITIONS } from "./copy.ts";
 import { esc, icon } from "./format.ts";
 
-export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, home"><svg class="brand-mark" viewBox="6 8 20 16" width="28" height="22" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="3" fill="currentColor"/><rect x="6" y="14.5" width="14" height="3" fill="currentColor"/><rect x="6" y="21" width="8" height="3" fill="currentColor"/></svg><span class="brand-text"><span class="brand-name">${BRAND.name}</span><span class="brand-tag">${esc(BRAND.tag)}</span></span></a>`;
+export const Logo = () => `<a class="brand" href="/" aria-label="${BRAND.name}, home"><svg class="brand-mark" viewBox="6 8 20 16" width="28" height="22" aria-hidden="true" focusable="false"><rect x="6" y="8" width="20" height="3" fill="currentColor"/><rect x="6" y="14.5" width="14" height="3" fill="currentColor"/><rect x="6" y="21" width="8" height="3" fill="currentColor"/></svg><span class="brand-text"><span class="brand-name">${BRAND.name}</span></span></a>`;
 
 const TABS = NAV.filter((n) => n.key !== "rules");
 const tabLinks = (active: string | undefined, cls: string) =>

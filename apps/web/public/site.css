@@ -112,8 +112,6 @@ code { font: 500 .8125rem var(--font-mono); background: var(--bg-subtle); paddin
 [data-theme="dark"] .brand-mark { color: #fff; }
 .brand-text { display: flex; flex-direction: column; min-width: 0; }
 .brand-name { font: 600 1.375rem/1 var(--font-body); letter-spacing: -.01em; }
-.brand-tag { font-size: 11px; color: var(--ink-muted); font-weight: 500; margin-top: 3px; white-space: nowrap; }
-@media (max-width: 479px) { .brand-tag { display: none; } }
 .nav-links { display: flex; align-items: center; gap: 4px; background: var(--bg-subtle); padding: 4px; border-radius: var(--radius-pill); border: 1px solid var(--card-border); }
 .nav-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 15px; border-radius: var(--radius-pill); color: var(--ink-secondary); text-decoration: none; font: 600 .84rem/1.1 var(--font-display); transition: background var(--dur) ease, color var(--dur) ease; }
 .nav-btn:hover { color: var(--ink-primary); }
@@ -423,8 +421,11 @@ a.net-pill:hover { color: var(--ink-primary); }
 .site-foot { margin-top: auto; background: var(--card-bg); border-top: 1px solid var(--card-border); }
 .foot-in { padding-block: 20px calc(20px + env(safe-area-inset-bottom)); }
 @media (min-width: 600px) { .foot-in { padding-block: 28px; } }
-.foot-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--footer-hairline); }
-.foot-top .brand-tag { display: none; }
+.foot-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--footer-hairline); }
+.foot-brand { min-width: 0; }
+.foot-about { max-width: 46ch; margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-secondary); }
+.foot-top .foot-social { margin-top: 2px; }
+@media (max-width: 479px) { .foot-top { flex-wrap: wrap; } .foot-brand { flex: 1 1 100%; } }
 .foot-social { display: flex; gap: 10px; flex: none; }
 .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; padding-top: 14px; font-size: .8125rem; }
 .foot-legal { color: var(--ink-muted); line-height: 1.7; }
@@ -622,7 +623,6 @@ dialog.sheet > * + * { margin-top: 14px; }
 }
 @media (min-width: 768px) and (max-width: 1279px) {
   .primary-btn .pb-long { display: none; } .primary-btn .pb-short { display: inline; }
-  .brand-tag { display: none; }
 }
 @media (min-width: 768px) and (max-width: 1023px) {
   .wallet-btn.connected .wallet-label { display: none; }
