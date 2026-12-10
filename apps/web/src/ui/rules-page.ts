@@ -62,7 +62,7 @@ ${sec("scoring", `<p class="formula-banner doc-wide">${esc(R.formula(v))}</p><dl
 ${sec("gaps", `<ul class="prose-list">${R.gaps(d).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}
 ${sec("settlement", p(esc(R.settlement)))}
 ${sec("verify", `${p(R.verify.button)}${p(esc(R.verify.cmds))}<div class="doc-wide doc-cmds">${cmd(`curl -O ${url}/rounds/<round id>/settled.json`)}${cmd("npm run round:verify -- settled.json <fingerprint>")}</div>${p(esc(R.verify.oracle))}<div class="doc-wide doc-cmds">${cmd("npm run oracle -- verify --round <round id>")}</div>`)}
-${sec("points", p(esc(R.points)))}
+${sec("points", p(esc(R.points)) + p(R.pointsCollect))}
 ${sec("limits", `<ul class="prose-list">${R.limits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}
 </article>
 </div>`;

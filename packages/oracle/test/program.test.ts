@@ -59,6 +59,39 @@ test("create_round: admin or oracle only, fingerprint required, future start, 24
   await assert.rejects(s.arena.createRound(s.oracle, s.mint, snap(T), HASH), "same round id twice");
 });
 
+test("add to position: same team, raises stake and pool but not the player count; fails above balance and after close", async () => {
+  const s = await setup({ startTime: OPEN });
+  const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);
+  const [a, b, none] = [await s.user(), await s.user(), await s.user()];
+  await s.arena.join(a.kp, s.mint, id, 1, 100n * P);
+  await s.arena.join(b.kp, s.mint, id, 2, 50n * P);
+  await s.arena.addToPosition(a.kp, s.mint, id, 37n * P);
+  const r = (await s.arena.round(id))!, pa = (await s.arena.position(id, a.kp.publicKey))!;
+  assert.equal(pa.amount, 137n * P, "the stake rises");
+  assert.equal(pa.faction, 1, "same team");
+  assert.deepEqual(r.factionPools.map(Number), [0, 137e6, 50e6, 0], "the team's pool rises");
+  assert.deepEqual(r.entries, [0, 1, 1, 0], "the player count does not");
+  assert.equal(a.balance(), (1000n - 137n) * P);
+  // above the balance, zero, and without a position: refused
+  await fails(s.arena.addToPosition(a.kp, s.mint, id, 864n * P), /insufficient funds|0x1/);
+  await fails(s.arena.addToPosition(a.kp, s.mint, id, 0n), "ZeroAmount");
+  await fails(s.arena.addToPosition(none.kp, s.mint, id, 1n * P), /AccountNotInitialized|not initialized|0xbc4/);
+  // last second of the entry window still works; from the start it fails
+  s.chain.setTime(T - 1);
+  await s.arena.addToPosition(b.kp, s.mint, id, 1n * P);
+  s.chain.setTime(T);
+  await fails(s.arena.addToPosition(a.kp, s.mint, id, 1n * P), "EntriesClosed");
+  const r2 = (await s.arena.round(id))!;
+  assert.deepEqual(r2.factionPools.map(Number), [0, 137e6, 51e6, 0]);
+  assert.deepEqual(r2.entries, [0, 1, 1, 0]);
+  // payouts use the raised stake: team 1 wins, a gets the whole pot
+  s.chain.setTime(T + 24 * 300);
+  await s.arena.settleRound(s.oracle, payload(id, [0, 9, 1, 0]), SHASH);
+  await fails(s.arena.addToPosition(a.kp, s.mint, id, 1n * P), "AlreadySettled");
+  await s.arena.claimPayout(a.kp, s.mint, id);
+  assert.equal(a.balance(), (1000n - 137n + 188n) * P);
+});
+
 test("2-hour round: late join rejected, second team rejected, oracle checks, exact pro rata payouts, no fees", async () => {
   const s = await setup({ startTime: OPEN });
   const { roundId: id } = await s.arena.createRound(s.oracle, s.mint, snap(T), HASH);

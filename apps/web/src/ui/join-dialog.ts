@@ -1,7 +1,8 @@
 // Join pop-up for a round with custom stakes. A wallet that has not claimed sees one primary action, "Claim 500 free
 // points". After the claim: the real balance, 25/50/75/100% buttons, a whole-point amount box (1 to the balance), the
 // team's current pool, and "Stake N free points". "Points have no cash value" and the devnet chip stay on both steps.
-// No payout estimate: the page shows real pool numbers only. Native <dialog>, bottom sheet on phones.
+// Opened from "Add points" on a backed card, the same sheet adds to the stake: it shows the current stake and the new
+// total, and the button reads "Add N points". No payout estimate: the page shows real pool numbers only. Native <dialog>, bottom sheet on phones.
 import type { RoundView } from "../state.ts";
 import { COPY } from "./copy.ts";
 import { esc, icon, num } from "./format.ts";
@@ -11,12 +12,14 @@ export function JoinDialog(r: RoundView) {
   const P = COPY.points;
   return `<dialog class="sheet" id="join-dialog" aria-labelledby="join-h">
 <div class="sheet-head">
-<div><span class="badge" data-phase="open">${icon("fa-flask")} ${COPY.devnet}</span><h2 id="join-h">Join <span id="join-team"></span></h2><p class="note num" id="join-assets"></p></div>
+<div><span class="badge" data-phase="open">${icon("fa-flask")} ${COPY.devnet}</span><h2 id="join-h"><span id="join-verb">${P.joinVerb}</span> <span id="join-team"></span></h2><p class="note num" id="join-assets"></p></div>
 <button type="button" class="icon-btn" data-close aria-label="Close">${icon("fa-xmark")}</button>
 </div>
 <div class="readout">
 <p class="readout-row"><span>Round</span><b>${esc(COPY.roundNo(r.no))}</b></p>
 <p class="readout-row"><span id="join-pool-k">${esc(P.teamPool(""))}</span><b class="num" id="join-pool">0 pts</b></p>
+<p class="readout-row" id="join-cur-row" hidden><span>${P.yourStake}</span><b class="num" id="join-cur"></b></p>
+<p class="readout-row" id="join-total-row" hidden><span>${P.newTotal}</span><b class="num" id="join-total"></b></p>
 <p class="readout-row"><span>${P.balance}</span><b class="num" id="join-bal">n/a</b></p>
 <p class="readout-row"><span>Rule</span><span>${esc(COPY.oneEntry)}</span></p>
 </div>

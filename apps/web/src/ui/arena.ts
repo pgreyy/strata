@@ -64,6 +64,7 @@ export function ArenaPage(s: PageState, site: Site) {
   if (!rounds.length && s.last) rounds.push({ no: s.last.no, phase: s.last.phase, startTs: s.last.startTs, endTs: s.last.endTs });
   const body = `<h1 class="sr-only">Strata live arena</h1>
 ${Kpis(s)}
+<p class="collect-notice" id="collect-notice" hidden><a href="/positions">${icon("fa-hand-holding-dollar")} <span id="collect-notice-text"></span></a></p>
 ${openSection(s)}
 ${racingSection(s)}
 ${Toast(s)}`;

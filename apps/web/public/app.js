@@ -306,13 +306,25 @@
     if ($("#join-dialog")?.open) joinView();
   }
   // ---- Positions (Settled Proofs): one row per round this wallet staked in, newest first, all figures from chain ----
+  // Anything to collect shows in three places: a count on the wallet button, "Collect N" at the top of the wallet menu
+  // and a notice on the Arena, all linking to /positions. Nothing shows when there is nothing to collect.
+  function collectSignals(n) {
+    const P = T.positions, badge = $("#wallet-badge"), dc = $("#drop-collect"), nt = $("#collect-notice");
+    if (badge) { badge.hidden = !n; badge.textContent = String(n); }
+    if (wbtn && conn) wbtn.setAttribute("aria-label", `${T.walletOpen}, ${shortAddr(conn.address)}${n ? `, ${fill(P.badge, { n })}` : ""}`);
+    if (dc) { dc.hidden = !n; $("#drop-collect-text").textContent = fill(P.collectN, { n }); }
+    if (nt) { nt.hidden = !n; $("#collect-notice-text").textContent = fill(P.notice, { n }); }
+  }
+  $("#pos-connect")?.addEventListener("click", () => { if (!conn) wbtn?.click(); });
   async function loadPositions() {
-    const sec = $("#positions");
-    if (!sec || !conn) return;
+    if (!conn) return;
     const P = T.positions;
     const r = await fetch(`/api/positions?wallet=${conn.address}`).then((x) => x.json()).catch(() => null);
     if (!r || !Array.isArray(r.positions)) return;
-    sec.hidden = false;
+    collectSignals(r.positions.filter((p) => p.collectable).length);
+    const sec = $("#positions");
+    if (!sec) return;
+    $("#pos-nowallet").hidden = true;
     $("#pos-empty").hidden = r.positions.length > 0;
     $("#pos-table").hidden = r.positions.length === 0;
     const body = $("#pos-body");
@@ -354,6 +366,18 @@
         card.classList.add("backed");
         b.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> Backed: ${fmt(amount)} pts`;
         b.disabled = true;
+        // while entries are open: a small "Add points" button beside it opens the same sheet in add mode
+        if (joinData && joinData.round === S.open) {
+          let add = $(".add-btn", card);
+          if (!add) {
+            add = document.createElement("button");
+            add.type = "button"; add.className = "mini-btn add-btn";
+            add.innerHTML = `<i class="fa-solid fa-plus" aria-hidden="true"></i> ${T.addPoints}`;
+            add.addEventListener("click", () => openSheet(team, add, Number(add.dataset.stake)));
+            b.after(add);
+          }
+          add.dataset.stake = String(amount);
+        }
       } else {
         b.disabled = true;
         b.title = "One team per wallet per round";
@@ -421,7 +445,7 @@
 
   // ---- Stake ----
   const joinData = $("#join-data") ? JSON.parse($("#join-data").textContent) : null;
-  let joinTeam = null;
+  let joinTeam = null, addCur = null; // addCur: the current stake when the sheet adds to it, else null
   const amt = $("#stake-amt"), goLabel = $("#join-go-label"), goBtn = $("#join-go");
   const maxStake = () => Math.max(0, Math.floor(Number(me?.stakeable || 0)));
   function amount() { const v = Number(amt?.value); return Number.isInteger(v) ? v : NaN; }
@@ -444,7 +468,11 @@
     const v = amount();
     const ok = max >= 1 && v >= 1 && v <= max;
     amt.setAttribute("aria-invalid", String(!!amt.value && !ok));
-    goLabel.textContent = ok ? fill(T.stake, { n: fmt(v) }) : T.stakeEmpty;
+    if (addCur !== null) {
+      $("#join-cur").textContent = `${fmt(addCur)} pts`;
+      $("#join-total").textContent = `${fmt(addCur + (ok ? v : 0))} pts`;
+      goLabel.textContent = ok ? fill(T.addN, { n: fmt(v) }) : T.addPoints;
+    } else goLabel.textContent = ok ? fill(T.stake, { n: fmt(v) }) : T.stakeEmpty;
     goBtn.disabled = !ok || busy;
   }
   amt?.addEventListener("input", joinView);
@@ -454,10 +482,14 @@
     amt.value = String(Math.max(1, Math.floor((max * Number(b.dataset.pct)) / 100)));
     joinView();
   }));
-  $$(".join-btn").forEach((b) => b.addEventListener("click", () => {
-    const t = joinData?.teams.find((x) => x.idx === Number(b.dataset.team));
+  $$(".join-btn").forEach((b) => b.addEventListener("click", () => openSheet(Number(b.dataset.team), b, null)));
+  function openSheet(team, b, cur) {
+    const t = joinData?.teams.find((x) => x.idx === team);
     if (!t) return;
-    joinTeam = t.idx;
+    joinTeam = t.idx; addCur = cur;
+    $("#join-verb").textContent = cur !== null ? T.addTo : T.joinVerb;
+    $("#join-cur-row").hidden = cur === null;
+    $("#join-total-row").hidden = cur === null;
     $("#join-team").textContent = t.short;
     $("#join-assets").textContent = t.assets.join(" · ");
     $("#join-pool-k").textContent = fill(T.teamPool, { team: t.short });
@@ -467,7 +499,7 @@
     joinView();
     openDialog("join-dialog", b);
     if (conn) loadMine();
-  }));
+  }
   goBtn?.addEventListener("click", () => {
     if (!conn) {
       afterConnect = () => { openDialog("join-dialog"); joinView(); };
@@ -483,10 +515,14 @@
     if (busy) return; busy = true; goBtn.disabled = true; say(T.claimWorking);
     (async () => {
       try {
-        const { tx } = await post("/api/stake", { wallet: conn.address, team: joinTeam, round: joinData.round, amount: v });
+        const adding = addCur !== null;
+        const { tx } = adding
+          ? await post("/api/add", { wallet: conn.address, round: joinData.round, amount: v })
+          : await post("/api/stake", { wallet: conn.address, team: joinTeam, round: joinData.round, amount: v });
         const s = await signAndSubmit(tx);
         $("#join-dialog").close();
-        say(fill(T.staked, { n: fmt(v), team: S.teams[joinTeam], sig: s.signature.slice(0, 12) }), false, "#arena-msg");
+        const sig = s.signature.slice(0, 12), team = S.teams[joinTeam];
+        say(adding ? fill(T.added, { n: fmt(v), team, total: fmt(addCur + v), sig }) : fill(T.staked, { n: fmt(v), team, sig }), false, "#arena-msg");
         busy = false;
         await loadMine();
       } catch (e) {

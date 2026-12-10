@@ -130,6 +130,11 @@ export class FreePlay {
     return this.make(user, [await this.arena.joinIx(user, this.sponsor.publicKey, this.stakeMint, roundId, faction, amount)], POSITION_RENT, "stake");
   }
 
+  /** Add `amount` of the wallet's own points to its existing position (same team) while entries are open. No rent. */
+  async buildAdd(user: PublicKey, roundId: bigint, amount: bigint): Promise<string> {
+    return this.make(user, [await this.arena.addToPositionIx(user, this.stakeMint, roundId, amount)], 0, "add");
+  }
+
   /** Collect a win (or a refund) with the sponsor paying the fee and any first-win progression rent. */
   async buildCollect(user: PublicKey, roundId: bigint): Promise<string> {
     const r = await this.arena.round(roundId);

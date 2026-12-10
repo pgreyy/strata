@@ -124,6 +124,17 @@ export class ArenaClient {
       stakeMint, tokenProgram: TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,
     });
   }
+  /** Add points to the user's existing position (same team) while entries are open. */
+  addToPositionIx(user: PublicKey, stakeMint: PublicKey, id: bigint, amount: bigint) {
+    return this.ix("addToPosition", [new BN(id.toString()), new BN(amount.toString())], {
+      user, config: pda.config(this.programId), round: pda.round(id, this.programId), vault: pda.vault(id, this.programId),
+      position: pda.position(id, user, this.programId), userAta: getAssociatedTokenAddressSync(stakeMint, user),
+      stakeMint, tokenProgram: TOKEN_PROGRAM_ID,
+    });
+  }
+  async addToPosition(user: Keypair, stakeMint: PublicKey, id: bigint, amount: bigint, payer?: Keypair) {
+    return this.chain.send([await this.addToPositionIx(user.publicKey, stakeMint, id, amount)], payer ? [payer, user] : [user]);
+  }
   /** Join with the user paying rent, or with a sponsor (`payer`) paying rent and fees. */
   async join(user: Keypair, stakeMint: PublicKey, id: bigint, faction: number, amount: bigint, payer: Keypair = user) {
     const signers = payer === user ? [user] : [payer, user];

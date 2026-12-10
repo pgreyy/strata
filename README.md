@@ -174,6 +174,7 @@ Program `strata_arena` (Anchor), devnet id `Hbn9jC3AJG1ttTeu4tfEfhoppcEeiLV8Kiec
 | `claim_play_points` | 500 play points once per wallet, ever: a per-wallet claim record `["claim", kind, wallet]` is created with the mint, so a second claim fails; the mint authority must sign | `packages/oracle/test/points.test.ts` |
 | `join_round` | entries close at the start time; one entry per wallet per round, on one team; any amount from 1 unit up to the wallet's balance; a separate `payer` signer covers rent so a sponsor can pay | `program.test.ts`: "late join rejected, second team rejected", "sponsor pays"; `points.test.ts`: stake limits |
 | `settle_round` | oracle only; after the end; non-zero settlement fingerprint; winner mask must equal the program's own computation | same file |
+| `add_to_position` | adds whole points to the wallet's existing entry, same team, until entries close; raises the stake and the team pool, not the player count | `program.test.ts`: "add to position: …" |
 | `claim_payout` / `claim_refund` | pro rata share of all the points entered; once; badge win credited to the entry's team | same file |
 
 Accounts (PDAs): config `["config"]`, round `["round", round_id]`, round vault `["vault", round_id]`, entry
@@ -215,6 +216,7 @@ Measured SOL costs on devnet: program deploy 0.776 SOL, one round 0.0018 SOL (or
 | A wallet can claim free play points only once | `points.test.ts`: "claim: 500 free points once per wallet; a second claim fails" |
 | A stake must be at least 1 unit and at most the wallet's balance | `points.test.ts`: "stake: below 1 point or above the balance fails; any amount in between works" |
 | Entries close at the start; one entry per wallet per round, on one team | `program.test.ts`: "2-hour round: late join rejected, second team rejected, …" |
+| A wallet can add points to its stake on the same team until entries close; this raises its stake and the team pool, not the player count; above the balance or after close it fails | `program.test.ts`: "add to position: same team, raises stake and pool but not the player count; fails above balance and after close" |
 | A wallet with no SOL can join and collect; the sponsor pays | `program.test.ts`: "sponsor pays"; devnet tx `4Mn4W9…` and `3ifydm…` above |
 | The server countersigns only transactions it built, under a daily cap | `program.test.ts`: "free play: one server-built transaction …" |
 | The program refuses a wrong winner, a wrong signer, an early or repeated settlement | `program.test.ts`: "2-hour round: … oracle checks …" (`InvalidWinningMask`, `UnauthorizedOracle`, `RoundNotEnded`, `AlreadySettled`) |

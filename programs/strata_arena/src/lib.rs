@@ -134,6 +134,37 @@ pub mod strata_arena {
         Ok(())
     }
 
+    /// Add points to the wallet's existing position in a round while its entries are open. Same team only (the
+    /// position's own; there is no team argument), raises the position and that team's pool, never the player count.
+    /// The transfer fails if the amount is above the wallet's balance. No account layout changes.
+    pub fn add_to_position(ctx: Context<AddToPosition>, round_id: u64, amount: u64) -> Result<()> {
+        let now = Clock::get()?.unix_timestamp;
+        let r = &mut ctx.accounts.round;
+        require!(r.status == RoundStatus::Open, StrataError::AlreadySettled);
+        require!(now < r.start_ts, StrataError::EntriesClosed);
+        require!(amount > 0, StrataError::ZeroAmount);
+        let p = &mut ctx.accounts.position;
+        let f = p.faction as usize;
+        r.faction_pools[f] = r.faction_pools[f].checked_add(amount).ok_or_else(|| error!(StrataError::MathOverflow))?;
+        p.amount = p.amount.checked_add(amount).ok_or_else(|| error!(StrataError::MathOverflow))?;
+
+        token_interface::transfer_checked(
+            CpiContext::new(
+                ctx.accounts.token_program.key(),
+                TransferChecked {
+                    from: ctx.accounts.user_ata.to_account_info(),
+                    mint: ctx.accounts.stake_mint.to_account_info(),
+                    to: ctx.accounts.vault.to_account_info(),
+                    authority: ctx.accounts.user.to_account_info(),
+                },
+            ),
+            amount,
+            ctx.accounts.stake_mint.decimals,
+        )?;
+        emit!(Joined { round_id, user: p.user, faction_idx: p.faction, amount });
+        Ok(())
+    }
+
     /// The oracle submits scores and the winner mask; the program recomputes the outcome from the scores and the
     /// on-chain team pools and rejects a mask that does not match. Refund outcomes require mask 0.
     pub fn settle_round(
@@ -415,6 +446,25 @@ pub struct JoinRound<'info> {
     pub stake_mint: InterfaceAccount<'info, Mint>,
     pub token_program: Interface<'info, TokenInterface>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+#[instruction(round_id: u64)]
+pub struct AddToPosition<'info> {
+    pub user: Signer<'info>,
+    #[account(seeds = [CONFIG_SEED], bump = config.bump, has_one = stake_mint)]
+    pub config: Account<'info, ArenaConfig>,
+    #[account(mut, seeds = [ROUND_SEED, &round_id.to_le_bytes()], bump = round.bump)]
+    pub round: Account<'info, Round>,
+    #[account(mut, address = round.vault)]
+    pub vault: InterfaceAccount<'info, TokenAccount>,
+    /// The wallet's own position in this round (must exist: no init here).
+    #[account(mut, seeds = [POSITION_SEED, &round_id.to_le_bytes(), user.key().as_ref()], bump = position.bump, has_one = user)]
+    pub position: Account<'info, UserPosition>,
+    #[account(mut, token::mint = stake_mint, token::authority = user)]
+    pub user_ata: InterfaceAccount<'info, TokenAccount>,
+    pub stake_mint: InterfaceAccount<'info, Mint>,
+    pub token_program: Interface<'info, TokenInterface>,
 }
 
 #[derive(Accounts)]

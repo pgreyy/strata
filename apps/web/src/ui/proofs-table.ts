@@ -2,7 +2,7 @@
 // drawdown, settlement transaction (devnet explorer, shortened), and small Replay, Proof and Check actions in one row.
 // On phones the same table scrolls sideways inside its frame, with the round column kept in view.
 import type { ProofRow } from "../state.ts";
-import { COPY, PAGES, POSITIONS, TEAMS, TERM } from "./copy.ts";
+import { COPY, PAGES, TEAMS, TERM } from "./copy.ts";
 import { esc, explorer, icon, netName, pct, pctAbs, score2, short, utc, type Site } from "./format.ts";
 import { Layout } from "./layout.ts";
 import { CheckButton, CheckOut, CopyHash, CopyId } from "./settlement-check.ts";
@@ -28,18 +28,9 @@ export function ProofsTable(rows: ProofRow[], cluster: string) {
 }
 
 export function ProofsPage(site: Site, o: { cluster: string; programId: string; rows: ProofRow[] }) {
-  const P = POSITIONS;
-  const positions = `<section class="card" id="positions" aria-labelledby="pos-h" hidden>
-<div class="section-head"><div><h2 id="pos-h" class="section-title">${icon("fa-list-check")} ${P.title}</h2><p class="section-note">${esc(P.note)}</p></div></div>
-<div class="table-wrap scroll-x" id="pos-table" tabindex="0" role="region" aria-label="${P.title}" hidden><table class="tbl positions"><thead><tr>${P.head.map((h, i) => `<th scope="col"${i === 2 || i === 4 ? ` class="num"` : ""}>${h ? esc(h) : `<span class="sr-only">Action</span>`}</th>`).join("")}</tr></thead><tbody id="pos-body"></tbody></table></div>
-<p class="prose" id="pos-empty" hidden>${esc(P.empty)} <a href="/">${P.emptyLink}</a>.</p>
-<p class="claim-line" id="pos-msg" aria-live="polite"></p>
-</section>`;
-  const body = `<h1 class="sr-only">Settled Proofs</h1>
-${positions}
-<section class="card" aria-labelledby="proofs-h">
+  const body = `<section class="card" aria-labelledby="proofs-h">
 <div class="section-head"><div>
-<h2 id="proofs-h" class="section-title">${icon("fa-shield-halved")} Settled rounds and on-chain proofs</h2>
+<h1 id="proofs-h" class="section-title">${icon("fa-shield-halved")} Settled rounds and on-chain proofs</h1>
 <p class="section-note">Every settled round stores a SHA-256 fingerprint of every price and score on ${esc(netName(o.cluster))}. Check recomputes it in your browser from the published settled.json.</p>
 </div><a class="net-pill" href="${explorer(o.cluster, "address", o.programId)}">${icon("fa-circle-nodes")} Program <span class="num">${esc(short(o.programId))}</span></a></div>
 ${o.rows.length ? ProofsTable(o.rows, o.cluster) : EdgeState("no-round", "No round has settled yet.", { label: "Go to the arena", href: "/", icon: "fa-bolt" })}

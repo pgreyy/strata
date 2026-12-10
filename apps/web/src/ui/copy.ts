@@ -25,6 +25,7 @@ export const NAV = [
   { href: "/", key: "arena", icon: "fa-bolt", label: "Live Arena", short: "Arena" },
   { href: "/replay", key: "replay", icon: "fa-chart-line", label: "Race Replay", short: "Replay" },
   { href: "/proofs", key: "proofs", icon: "fa-shield-halved", label: "Settled Proofs", short: "Proofs" },
+  { href: "/positions", key: "positions", icon: "fa-list-check", label: "Positions", short: "Positions" },
   { href: "/rules", key: "rules", icon: "fa-book-open", label: "Rules & Scoring", short: "Rules" },
 ] as const;
 
@@ -40,6 +41,10 @@ export const PAGES = {
   proofs: {
     title: "Settled proofs: Strata",
     description: "Every settled Strata round with its winner, final score, settlement transaction on Solana devnet and a one-click check of the published result.",
+  },
+  positions: {
+    title: "Positions: Strata",
+    description: "Your Strata stakes round by round: team, stake, status and payout read from Solana devnet, with Collect for winnings and refunds.",
   },
   rules: {
     title: "Rules and scoring: Strata",
@@ -69,10 +74,12 @@ export const SEARCH = {
 
 export const STATE_WORD = { open: "Entries open", racing: "Racing", settling: "Settling", settled: "Settled", refunded: "Refunded" } as const;
 
-/** Positions: the connected wallet's stakes, newest round first (Settled Proofs, and a link in the wallet menu). */
+/** Positions page (/positions): the connected wallet's stakes, newest round first, plus the "to collect" signals in
+ *  the header, the wallet menu and the Arena. */
 export const POSITIONS = {
   title: "Positions",
-  note: "Every figure is read from your on-chain position and the round. Winnings and refunds are not sent automatically: press Collect to receive them.",
+  note: "Winnings and refunds are not sent automatically: press Collect to receive them.",
+  noWallet: "Connect a wallet to see your positions.",
   empty: "No positions yet. Pick a team on the",
   emptyLink: "Arena",
   head: ["Round", "Team", "Stake", "Status", "Payout", ""],
@@ -82,6 +89,9 @@ export const POSITIONS = {
   collectFailed: "Collect failed: {reason}. Try again.",
   collectedOk: "Collected {n} points. Devnet transaction {sig}...",
   wins: "Wins collected",
+  collectN: "Collect {n}",
+  notice: "You have {n} winnings to collect",
+  badge: "{n} to collect",
   link: "Positions",
   teams: ["Vault", "Trend", "Micro", "Fade"],
 };
@@ -100,14 +110,14 @@ export const COPY = {
   ],
   sponsorNote: "The site pays the network fee, so you need no devnet SOL.",
   feeNote: "You pay no fees.",
-  oneEntry: "One stake per round, no top-ups.",
+  oneEntry: "Add points until entries close. One team per round.",
   roundNo: (n: number) => `Round #${n}`,
   copyId: "Copy the full round id",
   copyHash: "Copy the full settlement fingerprint",
   copied: "Copied",
   open: {
     title: (n: number) => `Pick a ${TERM.one} for Round #${n}`,
-    note: (lock: string) => `Entries lock at ${lock}. Stake any amount of your free points on one ${TERM.one}.`,
+    note: (lock: string) => `Entries lock at ${lock}. Stake any amount of your free points on one ${TERM.one}, and add more until entries lock.`,
     legacy: (next: string) => `This round opened before custom stakes and keeps its old entry rule, so the site does not take new entries for it. Custom stakes start with the next round, which opens at ${next}.`,
     none: "No round is open for entries right now. The next one opens when the current race starts.",
   },
@@ -120,6 +130,13 @@ export const COPY = {
     already: "This wallet has already claimed its free points.",
     stake: (n: string) => `Stake ${n} free points`,
     stakeEmpty: "Stake free points",
+    addPoints: "Add points",
+    addN: (n: string) => `Add ${n} points`,
+    addTo: "Add to",
+    joinVerb: "Join",
+    yourStake: "Your stake now",
+    newTotal: "New total",
+    added: (n: string, team: string, total: string, sig: string) => `You added ${n} points to ${team}. Your stake is now ${total} points. Devnet transaction ${sig}...`,
     staked: (n: string, team: string, sig: string) => `You staked ${n} free points on ${team}. Devnet transaction ${sig}...`,
     amount: "Amount",
     amountHelp: (max: number) => `Whole points, 1 to ${max}.`,
@@ -210,6 +227,8 @@ export const CLIENT_TEXT = {
   joinFailed: COPY.points.joinFailed("{reason}"),
   stake: COPY.points.stake("{n}"),
   staked: COPY.points.staked("{n}", "{team}", "{sig}"),
+  addN: COPY.points.addN("{n}"),
+  added: COPY.points.added("{n}", "{team}", "{total}", "{sig}"),
   amountHelp: COPY.points.amountHelp(0).replace("0", "{max}"),
   teamPool: COPY.points.teamPool("{team}"),
   onTeam: COPY.points.onTeam("{amount}", "{team}", 0).replace("#0", "#{n}"),
@@ -255,7 +274,7 @@ export const RULES_DOC = {
   overview: (v: DocValues) => `Four ${TERM.many} of Solana assets race for about ${v.hours === 2 ? "two" : v.hours} hours. You stake free points on one ${TERM.one}. Backers of the winning ${TERM.one} split every point staked that round, in proportion to their stakes, with no fees. Strata runs on Solana Devnet and points have no cash value.`,
   rounds: (v: DocValues) => [
     { b: "Draft", t: `${TERM.Many} and weights are fixed when the round is created; a fingerprint of the draft is stored on-chain and the draft is published as snapshot.json.` },
-    { b: "Entries", t: `Open until the race starts. One ${TERM.one} and one stake per wallet per round, no top-ups, no late joins.` },
+    { b: "Entries", t: `Open until the race starts. One ${TERM.one} per wallet per round. You can add points to your stake on the same ${TERM.one} until entries close; it raises your stake and the ${TERM.one}'s pool. No late joins.` },
     { b: "Race", t: `${v.n} checkpoints, ${v.mins} minutes apart, with prices from CoinGecko.` },
   ],
   teamsHead: [TERM.One, "How it is picked", "Assets"],
@@ -286,6 +305,7 @@ export const RULES_DOC = {
     oracle: "With the round files at hand, this compares them with the on-chain state:",
   },
   points: "Claim 500 free points once per wallet, then stake any whole number from 1 up to your balance on one team. Free points are play-only and cannot be withdrawn. Deposit and withdraw are planned, not built.",
+  pointsCollect: `Winnings and refunds are paid when you press Collect in <a href="/positions">Positions</a>.`,
   limits: [
     "Devnet only.",
     "The oracle supplies the scores; anyone can recompute every score from settled.json against the on-chain fingerprint.",

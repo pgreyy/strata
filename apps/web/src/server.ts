@@ -17,6 +17,7 @@ import { COPY } from "./ui/copy.ts";
 import { ArenaPage } from "./ui/arena.ts";
 import { ReplayPage } from "./ui/replay-page.ts";
 import { ProofsPage } from "./ui/proofs-table.ts";
+import { PositionsPage } from "./ui/positions-page.ts";
 import { EXAMPLE_ROUND, NotFoundPage, RulesPage } from "./ui/rules-page.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -102,6 +103,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       const assets = r ? (store.draft(r.roundId)?.snapshot.squads ?? []).map((sq) => sq.assets.map((a) => a.symbol.split("/")[0])) : [];
       return html(ReplayPage(site, { cluster, programId, rounds: await state.replayList(), replay: r, latest: !!r && r.roundId === latest?.roundId, assets, mddMode: state.config()?.mddMode ?? "scaled", autoplay: url.searchParams.get("play") === "1" }), "public, max-age=30");
     }
+    if (p === "/positions") return html(PositionsPage(site, { cluster, programId }), "public, max-age=60");
     if (p === "/proofs") return html(ProofsPage(site, { cluster, programId, rows: await state.proofs() }), "public, max-age=30");
     if (p === "/rules") return html(RulesPage(site, { cluster, programId, config: state.config(), example: (await state.replayFor(EXAMPLE_ROUND).catch(() => null)) ?? (await state.replay()) }), "public, max-age=60");
     if (p === "/method") { res.writeHead(301, { location: "/rules" }); return res.end(); }
@@ -124,7 +126,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return existsSync(f) ? send(res, 200, readFileSync(f), "application/json; charset=utf-8", "public, max-age=60") : json(res, 404, { error: "not published" });
     }
     if (p === "/robots.txt") return send(res, 200, ["User-agent: *", "Allow: /", "", ...AI_BOTS.flatMap((b) => [`User-agent: ${b}`, "Allow: /", ""]), `Sitemap: ${site.url}/sitemap.xml`].join("\n"), "text/plain; charset=utf-8", "public, max-age=3600");
-    if (p === "/sitemap.xml") return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/replay</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/proofs</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/rules</loc><changefreq>weekly</changefreq></url></urlset>\n`, "application/xml", "public, max-age=3600");
+    if (p === "/sitemap.xml") return send(res, 200, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${site.url}/</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/replay</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/proofs</loc><changefreq>hourly</changefreq></url><url><loc>${site.url}/positions</loc><changefreq>weekly</changefreq></url><url><loc>${site.url}/rules</loc><changefreq>weekly</changefreq></url></urlset>\n`, "application/xml", "public, max-age=3600");
     if (p === "/llms.txt") return send(res, 200, llms(), "text/plain; charset=utf-8", "public, max-age=3600");
     if (p === "/healthz") return json(res, 200, { ok: true, cluster });
     return html(NotFoundPage(site, { cluster, programId }), "no-store", 404);
@@ -156,6 +158,24 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       if (BigInt(amount) * POINT > bal.raw) return refuse(400, `You have ${Number(bal.raw / POINT)} whole points; stake at most that.`);
       const tx = await freeplay.buildStake(user, BigInt(s.open.id), team, BigInt(amount) * POINT);
       console.log(`${tag}: built`);
+      return json(res, 200, { tx });
+    }
+    if (p === "/api/add") {
+      // add whole points to this wallet's existing stake in the open round; the team is the one already backed
+      const user = pubkey(b.wallet);
+      const tag = `${new Date().toISOString()} add request ${short(user)} amount ${b.amount}`;
+      const refuse = (code: number, error: string) => { console.log(`${tag}: refused, ${error}`); return json(res, code, { error }); };
+      const s = await state.get();
+      if (!s.open || String(b.round) !== s.open.id) return refuse(409, "Entries for that round are closed. Reload for the next one.");
+      if (!s.open.custom) return refuse(409, "This round opened before custom stakes.");
+      const amount = Number(b.amount);
+      if (!Number.isSafeInteger(amount) || amount < 1) return refuse(400, "Add at least 1 point, in whole points.");
+      const pos = await arena.position(BigInt(s.open.id), user);
+      if (!pos) return refuse(409, "This wallet has no stake in this round yet. Pick a team first.");
+      const bal = await pointsOf(user);
+      if (BigInt(amount) * POINT > bal.raw) return refuse(400, `You have ${Number(bal.raw / POINT)} whole points; add at most that.`);
+      const tx = await freeplay.buildAdd(user, BigInt(s.open.id), BigInt(amount) * POINT);
+      console.log(`${tag} team ${pos.faction}: built`);
       return json(res, 200, { tx });
     }
     if (p === "/api/log") {
