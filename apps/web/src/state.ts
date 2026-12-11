@@ -16,10 +16,12 @@ export { TEAMS };
 export type AssetView = { id: string; symbol: string; name: string; weightPct: number; change?: number | null; excluded?: boolean };
 /** entries and pool include every entry; `house` is the house entry's points on this team (0 if none), counted out of `entries`. */
 /** provisionalPct: live risk-scaled move in percent (no drawdown); provisionalReturnPct: the same move before the risk scale. */
-export type TeamView = { idx: number; key: string; short: string; icon: string; tagline: string; kappa: number; assets: AssetView[]; entries: number; pool: number; house: number; provisionalPct?: number | null; provisionalReturnPct?: number | null };
+export type TeamView = { idx: number; key: string; short: string; icon: string; tagline: string; kappa: number; assets: AssetView[]; entries: number; pool: number; shares: number; house: number; provisionalPct?: number | null; provisionalReturnPct?: number | null };
 export type Phase = "open" | "racing" | "settling" | "settled" | "refunded";
 export type RoundView = {
   id: string; no: number; custom: boolean; openTs: number; startTs: number; endTs: number; status: string; phase: Phase; snapshotHash: string; teams: TeamView[];
+  /** 2: early boost and one move per position (shares decide the payout); 1: the earlier rounds without them. */
+  version: 1 | 2; cadenceSec: number;
   createSig?: string; settleSig?: string; winners?: number[]; scores?: number[]; settlementHash?: string; refund?: boolean; prize?: number;
 };
 export type PageState = { cluster: string; programId: string; mint: string; now: number; open: RoundView | null; racing: RoundView | null; settling: RoundView | null; last: RoundView | null; provisionalAt: number | null; provisionalFrom: number | null; replayRound: string | null; replay: Replay | null };
@@ -51,9 +53,9 @@ function view(id: string, r: RoundAccount, store: RoundStore, now = Math.floor(D
   const teams = (d?.snapshot.squads ?? []).map((sq, i) => ({
     idx: i, key: TEAMS[i].key, short: TEAMS[i].short, icon: TEAMS[i].icon, tagline: TEAMS[i].tagline, kappa: Number(sq.kappa),
     assets: sq.assets.map((a) => ({ id: a.id, symbol: a.symbol.split("/")[0], name: a.name.split(" / ")[0], weightPct: Math.round(Number(a.weight) / 1e7) })),
-    entries: r.entries[i], pool: pts(r.factionPools[i]), house: 0,
+    entries: r.entries[i], pool: pts(r.factionPools[i]), shares: pts(r.factionShares[i]), house: 0,
   }));
-  const v: RoundView = { id, no: roundNo(store, id), custom: customStake(r.openTs), openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, phase: phaseOf(r, now), snapshotHash: r.snapshotHash, teams, createSig: ch?.createSig, settleSig: ch?.settleSig };
+  const v: RoundView = { id, no: roundNo(store, id), custom: customStake(r.openTs), openTs: r.openTs, startTs: r.startTs, endTs: r.endTs, status: r.status, phase: phaseOf(r, now), snapshotHash: r.snapshotHash, teams, version: r.version, cadenceSec: r.cadenceSec, createSig: ch?.createSig, settleSig: ch?.settleSig };
   if (r.status !== "open") {
     v.refund = r.status === "cancelledRefundable";
     v.winners = teams.map((t) => t.idx).filter((i) => r.winningFactionsMask & (1 << i));
@@ -269,7 +271,7 @@ export class StateSource {
       const p = await this.arena.position(BigInt(id), wallet);
       if (!p) continue;
       const r = (await this.arena.round(BigInt(id)))!;
-      const won = r.status === "settled" ? (r.winningFactionsMask & (1 << p.faction)) !== 0 : null;
+      const won = r.status === "settled" ? p.shares.some((x, k) => x > 0n && (r.winningFactionsMask & (1 << k)) !== 0) : null;
       const collectable = !p.claimed && (r.status === "cancelledRefundable" || won === true);
       out.push({ id, no: roundNo(this.store, id), team: p.faction, amount: pts(p.amount), status: r.status, collectable, claimed: p.claimed, won });
     }

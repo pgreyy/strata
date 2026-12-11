@@ -63,7 +63,33 @@
       el.textContent = clock(left);
       if (onArena && left <= -5 && !reloaded && idle()) { reloaded = true; setTimeout(() => location.reload(), 3000); }
     });
+    tickPhases(now);
   }, 1000);
+  // Early boost (version 2 rounds): 1.25x when entries open, down in a straight line to 1.00x at the start; the same
+  // floor in basis points as the program.
+  const boostBps = (open, start, now) => now <= open || start <= open ? 12500 : now >= start ? 10000 : 12500 - Math.ceil((2500 * (now - open)) / (start - open));
+  const boostText = (bps) => `${(Math.floor(bps / 100) / 100).toFixed(2)}x`;
+  function tickPhases(now) {
+    const P = window.STRATA_TEXT?.phases;
+    if (!P) return;
+    $$("[data-phase-strip]").forEach((box) => {
+      const { times, settled } = JSON.parse(box.dataset.phaseStrip);
+      const cur = settled || now >= times[5] ? 5 : now >= times[4] ? 4 : now >= times[3] ? 3 : now >= times[2] ? 2 : 0;
+      $$(".phase", box).forEach((li, i) => {
+        li.dataset.state = i === cur ? "now" : i < cur || (i === 1 && cur >= 2) ? "done" : "next";
+        if (i === cur) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      });
+      let nx = -1;
+      for (let i = cur + 1; i < times.length; i++) if (times[i] > now) { nx = i; break; }
+      const out = $(".phase-next", box);
+      if (out) out.textContent = settled ? P.labels[5] : nx < 0 ? P.settling : fill(P.next, { phase: P.labels[nx], t: clock(times[nx] - now) });
+    });
+    $$("[data-boost-open]").forEach((el) => {
+      const t = boostText(boostBps(Number(el.dataset.boostOpen), Number(el.dataset.boostStart), now));
+      const v = el.lastChild;
+      if (v && v.nodeType === 3) v.textContent = ` ${t}`;
+    });
+  }
   if (onArena) setInterval(() => { if (!document.hidden && idle()) location.reload(); }, 60000);
 
   // ---- Round rail: a slow ticker only when the items do not fit; never with reduced motion ----
@@ -321,6 +347,8 @@
     const P = T.positions;
     const r = await fetch(`/api/positions?wallet=${conn.address}`).then((x) => x.json()).catch(() => null);
     if (!r || !Array.isArray(r.positions)) return;
+    posById = new Map(r.positions.map((p) => [p.id, p]));
+    moveRows();
     collectSignals(r.positions.filter((p) => p.collectable).length);
     const sec = $("#positions");
     if (!sec) return;
@@ -336,7 +364,18 @@
       const th = document.createElement("th"); th.scope = "row";
       if (p.status === "won" || p.status === "lost") { const a = document.createElement("a"); a.href = `/replay?round=${p.id}`; a.textContent = `Round #${p.no}`; th.appendChild(a); } else th.textContent = `Round #${p.no}`;
       tr.appendChild(th);
-      cell(P.teams[p.team] || `#${p.team}`).dataset.team = ["vault", "trend", "micro", "fade"][p.team] || "";
+      if (p.teams && p.teams.length > 1) {
+        // after a move: both teams with their points, and the stake column shows the total
+        const td = cell("");
+        td.className = "pos-teams";
+        p.teams.forEach((t, k) => {
+          const sp = document.createElement("span");
+          sp.dataset.team = ["vault", "trend", "micro", "fade"][t.team] || "";
+          sp.textContent = `${P.teams[t.team]} ${fmt(t.stake)}`;
+          if (k) td.appendChild(document.createTextNode(" · "));
+          td.appendChild(sp);
+        });
+      } else cell(P.teams[p.team] || `#${p.team}`).dataset.team = ["vault", "trend", "micro", "fade"][p.team] || "";
       cell(`${fmt(p.stake)} pts`, "num");
       cell(P.status[p.status] || p.status, `pos-status pos-${p.status}`);
       cell(p.payout === null ? "" : `${fmt(p.payout)} pts`, "num");
@@ -356,9 +395,123 @@
         });
         act.appendChild(b);
       } else if (p.claimed) act.textContent = P.collected;
+      else if (p.movable) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mini-btn"; b.dataset.moveOpen = p.id;
+        b.innerHTML = `<i class="fa-solid fa-right-left" aria-hidden="true"></i> ${T.move.button}`;
+        act.appendChild(b);
+      }
       body.appendChild(tr);
     }
   }
+  // ---- Move points (version 2 rounds): one move per position, checkpoints 6 to 18 ----
+  let posById = new Map(), mv = null; // mv: the position the move sheet is open for
+  function moveRows() {
+    const M = T.move;
+    $$(".move-row").forEach((row) => {
+      const p = posById.get(row.dataset.moveRound), team = Number(row.dataset.team);
+      const t = p?.teams?.find((x) => x.team === team);
+      row.textContent = "";
+      row.hidden = !t;
+      if (!t) return;
+      row.closest(".team-card")?.classList.add("backed");
+      const lab = document.createElement("span");
+      lab.className = "move-backed";
+      lab.innerHTML = `<i class="fa-solid fa-check" aria-hidden="true"></i> `;
+      lab.appendChild(document.createTextNode(fill(M.backed, { n: fmt(t.stake) })));
+      row.appendChild(lab);
+      if (p.movable) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "mini-btn"; b.dataset.moveOpen = p.id; b.dataset.moveFrom = String(team);
+        b.innerHTML = `<i class="fa-solid fa-right-left" aria-hidden="true"></i> ${M.button}`;
+        row.appendChild(b);
+      } else if (p.moved || p.move) {
+        const s = document.createElement("span");
+        s.className = "move-note"; s.textContent = p.moved ? M.used : Math.floor(Date.now() / 1000) >= p.move.close ? M.closed : "";
+        if (s.textContent) row.appendChild(s);
+      }
+    });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-move-open]");
+    if (b) openMove(b.dataset.moveOpen, b.dataset.moveFrom, b);
+  });
+  const mvFrom = $("#move-from"), mvTo = $("#move-to"), mvAmt = $("#move-amt"), mvGo = $("#move-go");
+  function openMove(id, from, trigger) {
+    const p = posById.get(id);
+    if (!p || !p.movable || !mvFrom) return;
+    mv = p;
+    const M = T.move, P = T.positions;
+    $("#move-round").textContent = `Round #${p.no}`;
+    const opt = (t, label) => { const o = document.createElement("option"); o.value = String(t); o.textContent = label; return o; };
+    mvFrom.textContent = "";
+    p.teams.forEach((t) => mvFrom.appendChild(opt(t.team, `${P.teams[t.team]} (${fmt(t.stake)} pts)`)));
+    const f = from !== undefined && p.teams.some((t) => t.team === Number(from)) ? Number(from) : [...p.teams].sort((a, b) => b.stake - a.stake)[0].team;
+    mvFrom.value = String(f);
+    fillTo();
+    mvAmt.value = "1";
+    say("", false, "#move-msg");
+    moveView();
+    openDialog("move-dialog", trigger);
+  }
+  function fillTo() {
+    const n = mv.move.pools.length, f = Number(mvFrom.value), keep = Number(mvTo.value);
+    mvTo.textContent = "";
+    for (let k = 0; k < n; k++) if (k !== f) { const o = document.createElement("option"); o.value = String(k); o.textContent = T.positions.teams[k]; mvTo.appendChild(o); }
+    if (keep !== f && keep >= 0 && keep < n && mvTo.querySelector(`option[value="${keep}"]`)) mvTo.value = String(keep);
+  }
+  const mine = (team) => mv.teams.find((t) => t.team === team) || { stake: 0, shares: 0 };
+  function moveView() {
+    if (!mv) return;
+    const M = T.move, P = T.positions, m = mv.move;
+    const f = Number(mvFrom.value), to = Number(mvTo.value), src = mine(f), dst = mine(to);
+    const max = Math.floor(src.stake / 2);
+    mvAmt.max = String(Math.max(1, max));
+    mvAmt.disabled = max < 1;
+    const a = Math.min(Math.max(1, Math.floor(Number(mvAmt.value) || 1)), Math.max(1, max));
+    mvAmt.value = String(a);
+    $("#move-amt-v").textContent = fmt(max < 1 ? 0 : a);
+    $("#move-help").textContent = max < 1 ? M.tooSmall : fill(M.help, { max: fmt(max), team: P.teams[f] });
+    // the program's maths: fee 4% rounded down; shares leave pro rata and arrive scaled by (amount - fee) / amount
+    const fee = max < 1 ? 0 : (a * 400) / 10000, net = max < 1 ? 0 : a - fee;
+    const out = max < 1 || !src.stake ? 0 : (src.shares * a) / src.stake, inn = a ? (out * net) / a : 0;
+    $("#move-fee").textContent = `${fmt(fee)} pts`;
+    $("#move-net").textContent = `${fmt(net)} pts`;
+    $("#move-sf-k").textContent = fill(M.sharesFrom, { team: P.teams[f] });
+    $("#move-st-k").textContent = fill(M.sharesTo, { team: P.teams[to] });
+    $("#move-sf").textContent = `${fmt(src.shares)} → ${fmt(src.shares - out)}`;
+    $("#move-st").textContent = `${fmt(dst.shares)} → ${fmt(dst.shares + inn)}`;
+    // if each team wins: all points in the round x my shares on it / its shares (the total does not change: the fee stays)
+    const win = (mineS, teamS) => (teamS > 0 ? (m.total * mineS) / teamS : 0);
+    $("#move-wf-k").textContent = fill(M.ifWins, { team: P.teams[f] });
+    $("#move-wt-k").textContent = fill(M.ifWins, { team: P.teams[to] });
+    $("#move-wf").textContent = `${fmt(win(src.shares, m.shares[f]))} → ${fmt(win(src.shares - out, m.shares[f] - out))} pts`;
+    $("#move-wt").textContent = `${fmt(win(dst.shares, m.shares[to]))} → ${fmt(win(dst.shares + inn, m.shares[to] + inn))} pts`;
+    $("#move-go-label").textContent = max < 1 ? M.confirmEmpty : fill(M.confirm, { n: fmt(a) });
+    mvGo.disabled = max < 1 || busy;
+  }
+  mvFrom?.addEventListener("change", () => { fillTo(); mvAmt.value = "1"; moveView(); });
+  mvTo?.addEventListener("change", moveView);
+  mvAmt?.addEventListener("input", moveView);
+  mvGo?.addEventListener("click", async () => {
+    if (!mv || !conn || busy) return;
+    const M = T.move, P = T.positions, f = Number(mvFrom.value), to = Number(mvTo.value), a = Number(mvAmt.value);
+    busy = true; mvGo.disabled = true; say(T.claimWorking, false, "#move-msg");
+    try {
+      const { tx } = await post("/api/move", { wallet: conn.address, round: mv.id, from: f, to, amount: a });
+      const s = await signAndSubmit(tx);
+      $("#move-dialog").close();
+      const text = fill(M.moved, { n: fmt(a), from: P.teams[f], to: P.teams[to], sig: s.signature.slice(0, 12) });
+      say(text, false, "#arena-msg");
+      line($("#pos-msg"), text);
+      busy = false;
+      await loadMine();
+    } catch (e) {
+      say(fill(M.failed, { reason: reasonOf(e) }), true, "#move-msg");
+      report("join", e);
+    } finally { busy = false; moveView(); }
+  });
+
   function markBacked(team, amount) {
     $$(".join-btn").forEach((b) => {
       const card = b.closest(".team-card");
@@ -476,6 +629,11 @@
     const v = amount();
     const ok = max >= 1 && v >= 1 && v <= max;
     amt.setAttribute("aria-invalid", String(!!amt.value && !ok));
+    const jb = $("#join-boost");
+    if (jb && joinData.version === 2) {
+      const bps = boostBps(joinData.openTs, joinData.startTs, Math.floor(Date.now() / 1000));
+      jb.textContent = ok ? `${boostText(bps)}, ${fmt(Math.floor((v * bps) / 10000 * 100) / 100)} shares` : boostText(bps);
+    }
     if (addCur !== null) {
       $("#join-cur").textContent = `${fmt(addCur)} pts`;
       $("#join-total").textContent = `${fmt(addCur + (ok ? v : 0))} pts`;

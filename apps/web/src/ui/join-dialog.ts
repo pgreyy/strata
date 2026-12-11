@@ -4,7 +4,7 @@
 // Opened from "Top up" on a backed card, the same sheet tops up the stake: it shows the current stake and the new
 // total, and the button reads "Top up N points". No payout estimate: the page shows real pool numbers only. Native <dialog>, bottom sheet on phones.
 import type { RoundView } from "../state.ts";
-import { COPY } from "./copy.ts";
+import { COPY, PHASES } from "./copy.ts";
 import { esc, icon, num } from "./format.ts";
 
 export function JoinDialog(r: RoundView) {
@@ -18,6 +18,7 @@ export function JoinDialog(r: RoundView) {
 <div class="readout">
 <p class="readout-row"><span>Round</span><b>${esc(COPY.roundNo(r.no))}</b></p>
 <p class="readout-row"><span id="join-pool-k">${esc(P.teamPool(""))}</span><b class="num" id="join-pool">0 pts</b></p>
+${r.version === 2 ? `<p class="readout-row"><span>${esc(PHASES.boost)} now</span><b class="num" id="join-boost"></b></p>` : ""}
 <p class="readout-row" id="join-cur-row" hidden><span>${P.yourStake}</span><b class="num" id="join-cur"></b></p>
 <p class="readout-row" id="join-total-row" hidden><span>${P.newTotal}</span><b class="num" id="join-total"></b></p>
 <p class="readout-row"><span>${P.balance}</span><b class="num" id="join-bal">n/a</b></p>
@@ -39,6 +40,6 @@ export function JoinDialog(r: RoundView) {
 <p class="no-cash">${icon("fa-circle-info")} <b>${COPY.noCash}.</b> ${COPY.feeNote}</p>
 <p class="msg" id="join-msg" role="status" hidden></p>
 <div class="sheet-actions" id="join-actions"><button type="button" class="btn btn-primary" id="join-go">${icon("fa-check")} <span id="join-go-label">${P.stakeEmpty}</span></button></div>
-<script type="application/json" id="join-data">${JSON.stringify({ round: r.id, no: r.no, teams, poolFmt: teams.map((t) => `${num(t.pool)} pts`) }).replace(/</g, "\\u003c")}</script>
+<script type="application/json" id="join-data">${JSON.stringify({ round: r.id, no: r.no, version: r.version, openTs: r.openTs, startTs: r.startTs, teams, poolFmt: teams.map((t) => `${num(t.pool)} pts`) }).replace(/</g, "\\u003c")}</script>
 </dialog>`;
 }

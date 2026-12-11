@@ -57,10 +57,11 @@ export function RulesPage(site: Site, o: { cluster: string; programId: string; c
 <details class="docs-mobile"><summary>${R.onThisPage}</summary><nav>${Toc("docs-links")}</nav></details>
 ${sec("overview", p(esc(R.overview(d))))}
 ${sec("rounds", `<dl class="doc-steps">${R.rounds(d).map((x) => `<div><dt>${esc(x.b)}</dt><dd>${esc(x.t)}</dd></div>`).join("")}</dl>`)}
-${sec("teams", `<div class="doc-wide table-wrap scroll-x" tabindex="0" role="region" aria-label="${esc(R.sections[2].title)}"><table class="tbl"><thead><tr>${R.teamsHead.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.teams.map((x) => `<tr><th scope="row"><span class="team-name" data-team="${TEAMS[x.key].key}">${icon(TEAMS[x.key].icon)} ${TEAMS[x.key].short}</span></th><td>${esc(x.pick)}</td><td>${esc(x.assets)}</td></tr>`).join("")}</tbody></table></div>`)}
+${sec("boost", `<dl class="doc-steps">${R.boost.map((x) => `<div><dt>${esc(x.b)}</dt><dd>${esc(x.t)}</dd></div>`).join("")}</dl>${p(esc(R.boostNote))}`)}
+${sec("teams", `<div class="doc-wide table-wrap scroll-x" tabindex="0" role="region" aria-label="${esc(R.sections.find((x) => x.id === "teams")!.title)}"><table class="tbl"><thead><tr>${R.teamsHead.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${R.teams.map((x) => `<tr><th scope="row"><span class="team-name" data-team="${TEAMS[x.key].key}">${icon(TEAMS[x.key].icon)} ${TEAMS[x.key].short}</span></th><td>${esc(x.pick)}</td><td>${esc(x.assets)}</td></tr>`).join("")}</tbody></table></div>`)}
 ${sec("scoring", `<p class="formula-banner doc-wide">${esc(R.formula(v))}</p><dl class="doc-defs">${R.defs(v).map((x) => `<div><dt>${esc(x.b)}</dt><dd>${esc(x.t)}</dd></div>`).join("")}</dl>${example(o.example)}`)}
 ${sec("gaps", `<ul class="prose-list">${R.gaps(d).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}
-${sec("settlement", p(esc(R.settlement)))}
+${sec("settlement", p(esc(R.settlement)) + p(esc(R.badges)))}
 ${sec("verify", `${p(R.verify.button)}${p(esc(R.verify.cmds))}<div class="doc-wide doc-cmds">${cmd(`curl -O ${url}/rounds/<round id>/settled.json`)}${cmd("npm run round:verify -- settled.json <fingerprint>")}</div>${p(esc(R.verify.oracle))}<div class="doc-wide doc-cmds">${cmd("npm run oracle -- verify --round <round id>")}</div>`)}
 ${sec("points", p(esc(R.points)) + p(R.pointsCollect))}
 ${sec("limits", `<ul class="prose-list">${R.limits.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`)}

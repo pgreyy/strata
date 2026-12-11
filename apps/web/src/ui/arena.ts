@@ -9,6 +9,8 @@ import { Kpis } from "./kpis.ts";
 import { TeamCard, TeamGrid } from "./team-card.ts";
 import { JoinDialog } from "./join-dialog.ts";
 import { EdgeState } from "./edge-state.ts";
+import { PhaseStrip } from "./phase-strip.ts";
+import { MoveDialog } from "./move-dialog.ts";
 
 const STALE_SEC = 300;
 
@@ -33,7 +35,8 @@ ${EdgeState("no-round", COPY.open.none, { label: "Watch the last race", href: "/
 <div class="section-head"><h2 id="open-h" class="section-title">${esc(COPY.open.title(r.no))}</h2>
 <p class="section-note">${esc(COPY.open.note(utc(r.startTs)))}</p></div>
 ${r.custom ? "" : `<p class="msg">${esc(COPY.open.legacy(utc(r.startTs)))}</p>`}
-${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "open", roundId: r.id, total, joinable: r.custom })), `${TERM.Many} in ${COPY.roundNo(r.no)}`)}
+${PhaseStrip(r, s.now)}
+${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "open", roundId: r.id, total, joinable: r.custom, boost: r.version === 2 ? { open: r.openTs, start: r.startTs, now: s.now } : undefined })), `${TERM.Many} in ${COPY.roundNo(r.no)}`)}
 <p class="msg" id="arena-msg" role="status" hidden></p>
 </section>`;
 }
@@ -46,7 +49,8 @@ function racingSection(s: PageState) {
 <div class="section-head"><h2 id="racing-h" class="section-title">${icon("fa-stopwatch")} ${esc(COPY.racing.title(r.no))}</h2>
 <p class="section-note">${esc(COPY.racing.ends(utc(r.endTs)))}</p></div>
 ${racingEdges(s, r)}
-${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "racing", roundId: r.id, total })), `${TERM.Many} racing in ${COPY.roundNo(r.no)}`)}
+${PhaseStrip(r, s.now)}
+${TeamGrid(r.teams.map((t) => TeamCard(t, { mode: "racing", roundId: r.id, total, movable: r.version === 2 })), `${TERM.Many} racing in ${COPY.roundNo(r.no)}`)}
 </section>`;
 }
 
@@ -70,7 +74,7 @@ ${racingSection(s)}
 ${Toast(s)}`;
   const boot = { cluster: s.cluster, open: s.open?.id ?? null, openNo: s.open?.no ?? null, custom: !!s.open?.custom, teams: s.open?.teams.map((t) => t.short) ?? [] };
   return Layout(site, { path: "/", ...PAGES.arena, active: "arena" }, {
-    cluster: s.cluster, programId: s.programId, body, rail: RoundHeader(rounds, s.now), dialogs: s.open?.custom ? JoinDialog(s.open) : "",
+    cluster: s.cluster, programId: s.programId, body, rail: RoundHeader(rounds, s.now), dialogs: (s.open?.custom ? JoinDialog(s.open) : "") + (s.racing?.version === 2 ? MoveDialog() : ""),
     scripts: `<script>window.STRATA=${JSON.stringify(boot).replace(/</g, "\\u003c")}</script>`,
   });
 }

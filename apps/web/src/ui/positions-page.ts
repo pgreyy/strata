@@ -2,6 +2,7 @@
 // heading, the note and the "connect a wallet" state; app.js fills the table from /api/positions (on-chain positions
 // and rounds, payouts with the program's own formula) and wires Collect, which sends the real collect transaction.
 import { COPY, PAGES, POSITIONS } from "./copy.ts";
+import { MoveDialog } from "./move-dialog.ts";
 import { esc, icon, type Site } from "./format.ts";
 import { Layout } from "./layout.ts";
 
@@ -14,5 +15,5 @@ export function PositionsPage(site: Site, o: { cluster: string; programId: strin
 <p class="prose" id="pos-empty" hidden>${esc(P.empty)} <a href="/">${P.emptyLink}</a>.</p>
 <p class="claim-line" id="pos-msg" aria-live="polite"></p>
 </section>`;
-  return Layout(site, { path: "/positions", ...PAGES.positions, active: "positions" }, { cluster: o.cluster, programId: o.programId, body });
+  return Layout(site, { path: "/positions", ...PAGES.positions, active: "positions" }, { cluster: o.cluster, programId: o.programId, body, dialogs: MoveDialog() });
 }

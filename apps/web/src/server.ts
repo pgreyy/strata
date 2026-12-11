@@ -178,6 +178,28 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       console.log(`${tag} team ${pos.faction}: built`);
       return json(res, 200, { tx });
     }
+    if (p === "/api/move") {
+      // one move per position in a version 2 round, from checkpoint 6 to 18: at most half the points on the source team
+      const user = pubkey(b.wallet);
+      const tag = `${new Date().toISOString()} move request ${short(user)} round ${b.round} ${b.from}->${b.to} amount ${b.amount}`;
+      const refuse = (code: number, error: string) => { console.log(`${tag}: refused, ${error}`); return json(res, code, { error }); };
+      if (!/^\d{1,20}$/.test(String(b.round))) return refuse(400, "bad round");
+      const id = BigInt(b.round), r = await arena.round(id), pos = r ? await arena.position(id, user) : null;
+      if (!r || r.version !== 2) return refuse(409, "Moves exist only in rounds with the early boost.");
+      if (!pos) return refuse(409, "This wallet has no points in that round.");
+      const now = Math.floor(Date.now() / 1000), c = r.cadenceSec;
+      if (r.status !== "open" || now < r.startTs + 6 * c || now >= r.startTs + 18 * c) return refuse(409, "The move window is closed. It runs from checkpoint 6 to checkpoint 18 of the race.");
+      if (pos.moved) return refuse(409, "This position has already used its one move.");
+      const from = Number(b.from), to = Number(b.to), amount = Number(b.amount);
+      if (![from, to].every((x) => Number.isInteger(x) && x >= 0 && x < r.factionCount) || from === to) return refuse(400, "Pick two different teams.");
+      if (pos.stakes[from] <= 0n) return refuse(400, "There are no points on that team to move.");
+      if (!Number.isSafeInteger(amount) || amount < 1) return refuse(400, "Move at least 1 point, in whole points.");
+      const max = (pos.stakes[from] * 5_000n) / 10_000n;
+      if (BigInt(amount) * POINT > max) return refuse(400, `You can move at most ${Number(max / POINT)} whole points (half the points on that team).`);
+      const tx = await freeplay.buildMove(user, id, from, to, BigInt(amount) * POINT);
+      console.log(`${tag}: built`);
+      return json(res, 200, { tx });
+    }
     if (p === "/api/log") {
       // a failure raised inside the wallet (the server never saw the transaction): one short, cleaned line
       const kind = b.kind === "claim" ? "claim" : "join";
@@ -191,7 +213,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       const user = pubkey(b.wallet), id = BigInt(b.round);
       const pos = await arena.position(id, user), r = await arena.round(id);
       if (!pos || !r || pos.claimed) return json(res, 409, { error: "Nothing to collect." });
-      if (r.status === "settled" && !(r.winningFactionsMask & (1 << pos.faction))) return json(res, 409, { error: "That entry did not win." });
+      if (r.status === "settled" && !pos.shares.some((x, k) => x > 0n && r.winningFactionsMask & (1 << k))) return json(res, 409, { error: "That entry did not win." });
       if (r.status === "open") return json(res, 409, { error: "That round has not been settled yet." });
       return json(res, 200, { tx: await freeplay.buildCollect(user, id) });
     }
@@ -220,31 +242,45 @@ async function pointsOf(w: PublicKey): Promise<{ ui: number; raw: bigint }> {
   };
 }
 
-/** Every position a wallet holds, newest round first, read in one batch from chain. Stake and team come from the
- *  position; the result from the round account (which the program fixed from the posted scores); the payout with the
- *  program's own formula, prize x stake / winning pool rounded down, only once settled. Nothing is estimated. */
+/** Every position a wallet holds, newest round first, read in one batch from chain (both round layouts). Stakes and
+ *  teams come from the position; the result from the round account (which the program fixed from the posted scores);
+ *  the payout with the program's own formula, only once settled: version 2, all points x my winning shares / winning
+ *  shares; version 1, prize x stake / winning pool; rounded down. Nothing is estimated. For a version 2 round still in
+ *  play the round's pools and shares come along, so the move sheet can show the effect of a move. */
 async function positions(w: PublicKey) {
   const ids = store.ids();
-  const keys = ids.map((id) => pda.position(BigInt(id), w, arena.programId));
+  const keys = ids.flatMap((id) => [pda.position(BigInt(id), w, arena.programId), pda.position2(BigInt(id), w, arena.programId)]);
   const infos: (import("@solana/web3.js").AccountInfo<Buffer> | null)[] = [];
   for (let i = 0; i < keys.length; i += 100) infos.push(...(await chain.connection.getMultipleAccountsInfo(keys.slice(i, i + 100))));
   const now = Math.floor(Date.now() / 1000);
+  const pts = (x: bigint) => Number(x) / 1e6;
   const out = [];
   for (let i = 0; i < ids.length; i++) {
-    if (!infos[i]) continue;
-    const pos = arena.program.coder.accounts.decode("userPosition", infos[i]!.data);
-    const amount = BigInt(pos.amount.toString()), team = Number(pos.faction), claimed = !!pos.claimed;
+    const v1 = infos[2 * i], v2 = infos[2 * i + 1];
+    if (!v1 && !v2) continue;
+    const pos = arena.decodePosition((v2 ?? v1)!.data, v2 ? 2 : 1);
     const r = await arena.round(BigInt(ids[i]));
-    if (!r) continue;
+    if (!r || r.version !== pos.version) continue;
+    const n = r.factionCount, mask = r.winningFactionsMask;
     let status: "open" | "racing" | "settling" | "won" | "lost" | "refunded", payout: bigint | null = null;
     if (r.status === "settled") {
-      const won = (r.winningFactionsMask & (1 << team)) !== 0;
-      status = won ? "won" : "lost";
-      payout = won && r.winningPool > 0n ? (r.prize * amount) / r.winningPool : 0n;
-    } else if (r.status === "cancelledRefundable") { status = "refunded"; payout = amount; }
+      const mine = pos.shares.reduce((a, x, k) => (k < n && mask & (1 << k) ? a + x : a), 0n);
+      status = mine > 0n ? "won" : "lost";
+      payout = mine > 0n && r.winningShares > 0n ? (r.prize * mine) / r.winningShares : 0n;
+    } else if (r.status === "cancelledRefundable") { status = "refunded"; payout = pos.deposited; }
     else status = now < r.startTs ? "open" : now < r.endTs ? "racing" : "settling";
-    out.push({ id: ids[i], no: roundNo(store, ids[i]), team, stake: Number(amount) / 1e6, status, payout: payout === null ? null : Number(payout) / 1e6, claimed,
-      collectable: !claimed && (status === "won" || status === "refunded") });
+    const moveOpen = r.startTs + 6 * r.cadenceSec, moveClose = r.startTs + 18 * r.cadenceSec;
+    const teams = pos.stakes.map((x, k) => ({ team: k, stake: pts(x), shares: pts(pos.shares[k]) })).filter((t) => t.stake > 0);
+    out.push({
+      id: ids[i], no: roundNo(store, ids[i]), version: r.version, team: pos.faction, teams, stake: pts(pos.amount), deposited: pts(pos.deposited),
+      status, payout: payout === null ? null : pts(payout), claimed: pos.claimed, moved: pos.moved,
+      collectable: !pos.claimed && (status === "won" || status === "refunded"),
+      movable: r.version === 2 && r.status === "open" && !pos.moved && now >= moveOpen && now < moveClose,
+      move: r.version === 2 && r.status === "open" ? {
+        open: moveOpen, close: moveClose, pools: r.factionPools.slice(0, n).map(pts), shares: r.factionShares.slice(0, n).map(pts),
+        total: pts(r.factionPools.slice(0, n).reduce((a, x) => a + x, 0n) + r.moveFees),
+      } : null,
+    });
   }
   const prog = await arena.progression(w);
   return { positions: out, wins: prog ? prog.totalWins : 0 };

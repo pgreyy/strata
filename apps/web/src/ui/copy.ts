@@ -87,6 +87,7 @@ export const POSITIONS = {
   empty: "No positions yet. Pick a team on the",
   emptyLink: "Arena",
   head: ["Round", "Team", "Stake", "Status", "Payout", ""],
+  movedNote: "after a move",
   status: { open: "Entries open", racing: "Racing", settling: "Settling", won: "Won", lost: "Lost", refunded: "Refunded" },
   collect: "Collect",
   collected: "Collected",
@@ -98,6 +99,41 @@ export const POSITIONS = {
   badge: "{n} to collect",
   link: "Positions",
   teams: ["Vault", "Trend", "Micro", "Fade"],
+};
+
+/** Round phases (version 2 rounds), shown as a strip on the Arena with the time to the next one. */
+export const PHASES = {
+  labels: ["Early boost", "Entries close", "Race", "Move window", "Locked", "Settled"],
+  next: "{phase} in {t}",
+  settling: "Settling now",
+  aria: "Round phases",
+  boost: "Boost",
+  boostTip: "Points staked now count this many times toward your share of the pot. It falls from 1.25x to 1.00x when entries close.",
+};
+
+/** Move sheet: one move per position, checkpoints 6 to 18 of the race. Labels of 5 words or fewer. */
+export const MOVE = {
+  button: "Move points",
+  title: "Move points",
+  from: "From",
+  to: "To",
+  amount: "Points to move",
+  fee: "Fee (4%, stays in the pool)",
+  arrive: "Arrive on the new team",
+  sharesFrom: "Shares on {team}",
+  sharesTo: "Shares on {team}",
+  ifWins: "If {team} wins",
+  confirm: "Move {n} points",
+  confirmEmpty: "Move points",
+  help: "Up to {max} points, half of your points on {team}.",
+  tooSmall: "You need at least 2 points on a team to move 1.",
+  backed: "Backed: {n} pts",
+  rule: "One move per position, from checkpoint 6 to 18. At most half the points on a team. Moved points keep their boost.",
+  estimate: "Estimates use the pools right now; they change as others move.",
+  moved: "You moved {n} points from {from} to {to}. Devnet transaction {sig}...",
+  failed: "Move failed: {reason}. Try again.",
+  closed: "Move window closed",
+  used: "Move used",
 };
 
 export const COPY = {
@@ -121,7 +157,7 @@ export const COPY = {
   copied: "Copied",
   open: {
     title: (n: number) => `Pick a ${TERM.one} for Round #${n}`,
-    note: (lock: string) => `Entries lock at ${lock}. Stake any amount of your free points on one ${TERM.one}, and top up until entries lock.`,
+    note: (lock: string) => `Entries lock at ${lock}. Stake any amount of your free points on one ${TERM.one}, and top up until entries lock. The earlier you stake, the bigger your boost.`,
     legacy: (next: string) => `This round opened before custom stakes and keeps its old entry rule, so the site does not take new entries for it. Custom stakes start with the next round, which opens at ${next}.`,
     none: "No round is open for entries right now. The next one opens when the current race starts.",
   },
@@ -240,6 +276,8 @@ export const CLIENT_TEXT = {
   connect: COPY.connect,
   copied: COPY.copied,
   positions: POSITIONS,
+  phases: PHASES,
+  move: MOVE,
   close: COPY.check.close,
 };
 
@@ -268,6 +306,7 @@ export const RULES_DOC = {
   sections: [
     { id: "overview", title: "Overview" },
     { id: "rounds", title: "Rounds" },
+    { id: "boost", title: "Boost and moves" },
     { id: "teams", title: "Teams" },
     { id: "scoring", title: "Scoring" },
     { id: "gaps", title: "Data gaps" },
@@ -276,12 +315,19 @@ export const RULES_DOC = {
     { id: "points", title: "Points" },
     { id: "limits", title: "Limits" },
   ],
-  overview: (v: DocValues) => `Four ${TERM.many} of Solana assets race for about ${v.hours === 2 ? "two" : v.hours} hours. You stake free points on one ${TERM.one}. Backers of the winning ${TERM.one} split every point staked that round, in proportion to their stakes, with no fees. Strata runs on Solana Devnet and points have no cash value.`,
+  overview: (v: DocValues) => `Four ${TERM.many} of Solana assets race for about ${v.hours === 2 ? "two" : v.hours} hours. You stake free points on one ${TERM.one}. Early stakes get a boost, and once during the race you may move part of your points to another ${TERM.one}. Backers of the winning ${TERM.one} split every point in the round, in proportion to their shares, with no fees to anyone. Strata runs on Solana Devnet and points have no cash value.`,
   rounds: (v: DocValues) => [
     { b: "Draft", t: `${TERM.Many} and weights are fixed when the round is created; a fingerprint of the draft is stored on-chain and the draft is published as snapshot.json.` },
     { b: "Entries", t: `Open until the race starts. One ${TERM.one} per wallet per round. You can top up your stake on the same ${TERM.one} until entries close; it raises your stake and the ${TERM.one}'s pool. No late joins.` },
     { b: "Race", t: `${v.n} checkpoints, ${v.mins} minutes apart, with prices from CoinGecko.` },
+    { b: "Move window", t: `From checkpoint 6 to checkpoint 18 of the race. The last 6 checkpoints are locked.` },
   ],
+  boost: [
+    { b: "Shares", t: `Every point you stake earns shares: points x boost. The boost is 1.25x when a round's entries open and falls in a straight line to 1.00x when entries close. Top ups get the boost of the moment they are made.` },
+    { b: "One move", t: `Once per position, from checkpoint 6 to checkpoint 18, you may move up to half the points on a ${TERM.one} to another ${TERM.one}. A 4% fee on the moved points stays in the pool. Moved points keep their boost, reduced by the fee. After a move your position holds two ${TERM.many}.` },
+    { b: "Payout", t: `Winners split every point in the round (stakes plus move fees) by shares: all points x your shares on the winning ${TERM.one} / all shares on it, rounded down.` },
+  ],
+  boostNote: "Rounds created before the boost (up to Round #37) keep their old rules: no boost, no moves, payout by stake.",
   teamsHead: [TERM.One, "How it is picked", "Assets"],
   teams: [
     { key: 0, pick: "The top-volume tokenized stock, ETF and gold with a Solana mint and at least $250,000 of 24h volume.", assets: "1 stock, 1 ETF, 1 gold" },
@@ -303,19 +349,21 @@ export const RULES_DOC = {
     `A drained pool (reserve missing, or down more than ${v.dropPct} since the draft) counts as zero for the whole race.`,
     "Exact ties share the win.",
   ],
-  settlement: "The oracle posts the four scores. The program recomputes the winner from them and from the on-chain entries. Each winner collects prize x own stake / winning pool, rounded down, with no fees. The fingerprint of every price used is stored on-chain.",
+  settlement: `The oracle posts the four scores. The program recomputes the winner from them and from the on-chain shares: a ${TERM.one} with no shares cannot win, and exact ties share. If fewer than two ${TERM.many} hold shares, or the top ${TERM.one} holds none, everyone gets back every point they put in, a move fee included. Each winner collects all points x own winning shares / winning shares, rounded down, with no fees. The fingerprint of every price used is stored on-chain.`,
+  badges: `A badge win goes only to the ${TERM.one} holding more than half of your position's points (and at least 1 point), if that ${TERM.one} won.`,
   verify: {
     button: `Press "Check this result" (Check on <a href="/proofs">Settled Proofs</a>): your browser recomputes the fingerprint.`,
     cmds: "Or run these two commands in a copy of the repo, no API key needed. Settled Proofs shows each round id and fingerprint, with copy buttons.",
     oracle: "With the round files at hand, this compares them with the on-chain state:",
   },
-  points: "Claim 500 free points once per wallet, then stake any whole number from 1 up to your balance on one team. Free points are play-only and cannot be withdrawn. Deposit and withdraw are planned, not built.",
+  points: "Claim 500 free points once per wallet, then stake any whole number from 1 up to your balance on one team, top it up until entries close, and move up to half of it once during the race. Free points are play-only and cannot be withdrawn. Deposit and withdraw are planned, not built.",
   pointsCollect: `Winnings and refunds are paid when you press Collect in <a href="/positions">Positions</a>.`,
   limits: [
     "Devnet only.",
     "The oracle supplies the scores; anyone can recompute every score from settled.json against the on-chain fingerprint.",
     "A fully delisted asset has no rule yet: settlement retries and points stay locked.",
     "The sponsor key that mints points could still mint outside the claim path.",
+    "Moves happen while the race is visible, so a mover sees the scores so far; the 4% fee, the 50% cap and the locked last 6 checkpoints limit this.",
   ],
 };
 
