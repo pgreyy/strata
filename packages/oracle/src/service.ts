@@ -133,7 +133,7 @@ export async function verifyRound(arena: ArenaClient, store: RoundStore, roundId
         add("on-chain settlement_hash = recomputed hash", r.settlementHash === v.hash, r.settlementHash);
         add("on-chain scores = published scores", r.factionScores.every((s, i) => s.toString() === (settled.payload.scoresScaled[i] ?? "0")));
         const { pickOutcome } = await import("@strata/engine");
-        const o = pickOutcome(settled.payload.scoresScaled.slice(0, r.factionCount).map(BigInt), r.factionPools.slice(0, r.factionCount));
+        const o = pickOutcome(settled.payload.scoresScaled.slice(0, r.factionCount).map(BigInt), r.factionShares.slice(0, r.factionCount));
         add("on-chain winner mask follows the scores and stakes", r.winningFactionsMask === (o.kind === "winners" ? o.mask : 0), `mask ${r.winningFactionsMask}`);
       }
     }

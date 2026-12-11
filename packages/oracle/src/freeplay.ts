@@ -24,6 +24,8 @@ export const LAMPORTS_PER_SIGNATURE = 5_000;
 export const rentFor = (len: number) => (len + 128) * 6_960;
 const TOKEN_ACCOUNT_RENT = rentFor(165);
 const POSITION_RENT = rentFor(8 + 32 + 8 + 1 + 8 + 1 + 1);
+/** Version 2 position: team, stakes and shares per team, deposited, moved and claimed flags. */
+const POSITION2_RENT = rentFor(8 + 32 + 8 + 1 + 4 * 8 + 4 * 16 + 8 + 1 + 1 + 1);
 const PROGRESSION_RENT = rentFor(8 + 32 + 8 + 4 + 4 + 1);
 const CLAIM_RENT = rentFor(8 + 32 + 1 + 8 + 8 + 1);
 
@@ -127,7 +129,14 @@ export class FreePlay {
   /** Stake `amount` of the wallet's own points on one team (no minting). The program rejects 0, a second position in
    *  the round and late entries; the token transfer fails if the amount is above the balance. */
   async buildStake(user: PublicKey, roundId: bigint, faction: number, amount: bigint): Promise<string> {
-    return this.make(user, [await this.arena.joinIx(user, this.sponsor.publicKey, this.stakeMint, roundId, faction, amount)], POSITION_RENT, "stake");
+    const rent = (await this.arena.version(roundId)) === 2 ? POSITION2_RENT : POSITION_RENT;
+    return this.make(user, [await this.arena.joinIx(user, this.sponsor.publicKey, this.stakeMint, roundId, faction, amount)], rent, "stake");
+  }
+
+  /** Move points once (version 2 rounds), from checkpoint 6 to 18: the program checks the window, the 50% cap and that
+   *  the position has not moved yet. No rent. */
+  async buildMove(user: PublicKey, roundId: bigint, from: number, to: number, amount: bigint): Promise<string> {
+    return this.make(user, [await this.arena.moveIx(user, roundId, from, to, amount)], 0, "move");
   }
 
   /** Add `amount` of the wallet's own points to its existing position (same team) while entries are open. No rent. */
