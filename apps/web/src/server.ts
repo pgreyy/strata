@@ -104,7 +104,7 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
       return html(ReplayPage(site, { cluster, programId, rounds: await state.replayList(), replay: r, latest: !!r && r.roundId === latest?.roundId, assets, mddMode: state.config()?.mddMode ?? "scaled", autoplay: url.searchParams.get("play") === "1" }), "public, max-age=30");
     }
     if (p === "/positions") return html(PositionsPage(site, { cluster, programId }), "public, max-age=60");
-    if (p === "/proofs") return html(ProofsPage(site, { cluster, programId, rows: await state.proofs() }), "public, max-age=30");
+    if (p === "/proofs") return html(ProofsPage(site, { cluster, programId, rows: await state.proofs(), page: Number(url.searchParams.get("page") ?? 1) }), "public, max-age=30");
     if (p === "/rules") return html(RulesPage(site, { cluster, programId, config: state.config(), example: (await state.replayFor(EXAMPLE_ROUND).catch(() => null)) ?? (await state.replay()) }), "public, max-age=60");
     if (p === "/method") { res.writeHead(301, { location: "/rules" }); return res.end(); }
     if (p === "/api/state") return json(res, 200, await state.get());

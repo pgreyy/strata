@@ -43,7 +43,7 @@ export const PAGES = {
     description: `Replay any settled Strata race checkpoint by checkpoint, see why each ${TERM.one} scored what it did, and check the result against the chain in your browser.`,
   },
   proofs: {
-    title: "Settled proofs: Strata",
+    title: "Finished rounds: Strata",
     description: "Every settled Strata round with its winner, final score, settlement transaction on Solana devnet and a one-click check of the published result.",
   },
   positions: {
@@ -134,6 +134,27 @@ export const MOVE = {
   failed: "Move failed: {reason}. Try again.",
   closed: "Move window closed",
   used: "Move used",
+};
+
+/** Finished rounds page (/proofs). Short, plain words. */
+export const PROOFS = {
+  title: "Finished rounds",
+  note: "Each finished round saves a fingerprint of all its prices and scores on Solana. Press Check to rebuild it in your browser and see that it matches.",
+  region: "Finished rounds",
+  head: { round: "Round", winner: "Winning team", score: "Final score", gain: "Gain / worst drop", tx: "Transaction and fingerprint", actions: "Actions" },
+  noWinner: "No winner: entries refunded",
+  ended: "ended",
+  txTip: "The Solana transaction that settled this round.",
+  hashTip: "Fingerprint of every price and score in this round (SHA-256). Press Check to rebuild it yourself.",
+  empty: "No round has finished yet.",
+};
+
+/** Pager: icon-only previous and next with a small range label between them. */
+export const PAGER = {
+  prev: "Previous page",
+  next: "Next page",
+  range: "{from} to {to} of {total}",
+  nav: "Pages",
 };
 
 export const COPY = {
@@ -278,6 +299,7 @@ export const CLIENT_TEXT = {
   positions: POSITIONS,
   phases: PHASES,
   move: MOVE,
+  pager: PAGER,
   close: COPY.check.close,
 };
 

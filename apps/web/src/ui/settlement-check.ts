@@ -15,8 +15,8 @@ export const CheckOut = () => `<div class="check-out" role="status" aria-live="p
 export const CopyId = (id: string) =>
   `<button type="button" class="copy-id num" data-copy="${esc(id)}" title="${esc(COPY.copyId)}" aria-label="${esc(COPY.copyId)}: ${esc(id)}">${esc(id)} ${icon("fa-copy")}</button>`;
 /** The settlement fingerprint, shortened, as a small copy button that copies the full value. */
-export const CopyHash = (hash: string) =>
-  `<button type="button" class="copy-id num" data-copy="${esc(hash)}" title="${esc(COPY.copyHash)}" aria-label="${esc(COPY.copyHash)}: ${esc(hash)}">${icon("fa-fingerprint")} ${esc(short(hash, 8, 6))} ${icon("fa-copy")}</button>`;
+export const CopyHash = (hash: string, tip?: string) =>
+  `<button type="button" class="copy-id num" data-copy="${esc(hash)}" ${tip ? `data-tip="${esc(tip)}" aria-description="${esc(tip)}"` : `title="${esc(COPY.copyHash)}"`} aria-label="${esc(COPY.copyHash)}: ${esc(hash)}">${icon("fa-fingerprint")} ${esc(short(hash, 8, 6))} ${icon("fa-copy")}</button>`;
 
 export function SettlementCheck(p: CheckProps) {
   const tx = p.settleSig ? explorer(p.cluster, "tx", p.settleSig) : "";

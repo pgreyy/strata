@@ -708,6 +708,77 @@
     setTimeout(() => { b.classList.remove("done"); b.setAttribute("aria-label", label); }, 1500);
   });
 
+  // ---- Pager: pages a table in place (the server renders every row; links work without this script) ----
+  function pagerSetup(nav) {
+    const table = document.getElementById(nav.dataset.pager);
+    if (!table) return;
+    const size = Number(nav.dataset.size) || 20, label = $(".pager-label", nav);
+    const rows = () => $$("tbody > tr", table);
+    const count = () => Math.max(1, Math.ceil(rows().length / size));
+    let page = Number(nav.dataset.page) || 1;
+    const href = (p) => { const u = new URL(location.href); if (p > 1) u.searchParams.set("page", String(p)); else u.searchParams.delete("page"); return u.pathname + u.search + u.hash; };
+    function show(p, scroll) {
+      page = Math.min(Math.max(1, p), count());
+      const all = rows(), from = (page - 1) * size;
+      all.forEach((tr, i) => { tr.hidden = i < from || i >= from + size; });
+      nav.dataset.page = String(page);
+      nav.hidden = all.length <= size;
+      label.textContent = fill(T.pager.range, { from: all.length ? from + 1 : 0, to: Math.min(all.length, from + size), total: all.length });
+      $$("[data-pager-go]", nav).forEach((b) => {
+        const to = b.dataset.pagerGo === "prev" ? page - 1 : page + 1, off = to < 1 || to > count();
+        if (off) { b.removeAttribute("href"); b.setAttribute("aria-disabled", "true"); b.setAttribute("role", "link"); b.tabIndex = 0; }
+        else { b.href = href(to); b.removeAttribute("aria-disabled"); b.removeAttribute("role"); b.removeAttribute("tabindex"); }
+      });
+      if (scroll) {
+        history.replaceState(null, "", href(page));
+        (table.closest(".table-wrap") || table).scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
+    }
+    nav.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pager-go]");
+      if (!b) return;
+      e.preventDefault();
+      if (b.getAttribute("aria-disabled") === "true") return;
+      show(page + (b.dataset.pagerGo === "prev" ? -1 : 1), true);
+    });
+    nav.addEventListener("keydown", (e) => {
+      const b = e.target.closest("[data-pager-go]");
+      if (b && b.getAttribute("aria-disabled") === "true" && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+    });
+    show(page, false);
+    return { show: () => show(page, false) };
+  }
+  const pagers = $$("[data-pager]").map(pagerSetup).filter(Boolean);
+  // Finished rounds: new rounds arrive at the top of page 1 once a minute; the page you are on stays. Skipped while a
+  // check runs or shows its result, or while focus is in the table.
+  const proofsTable = $("#proofs-table");
+  if (proofsTable && pagers.length) setInterval(async () => {
+    if (document.hidden || proofsTable.contains(document.activeElement) || $$(".check-out", proofsTable).some((o) => o.textContent.trim())) return;
+    try {
+      const html = await fetch("/proofs", { cache: "no-store" }).then((r) => r.text());
+      const fresh = new DOMParser().parseFromString(html, "text/html").querySelector("#proofs-table tbody");
+      const body = $("tbody", proofsTable);
+      if (!fresh || !body || fresh.firstElementChild?.dataset.round === body.firstElementChild?.dataset.round) return;
+      const known = new Set($$("tr", body).map((tr) => tr.dataset.round));
+      [...fresh.children].reverse().forEach((tr) => { if (!known.has(tr.dataset.round)) body.prepend(document.importNode(tr, true)); });
+      pagers.forEach((p) => p.show());
+    } catch {}
+  }, 60000);
+
+  // ---- Small tooltips ([data-tip]): hover or keyboard focus shows them; on touch the first tap on a link shows the
+  // tip and the second follows the link; a tap on a copy chip copies and shows the tip ----
+  const coarse = matchMedia("(pointer: coarse)");
+  let tipTimer = 0;
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest && e.target.closest("[data-tip]");
+    $$(".tip-on").forEach((x) => { if (x !== el) x.classList.remove("tip-on"); });
+    if (!el || !coarse.matches) return;
+    if (el.tagName === "A" && !el.classList.contains("tip-on")) e.preventDefault();
+    el.classList.add("tip-on");
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => el.classList.remove("tip-on"), 3500);
+  }, true);
+
   // ---- Rules: mark the section in view in the sidebar ----
   const docLinks = $$(".docs-side .docs-links a");
   if (docLinks.length && "IntersectionObserver" in window) {
